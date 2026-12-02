@@ -8,6 +8,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.7.1',
+    date: '2026-12-03',
+    tr: ['Ayarlar sekmesi düzeltildi: tam genişlik ve temaya uyan kaydırma çubuğu.'],
+    en: ['Settings tab fixed: full width and a scrollbar that matches the theme.'],
+  },
+  {
     version: '0.7.0',
     date: '2026-12-03',
     tr: [
