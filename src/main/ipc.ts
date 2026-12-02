@@ -27,6 +27,7 @@ import { isTrustedUrl } from './rendererUrl';
 import { getControlWindow } from './windows/control';
 import {
   allEntities,
+  broadcastToOverlays,
   isOverlayWebContents,
   overlayDisplayFor,
   setOverlayEntities,
@@ -39,7 +40,8 @@ import { resetPrefs, setPrefs } from './prefs';
 import { toggleFocus } from './system';
 import { buyItem } from './progress';
 import { deletePhoto, listPhotos, openPhoto, savePhoto, takePhoto } from './photos';
-import { addAnimal, careAction, customizeAnimal, removeAnimal } from './animals';
+import { addAnimal, careAction, customizeAnimal, dropSpecies, removeAnimal } from './animals';
+import { exportPack, importPack, removePack } from './packs';
 import { checkForUpdate, lastCheckOk } from './updater';
 import { currentPlatforms } from './win32/service';
 import { toLocal } from '@world/surfaces';
@@ -119,6 +121,28 @@ export function registerIpc(deps: IpcDeps): void {
     return appState.get();
   });
   handle('packs:list', () => loadPacks());
+  const packsChanged = (): void => {
+    broadcastToOverlays('packs:changed', undefined);
+    getControlWindow()?.webContents.send('packs:changed', undefined);
+  };
+  handle('packs:import', async () => {
+    try {
+      const id = await importPack(getControlWindow());
+      if (id) packsChanged();
+      return { id };
+    } catch (e) {
+      const error = e instanceof Error ? e.message : String(e);
+      log.warn('Pack import failed', error);
+      return { id: null, error };
+    }
+  });
+  handle('packs:export', ({ id }) => exportPack(id, getControlWindow()));
+  handle('packs:remove', async ({ id }) => {
+    await removePack(id);
+    dropSpecies(id);
+    packsChanged();
+    return appState.get();
+  });
   handle('animals:add', async ({ species, variant }) => {
     await addAnimal(species, variant);
     return appState.get();

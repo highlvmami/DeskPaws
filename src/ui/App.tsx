@@ -36,6 +36,9 @@ export function App() {
       bridge.on('log:entries', (batch) => useUi.getState().appendLogs(batch)),
       bridge.on('log:cleared', () => useUi.getState().clearLogs()),
       bridge.on('world:entities', (d) => useUi.getState().setDisplays(d)),
+      bridge.on('packs:changed', () => {
+        void bridge.invoke('packs:list').then(useUi.getState().setPacks);
+      }),
       bridge.on('ui:navigate', ({ tab }) => {
         if ((TAB_IDS as readonly string[]).includes(tab)) useUi.getState().setTab(tab as TabId);
       }),

@@ -116,3 +116,9 @@ export function careTick(minutes: number, sleeping: ReadonlySet<string>): void {
   });
   save(next);
 }
+
+/** A removed pack takes its animals with it. */
+export function dropSpecies(species: string): void {
+  const cur = appState.get().animals;
+  if (cur.some((a) => a.species === species)) save(cur.filter((a) => a.species !== species));
+}

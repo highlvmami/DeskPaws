@@ -602,6 +602,12 @@ async function boot(): Promise<void> {
     resize();
     log('info', 'world', `World bounds updated (display ${d.displayId})`, JSON.stringify(world));
   });
+  bridge.on('packs:changed', () => {
+    void bridge.invoke('packs:list').then(async (list) => {
+      packs = list;
+      await syncActors((await bridge.invoke('app:get-state')).animals);
+    });
+  });
   bridge.on('photo:snap', () => {
     if (!actors.length || paused) return;
     const url = snapshot();

@@ -26,6 +26,9 @@ export const SURFACES = {
       'photos:delete',
       'photos:open',
       'packs:list',
+      'packs:import',
+      'packs:export',
+      'packs:remove',
       'log:history',
       'log:clear',
       'log:export',
@@ -34,12 +37,26 @@ export const SURFACES = {
       'world:get-entities',
     ],
     send: ['log:write'],
-    events: ['log:entries', 'log:cleared', 'app:state', 'world:entities', 'ui:navigate'],
+    events: [
+      'log:entries',
+      'log:cleared',
+      'app:state',
+      'world:entities',
+      'ui:navigate',
+      'packs:changed',
+    ],
   },
   overlay: {
     invoke: ['app:get-state', 'overlay:get-display', 'packs:list', 'world:get-platforms'],
     send: ['log:write', 'overlay:set-interactive', 'world:entities', 'care:petted', 'photo:data'],
-    events: ['app:state', 'overlay:display', 'world:platforms', 'world:say', 'photo:snap'],
+    events: [
+      'app:state',
+      'overlay:display',
+      'world:platforms',
+      'world:say',
+      'photo:snap',
+      'packs:changed',
+    ],
   },
   /** Small vertical quick menu in the bottom-right corner. */
   dock: {

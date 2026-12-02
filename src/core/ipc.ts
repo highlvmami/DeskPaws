@@ -126,6 +126,12 @@ export const invokeChannels = {
     res: undefined as void,
   },
   'shop:buy': { req: z.object({ item: z.enum(ACCESSORIES) }), res: {} as AppState },
+  'packs:import': { req: none, res: {} as { id: string | null; error?: string } },
+  'packs:export': {
+    req: z.object({ id: animalSpecSchema.shape.species }),
+    res: null as string | null,
+  },
+  'packs:remove': { req: z.object({ id: animalSpecSchema.shape.species }), res: {} as AppState },
   'packs:list': { req: none, res: [] as AnimalPack[] },
   'overlay:get-display': { req: none, res: {} as OverlayDisplay },
   'world:get-entities': { req: none, res: [] as DisplayEntities[] },
@@ -156,6 +162,8 @@ export interface EventPayloads {
   'world:platforms': Platform[];
   /** Every animal shows this bubble (water reminder, focus break…). */
   'world:say': { icon: 'water' | 'coffee' | 'heart' };
+  /** Packs were added or removed: fetch packs:list again. */
+  'packs:changed': undefined;
   /** Asks the overlay for a photo of its animals. */
   'photo:snap': undefined;
   /** Asks the control window to switch to a tab (e.g. from the quick dock). */

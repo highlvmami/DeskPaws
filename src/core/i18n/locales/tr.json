@@ -269,5 +269,18 @@
     "empty": "Henüz fotoğraf yok.",
     "open": "Aç",
     "delete": "Sil"
+  },
+  "packs": {
+    "import": "Paket ekle",
+    "hint": "Paketler tek bir .deskpaws.json dosyasıdır. Dışa aktarıp arkadaşlarınla paylaşabilirsin.",
+    "imported": "\"{{id}}\" eklendi, artık Hayvan Ekle'de var.",
+    "importFailed": "Paket eklenemedi: {{error}}",
+    "exported": "Kaydedildi: {{path}}",
+    "export": "Dışa aktar",
+    "remove": "Kaldır",
+    "variants": "{{count}} renk",
+    "animations": "animasyon",
+    "user": "Senin eklediğin",
+    "builtin": "Hazır gelen"
   }
 }

@@ -269,5 +269,18 @@
     "empty": "No photos yet.",
     "open": "Open",
     "delete": "Delete"
+  },
+  "packs": {
+    "import": "Add pack",
+    "hint": "A pack is one .deskpaws.json file. Export one to share it with friends.",
+    "imported": "\"{{id}}\" added, it is now in Add Animal.",
+    "importFailed": "Could not add the pack: {{error}}",
+    "exported": "Saved: {{path}}",
+    "export": "Export",
+    "remove": "Remove",
+    "variants": "{{count}} colours",
+    "animations": "animations",
+    "user": "Added by you",
+    "builtin": "Built in"
   }
 }

@@ -74,6 +74,8 @@ export type PackSprites = z.infer<typeof spritesSchema>;
 export interface AnimalPack {
   manifest: PackManifest;
   sprites: PackSprites;
+  /** Shipped with the app, or added by the user (Animal Packs tab). Set by the loader. */
+  source?: 'builtin' | 'user';
 }
 
 /** Parses and cross-checks a pack. Throws with a readable message on any problem. */

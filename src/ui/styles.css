@@ -809,3 +809,32 @@ kbd {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--muted);
 }
+.packs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.pack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pack-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  border: var(--px) solid var(--line);
+  background: var(--panel-2);
+}
+.pack-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.pack-actions {
+  display: flex;
+  gap: 12px;
+}
