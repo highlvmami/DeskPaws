@@ -47,6 +47,7 @@ jobs:
         run: |
           V="$(node -p "require('./package.json').version")"
           python -m installer.package "release/$V/win-unpacked" DeskPaws-windows.tar.xz
+          python -m installer.package split "release/$V/win-unpacked" parts
       - name: Build setup wizard
         run: pyinstaller Setup.spec --noconfirm --workpath .pyi-build
       - name: Try the setup wizard (installs the tar.xz into a folder with Turkish characters)
@@ -67,7 +68,7 @@ jobs:
         run: |
           V="v$(node -p "require('./package.json').version")"
           shopt -s nullglob
-          FILES=(dist/DeskPaws-Setup.exe DeskPaws-windows.tar.xz "release/${V#v}"/DeskPaws-Portable.exe)
+          FILES=(dist/DeskPaws-Setup.exe DeskPaws-windows.tar.xz parts/*.tar.xz "release/${V#v}"/DeskPaws-Portable.exe)
           printf '%s\n' "${FILES[@]}"
           if gh release view "$V" >/dev/null 2>&1; then
             gh release upload "$V" "${FILES[@]}" --clobber

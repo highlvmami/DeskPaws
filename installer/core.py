@@ -51,6 +51,10 @@ class ReleaseInfo:
     published: str = ""
     notes: str = ""
     sha256: str = ""
+    # Bölünmüş paket (varsa): uygulama + çalışma ortamı
+    app: pkg.Asset | None = None
+    runtime: pkg.Asset | None = None
+    runtime_id: str = ""
 
 
 @dataclass
@@ -80,6 +84,7 @@ class InstallReport:
     extract_seconds: float = 0.0
     shortcuts: list[str] = field(default_factory=list)
     autostart: bool = False
+    runtime: str = ""
 
     @property
     def total_size(self) -> int:
@@ -99,7 +104,8 @@ class InstallReport:
                 "installed_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "file_count": len(self.files), "total_size": self.total_size,
                 "downloaded": self.downloaded, "shortcuts": self.shortcuts,
-                "autostart": self.autostart, "files": [asdict(f) for f in self.files]}
+                "autostart": self.autostart, "runtime": self.runtime,
+                "files": [asdict(f) for f in self.files]}
         return json.dumps(data, ensure_ascii=False, indent=1)
 
 
@@ -163,16 +169,134 @@ def parse_release(data: dict) -> ReleaseInfo:
     asset = pkg.pick_asset(data.get("assets", []))
     if asset is None:
         raise RuntimeError("Son sürümde Windows paketi bulunamadı.")
-    return ReleaseInfo(version=str(data.get("tag_name", "")).lstrip("vV"), url=asset.url,
+    info = ReleaseInfo(version=str(data.get("tag_name", "")).lstrip("vV"), url=asset.url,
                        size=asset.size, published=str(data.get("published_at", ""))[:10],
                        notes=data.get("body") or "", sha256=asset.sha256)
+    parts = pkg.pick_parts(data.get("assets", []))
+    if parts:
+        info.app, info.runtime, info.runtime_id = parts
+    return info
+
+
+def installed_runtime(target: Path) -> str:
+    """Kurulu çalışma ortamının kimliği (bölünmüş paketle kurulduysa)."""
+    try:
+        data = json.loads((target / MANIFEST).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    if not (target / EXE_NAME).is_file():
+        return ""
+    return str(data.get("runtime") or "")
+
+
+def plan(release: ReleaseInfo, target: Path) -> list[tuple[str, pkg.Asset]]:
+    """İndirilecek parçalar: [("full"|"runtime"|"app", dosya)]."""
+    if release.app and release.runtime:
+        if installed_runtime(target) == release.runtime_id:
+            return [("app", release.app)]
+        return [("runtime", release.runtime), ("app", release.app)]
+    return [("full", pkg.Asset(pkg.archive_name(release.url), release.url, release.size,
+                               release.sha256))]
+
+
+def download_size(release: ReleaseInfo, target: Path) -> int:
+    return sum(a.size for _, a in plan(release, target))
+
+
+PARALLEL = 8
+MIN_PART = 4 << 20
+
+
+def _resolve(url: str) -> tuple[str, int, bool]:
+    """Yönlendirmeleri izler: (son adres, boyut, parça parça indirilebilir mi)."""
+    req = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"],
+                                               "Range": "bytes=0-0"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        final = resp.geturl()
+        rng = resp.headers.get("Content-Range") or ""
+        if resp.status == 206 and "/" in rng:
+            return final, int(rng.rsplit("/", 1)[1]), True
+        return final, int(resp.headers.get("Content-Length") or 0), False
 
 
 def download(url: str, target: Path, on_progress=None,
-             cancel: threading.Event | None = None, expected: int = 0) -> int:
-    """İndirir; ``on_progress(indirilen, toplam, hız_B/sn)``. İndirilen bayt sayısını döndürür."""
-    request = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"]})
+             cancel: threading.Event | None = None, expected: int = 0,
+             parallel: int = PARALLEL) -> int:
+    """İndirir; ``on_progress(indirilen, toplam, hız_B/sn)``. İndirilen bayt sayısını döndürür.
+
+    Sunucu destekliyorsa dosya ``parallel`` parçaya bölünüp aynı anda indirilir (GitHub tek
+    bağlantıyı yavaşlattığı için genelde birkaç kat hızlıdır)."""
     started = time.monotonic()
+    try:
+        final, total, ranges = _resolve(url)
+    except OSError:
+        final, total, ranges = url, 0, False
+    total = total or expected
+    if not ranges or total < 2 * MIN_PART or parallel < 2:
+        return _download_single(final, target, on_progress, cancel, total, started)
+
+    n = max(2, min(parallel, total // MIN_PART))
+    step = -(-total // n)
+    with open(target, "wb") as fh:
+        fh.truncate(total)
+    lock = threading.Lock()
+    state = {"done": 0, "last": 0.0}
+    errors: list[BaseException] = []
+    stop = threading.Event()
+
+    def part(start: int, end: int) -> None:
+        pos = start
+        for attempt in range(4):
+            try:
+                req = urllib.request.Request(final, headers={
+                    "User-Agent": HEADERS["User-Agent"], "Range": f"bytes={pos}-{end}"})
+                with urllib.request.urlopen(req, timeout=30) as resp, \
+                        open(target, "r+b") as out:
+                    if resp.status != 206:
+                        raise RuntimeError("Sunucu parça indirmeyi desteklemiyor.")
+                    out.seek(pos)
+                    while chunk := resp.read(1 << 17):
+                        if stop.is_set() or (cancel is not None and cancel.is_set()):
+                            return
+                        out.write(chunk)
+                        pos += len(chunk)
+                        with lock:
+                            state["done"] += len(chunk)
+                            now = time.monotonic()
+                            if on_progress and now - state["last"] > 0.1:
+                                state["last"] = now
+                                on_progress(state["done"], total,
+                                            state["done"] / max(now - started, 1e-6))
+                if pos > end:
+                    return
+            except Exception as exc:  # noqa: BLE001 - tekrar denenir
+                if attempt == 3:
+                    errors.append(exc)
+                    stop.set()
+                    return
+                time.sleep(1 + attempt)
+
+    threads = [threading.Thread(target=part, args=(i * step, min(total, (i + 1) * step) - 1),
+                                daemon=True) for i in range(n)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    if cancel is not None and cancel.is_set():
+        raise Cancelled()
+    if errors:
+        raise errors[0]
+    if state["done"] != total:
+        raise RuntimeError(f"İndirme yarım kaldı ({human_size(state['done'])} / "
+                           f"{human_size(total)}).")
+    if on_progress:
+        on_progress(total, total, total / max(time.monotonic() - started, 1e-6))
+    return total
+
+
+def _download_single(url: str, target: Path, on_progress, cancel, expected: int,
+                     started: float) -> int:
+    request = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"]})
     done = 0
     with urllib.request.urlopen(request, timeout=30) as resp, open(target, "wb") as fh:
         total = int(resp.headers.get("Content-Length") or 0) or expected
@@ -194,7 +318,8 @@ def download(url: str, target: Path, on_progress=None,
 
 
 def extract(archive: Path, target: Path, on_file=None,
-            cancel: threading.Event | None = None) -> list[FileEntry]:
+            cancel: threading.Event | None = None, require_exe: bool = True,
+            offset: int = 0, grand_total: int = 0) -> list[FileEntry]:
     """Paketi dosya dosya açar; her dosyada ``on_file(entry, i, n)``."""
     entries: list[FileEntry] = []
 
@@ -204,8 +329,16 @@ def extract(archive: Path, target: Path, on_file=None,
         if on_file:
             on_file(entry, i, n)
 
-    pkg.extract(archive, target, each, cancel)
+    pkg.extract(archive, target, each, cancel, require_exe, offset, grand_total)
     return entries
+
+
+def _previous_files(target: Path) -> list[FileEntry]:
+    try:
+        data = json.loads((target / MANIFEST).read_text(encoding="utf-8"))
+        return [FileEntry(**f) for f in data.get("files", [])]
+    except (OSError, ValueError, TypeError):
+        return []
 
 
 # --------------------------------------------------------------------------- Windows entegrasyonu
@@ -359,26 +492,49 @@ def _install_dir(target: Path) -> Path:
 
 def install(release: ReleaseInfo, target: Path, work: Path, on_progress=None, on_file=None,
             on_phase=None, cancel: threading.Event | None = None) -> InstallReport:
-    """İndir + doğrula + aç. Kısayollar için ardından ``finalize`` çağrılır."""
+    """İndir + doğrula + aç. Kısayollar için ardından ``finalize`` çağrılır.
+
+    Sürüm bölünmüş paket sunuyorsa ve kurulu çalışma ortamı aynıysa yalnızca küçük uygulama
+    parçası indirilir; yoksa çalışma ortamı + uygulama (ya da tek parça paket) indirilir."""
     report = InstallReport(release.version, str(target))
     work.mkdir(parents=True, exist_ok=True)
-    archive = work / pkg.archive_name(release.url)
     try:
+        target = _install_dir(target)
+        report.target = str(target)
+        parts = plan(release, target)
+        total = sum(a.size for _, a in parts) or release.size
         if on_phase:
             on_phase("download")
         t0 = time.monotonic()
-        report.downloaded = download(release.url, archive, on_progress, cancel, release.size)
+        files: list[tuple[str, Path]] = []
+        for kind, asset in parts:
+            base = report.downloaded
+            path = work / (asset.name or pkg.archive_name(asset.url))
+            progress = (lambda d, _t, sp, b=base: on_progress(b + d, total, sp)) \
+                if on_progress else None
+            report.downloaded += download(asset.url, path, progress, cancel, asset.size)
+            files.append((kind, path))
         if on_phase:
             on_phase("verify")
-        pkg.verify(archive, release.sha256)
+        for (kind, path), (_, asset) in zip(files, parts):
+            pkg.verify(path, asset.sha256)
         report.download_seconds = time.monotonic() - t0
         if on_phase:
             on_phase("extract")
         t0 = time.monotonic()
-        target = _install_dir(target)
-        report.target = str(target)
         target.mkdir(parents=True, exist_ok=True)
-        report.files = extract(archive, target, on_file, cancel)
+        kept = _previous_files(target) if [k for k, _ in parts] == ["app"] else []
+        for kind, path in files:
+            if kind == "app":
+                # Eski uygulama dosyaları (silinmiş paketler vb.) kalmasın.
+                old = (target / pkg.APP_DIR).resolve()
+                if target in old.parents:
+                    shutil.rmtree(old, ignore_errors=True)
+            report.files += extract(path, target, on_file, cancel, kind != "app",
+                                    len(report.files))
+        if kept:
+            report.files = [f for f in kept if not pkg.is_app_file(f.path)] + report.files
+        report.runtime = release.runtime_id if release.app else ""
         report.extract_seconds = time.monotonic() - t0
     finally:
         shutil.rmtree(work, ignore_errors=True)

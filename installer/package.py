@@ -27,6 +27,16 @@ APP_NAME = "DeskPaws"
 EXE_NAME = "DeskPaws.exe"
 PREFERRED_SUFFIXES = ("windows.tar.xz", "windows.zip")
 PAKET_BILGI = ".deskpaws-paket.json"
+# Bölünmüş paket: büyük ve nadiren değişen çalışma ortamı (Electron) + küçük uygulama kısmı.
+# Güncellemede çalışma ortamı aynıysa yalnızca uygulama kısmı (birkaç MB) indirilir.
+APP_PART = f"{APP_NAME}-app.tar.xz"
+RUNTIME_PREFIX = f"{APP_NAME}-runtime-"
+APP_DIR = "resources"
+
+
+def is_app_file(rel: str) -> bool:
+    """Uygulamanın kendisine ait dosyalar (``resources/``); geri kalanı Electron çalışma ortamı."""
+    return rel.replace("\\", "/").split("/", 1)[0] == APP_DIR
 
 
 class Cancelled(Exception):
@@ -56,6 +66,24 @@ def pick_asset(assets: list[dict]) -> Asset | None:
                 return Asset(name, a.get("browser_download_url", ""), int(a.get("size") or 0),
                              sha.lower())
     return None
+
+
+def _asset(a: dict) -> Asset:
+    digest = str(a.get("digest") or "")
+    sha = digest.split(":", 1)[1] if digest.startswith("sha256:") else ""
+    return Asset(str(a.get("name", "")), a.get("browser_download_url", ""),
+                 int(a.get("size") or 0), sha.lower())
+
+
+def pick_parts(assets: list[dict]) -> tuple[Asset, Asset, str] | None:
+    """(uygulama, çalışma ortamı, çalışma ortamı kimliği); sürümde bölünmüş paket yoksa None."""
+    app = next((a for a in assets if a.get("name") == APP_PART), None)
+    rt = next((a for a in assets if str(a.get("name", "")).startswith(RUNTIME_PREFIX)
+               and str(a.get("name", "")).endswith(".tar.xz")), None)
+    if not app or not rt:
+        return None
+    rid = str(rt["name"])[len(RUNTIME_PREFIX):-len(".tar.xz")]
+    return _asset(app), _asset(rt), rid
 
 
 def archive_name(url: str) -> str:
@@ -111,7 +139,7 @@ def _iter_zip(archive: Path) -> Iterator[tuple[Member, int, IO[bytes]]]:
                     len(members), src
 
 
-def _iter_tar(archive: Path) -> Iterator[tuple[Member, int, IO[bytes]]]:
+def _iter_tar(archive: Path, require_exe: bool = True) -> Iterator[tuple[Member, int, IO[bytes]]]:
     total = 0
     prefix: str | None = None
     seen_exe = False
@@ -137,25 +165,29 @@ def _iter_tar(archive: Path) -> Iterator[tuple[Member, int, IO[bytes]]]:
             src = tf.extractfile(info)
             if src is not None:
                 yield Member(rel, info.size, 0), total, src
-    if not seen_exe:
+    if require_exe and not seen_exe:
         raise RuntimeError(f"Pakette {EXE_NAME} bulunamadı.")
 
 
-def iter_members(archive: Path) -> Iterator[tuple[Member, int, IO[bytes]]]:
+def iter_members(archive: Path, require_exe: bool = True
+                 ) -> Iterator[tuple[Member, int, IO[bytes]]]:
     """(üye, toplam dosya sayısı (bilinmiyorsa 0), içerik akışı) üçlülerini verir."""
     if archive.name.lower().endswith(".tar.xz"):
-        return _iter_tar(archive)
+        return _iter_tar(archive, require_exe)
     return _iter_zip(archive)
 
 
 def extract(archive: Path, target: Path,
             on_file: Callable[[Member, int, int], None] | None = None,
-            cancel: threading.Event | None = None) -> list[Member]:
-    """Paketi dosya dosya ``target`` klasörüne açar; her dosyada ``on_file(üye, i, n)``."""
+            cancel: threading.Event | None = None, require_exe: bool = True,
+            offset: int = 0, grand_total: int = 0) -> list[Member]:
+    """Paketi dosya dosya ``target`` klasörüne açar; her dosyada ``on_file(üye, i, n)``.
+
+    Birden çok parça art arda açılırken ``offset``/``grand_total`` sayacı sürdürür."""
     root = target.resolve()
     root.mkdir(parents=True, exist_ok=True)
     done: list[Member] = []
-    for i, (member, total, src) in enumerate(iter_members(archive), 1):
+    for i, (member, total, src) in enumerate(iter_members(archive, require_exe), 1):
         if cancel is not None and cancel.is_set():
             raise Cancelled()
         dest = _safe_dest(root, member.path)
@@ -164,17 +196,21 @@ def extract(archive: Path, target: Path,
             shutil.copyfileobj(src, out, 1 << 20)
         done.append(member)
         if on_file:
-            on_file(member, i, max(total, i))
+            on_file(member, offset + i, max(grand_total or offset + total, offset + i))
     if not done:
         raise RuntimeError(f"Pakette {EXE_NAME} bulunamadı.")
     return done
 
 
-def pack(app_dir: Path, out: Path, preset: int = 9 | 0x80000000) -> dict:
-    """``app_dir`` klasörünü ``DeskPaws/`` önekiyle .tar.xz paketine yazar."""
+def pack(app_dir: Path, out: Path, preset: int = 9 | 0x80000000,
+         select: Callable[[str], bool] | None = None) -> dict:
+    """``app_dir`` klasörünü ``DeskPaws/`` önekiyle .tar.xz paketine yazar.
+
+    ``select(göreli_yol)`` verilirse yalnızca seçilen dosyalar paketlenir."""
     import lzma
 
-    files = sorted(p for p in app_dir.rglob("*") if p.is_file())
+    files = sorted(p for p in app_dir.rglob("*") if p.is_file()
+                   and (select is None or select(p.relative_to(app_dir).as_posix())))
     if not (app_dir / EXE_NAME).is_file():
         raise RuntimeError(f"{app_dir} içinde {EXE_NAME} yok.")
     info = {"files": len(files), "size": sum(p.stat().st_size for p in files)}
@@ -192,10 +228,39 @@ def pack(app_dir: Path, out: Path, preset: int = 9 | 0x80000000) -> dict:
     return info
 
 
+def runtime_id(app_dir: Path) -> str:
+    """Çalışma ortamının kimliği: uygulama dışındaki tüm dosyaların özeti (DeskPaws.exe hariç,
+    çünkü onun sürüm bilgisi her sürümde değişir ama çalışması değişmez)."""
+    h = hashlib.sha256()
+    for p in sorted(app_dir.rglob("*")):
+        rel = p.relative_to(app_dir).as_posix()
+        if p.is_file() and not is_app_file(rel) and rel != EXE_NAME:
+            h.update(rel.encode("utf-8") + b"\0" + sha256_file(p).encode("ascii"))
+    return h.hexdigest()[:12]
+
+
+def split(app_dir: Path, out_dir: Path) -> tuple[Path, Path]:
+    """Uygulama ve çalışma ortamı paketlerini ``out_dir`` içine yazar."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rid = runtime_id(app_dir)
+    app_out = out_dir / APP_PART
+    rt_out = out_dir / f"{RUNTIME_PREFIX}{rid}.tar.xz"
+    pack(app_dir, app_out, select=is_app_file)
+    pack(app_dir, rt_out, select=lambda rel: not is_app_file(rel))
+    return app_out, rt_out
+
+
+def _report(dst: Path, result: dict) -> None:
+    print(f"{dst}: {result['files']} dosya, {result['size'] / 1e6:.1f} MB -> "
+          f"{dst.stat().st_size / 1e6:.1f} MB")
+
+
 if __name__ == "__main__":
     import sys
 
-    src, dst = Path(sys.argv[1]), Path(sys.argv[2])
-    result = pack(src, dst)
-    print(f"{dst}: {result['files']} dosya, {result['size'] / 1e6:.1f} MB -> "
-          f"{dst.stat().st_size / 1e6:.1f} MB")
+    if sys.argv[1] == "split":
+        for part in split(Path(sys.argv[2]), Path(sys.argv[3])):
+            print(f"{part}: {part.stat().st_size / 1e6:.1f} MB")
+    else:
+        src, dst = Path(sys.argv[1]), Path(sys.argv[2])
+        _report(dst, pack(src, dst, preset=6))

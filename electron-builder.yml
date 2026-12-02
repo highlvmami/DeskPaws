@@ -15,6 +15,8 @@ extraResources:
   - from: packs
     to: packs
     filter: ['**/*']
+# Only the UI languages DeskPaws ships (Electron has 50+ locale .pak files).
+electronLanguages: [tr, en-US]
 asarUnpack:
   - '**/*.node'
 win:

@@ -77,7 +77,7 @@ Fareyle üstüne gelene kadar neredeyse şeffaftır.
 </p>
 
 **Güncellemeler:** DeskPaws açılışta (ve günde bir kez) GitHub'daki son sürüme bakar; yeni sürüm varsa
-kendini sessizce günceller ve yeniden açılır, kısayolların ve ayarların korunur. Bunu istemezsen
+kendini sessizce günceller ve yeniden açılır (Electron değişmediyse yalnızca ~1-2 MB'lık uygulama parçası iner), kısayolların ve ayarların korunur. Bunu istemezsen
 Ayarlar → Güncellemeler'den kapatabilirsin; o zaman yeni sürüm gelince haber verir ve **Güncelle**
 düğmesi çıkar. Kontrol GitHub'a tek bir istek atar, senin hakkında hiçbir veri göndermez.
 
@@ -113,7 +113,7 @@ npm run check      # typecheck + lint + test
 npm run build      # uygulama klasörü (win-unpacked) + portable exe → release/
 ```
 
-**Yeni sürüm yayınlamak:** `package.json` içindeki sürümü artır, sonra `git tag v0.2.1 && git push --tags`.
+**Yeni sürüm yayınlamak:** `package.json` içindeki sürümü artır, sonra `git tag v0.2.2 && git push --tags`.
 GitHub Actions kurulum ve portable exe'yi derleyip otomatik olarak Releases sayfasına koyar.
 
 Mimari ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)

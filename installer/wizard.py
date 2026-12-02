@@ -333,7 +333,7 @@ class Wizard:
             self.target.set(str(path))
 
     def _update_space(self) -> None:
-        need = self.release.size * 3 if self.release else 0
+        need = self.release.size * 4 if self.release else 0
         free = core.free_space(Path(self.target.get() or "."))
         text = f"Boş alan: {core.human_size(free)}"
         if need:
@@ -421,7 +421,7 @@ class Wizard:
         self.release = release
         self.release_label.configure(text=f"DeskPaws v{release.version}")
         detail = f"Yayın tarihi: {release.published}    İndirme boyutu: " \
-                 f"{core.human_size(release.size)}"
+                 f"{core.human_size(core.download_size(release, Path(self.target.get())))}"
         current = core.installed_version(Path(self.target.get()))
         if current:
             detail += f"\nBu bilgisayarda kurulu sürüm: v{current}"
