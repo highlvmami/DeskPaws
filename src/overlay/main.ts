@@ -56,6 +56,8 @@ interface Actor {
   /** Seconds until the animal may mention its mood again. */
   moodWait: number;
   quietWait: number;
+  /** Seconds until the next dance hop while music plays. */
+  danceWait: number;
 }
 let actors: Actor[] = [];
 let packs: AnimalPack[] = [];
@@ -134,6 +136,7 @@ function update(dt: number): void {
   }
   for (const a of actors) {
     careStep(a, dt);
+    danceStep(a, dt);
     a.prev = { x: a.pet.body.x, y: a.pet.body.y };
     for (const e of stepPet(a.pet, dt, platforms, world, rng)) {
       if (e.type === 'landed' && e.fall !== 'short') {
@@ -146,6 +149,31 @@ function update(dt: number): void {
 
 function say(a: Actor, icon: BubbleIcon, seconds = 3.5): void {
   a.bubble = { icon, at: animTime, until: animTime + seconds };
+}
+
+/** Music playing: little hops on the beat-ish, with notes. Sleepers keep sleeping. */
+function danceStep(a: Actor, dt: number): void {
+  if (!prefs.music || !system.music || quiet() || paused) return;
+  a.danceWait -= dt;
+  if (a.danceWait > 0) return;
+  a.danceWait = rng.range(0.8, 1.6);
+  const p = a.pet;
+  if (p.mode !== 'idle' && p.mode !== 'sit' && p.mode !== 'walk') return;
+  if (rng.chance(0.25)) p.facing = p.facing === 1 ? -1 : 1;
+  if (jump(p, 0, p.tuning.jumpHeight * 0.25) && rng.chance(0.6))
+    particles.note(p.body.x, p.body.y - p.body.height - 4, rng.next);
+}
+
+/** A Windows notification popped up: the animal nearest the corner turns and looks. */
+function noticeReact(): void {
+  if (!display.primary || paused || !actors.length) return;
+  const a = actors.reduce((best, x) => (x.pet.body.x > best.pet.body.x ? x : best));
+  const p = a.pet;
+  if (p.mode === 'held') return;
+  if (p.mode === 'sleep') poke(p);
+  p.facing = 1;
+  jump(p, 0, p.tuning.jumpHeight * 0.3);
+  if (prefs.bubbles) say(a, 'bell', 3);
 }
 
 /** Needs show up as behaviour: a tired animal naps, a needy one says so now and then. */
@@ -437,6 +465,7 @@ function syncActors(specs: AnimalSpec[]): Promise<void> {
         bubble: null,
         moodWait: rng.range(4, 12),
         quietWait: 0,
+        danceWait: rng.range(0, 1.5),
       });
       log('success', 'world', `A ${m.id} (${spec.variant}) arrived`);
     }
@@ -614,6 +643,7 @@ async function boot(): Promise<void> {
     if (url) bridge.send('photo:data', { dataUrl: url });
     flash = 1;
   });
+  bridge.on('world:notice', noticeReact);
   bridge.on('world:say', ({ icon }) => {
     actors.forEach((a, i) =>
       setTimeout(() => {

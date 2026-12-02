@@ -118,7 +118,10 @@
     "weatherRain": "Yağmur",
     "weatherLeaves": "Yapraklar",
     "weatherPetals": "Çiçek yaprakları",
-    "shortcutPhoto": "Fotoğraf çek"
+    "shortcutPhoto": "Fotoğraf çek",
+    "music": "Müzik çalınca dans etsinler",
+    "notifications": "Bildirim gelince baksınlar",
+    "reactionsHint": "Yalnızca ses çalıp çalmadığına ve bildirim geldiğine bakılır. Ses ve bildirim içeriği asla okunmaz, kaydedilmez."
   },
   "logs": {
     "search": "Loglarda ara…",

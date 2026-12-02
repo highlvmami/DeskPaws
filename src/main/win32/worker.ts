@@ -8,10 +8,14 @@
  * Nothing about window titles or file names is kept or sent: only rectangles.
  */
 import koffi from 'koffi';
+import { nextPlaying } from '@core/system';
+import { audioPeak, toastVisible } from './media';
 
 type Rect = { x: number; y: number; width: number; height: number };
 type Out =
   | { type: 'surfaces'; windows: { id: string; rect: Rect }[]; icons: { id: string; rect: Rect }[] }
+  | { type: 'media'; playing: boolean }
+  | { type: 'toast' }
   | { type: 'log'; level: 'info' | 'warn' | 'error'; message: string; detail?: string };
 
 type Port = { postMessage(m: Out): void; on(e: string, f: (m: { data: unknown }) => void): void };
@@ -244,6 +248,38 @@ function tick(): void {
   }
 }
 
+// ---- Music and notifications ----------------------------------------------------------------
+// Only "sound is playing" (yes/no) and "a toast appeared" leave this process.
+const peaks: number[] = [];
+let playing = false;
+let audioErrors = 0;
+let toast = false;
+let toastErrors = 0;
+
+function mediaTick(): void {
+  if (audioErrors < 5) {
+    try {
+      peaks.push(audioPeak());
+      if (peaks.length > 12) peaks.shift();
+      audioErrors = 0;
+      const next = nextPlaying(playing, peaks);
+      if (next !== playing) send({ type: 'media', playing: (playing = next) });
+    } catch (e) {
+      if (++audioErrors === 5) log('warn', 'Speaker level unavailable; no dancing', String(e));
+    }
+  }
+  if (toastErrors < 5) {
+    try {
+      const now = toastVisible();
+      if (now && !toast) send({ type: 'toast' });
+      toast = now;
+      toastErrors = 0;
+    } catch (e) {
+      if (++toastErrors === 5) log('warn', 'Notification watch unavailable', String(e));
+    }
+  }
+}
+
 port.on('message', (e) => {
   const m = e.data as { type?: string; ownPid?: number };
   if (m?.type === 'hello' && typeof m.ownPid === 'number') ownPid = m.ownPid;
@@ -251,6 +287,12 @@ port.on('message', (e) => {
 
 if (ONCE) {
   tick();
+  try {
+    send({ type: 'log', level: 'info', message: `peak ${audioPeak()}, toast ${toastVisible()}` });
+  } catch (e) {
+    log('error', 'Media probe failed', e instanceof Error ? e.stack : String(e));
+    process.exit(1);
+  }
   process.exit(0);
 }
 
@@ -262,3 +304,4 @@ setInterval(() => {
     log('error', 'Win32 scan failed', e instanceof Error ? e.stack : String(e));
   }
 }, WINDOW_MS);
+setInterval(mediaTick, 250);

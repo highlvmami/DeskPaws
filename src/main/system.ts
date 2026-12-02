@@ -55,6 +55,14 @@ function sampleCpu(): void {
   setSystem({ busy });
 }
 
+// ---- Music -----------------------------------------------------------------------------------
+/** From the Win32 worker: sound is (not) playing. Only this yes/no is ever known. */
+export function setMusic(music: boolean): void {
+  if (music !== appState.get().system.music)
+    log.info(music ? 'Music on, animals dance' : 'Music stopped');
+  setSystem({ music });
+}
+
 // ---- Focus (Pomodoro) ------------------------------------------------------------------------
 let focusTimer: NodeJS.Timeout | null = null;
 let say: Say = () => undefined;

@@ -54,6 +54,7 @@ export const SURFACES = {
       'overlay:display',
       'world:platforms',
       'world:say',
+      'world:notice',
       'photo:snap',
       'packs:changed',
     ],

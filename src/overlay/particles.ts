@@ -2,7 +2,7 @@
  * Tiny pooled particle system (D2/D3 share it later: dust, hearts, Z, notes, snow…).
  * Particles are drawn as crisp pixel squares; no allocation per frame after warm-up.
  */
-export type ParticleKind = 'dust' | 'heart' | 'spark';
+export type ParticleKind = 'dust' | 'heart' | 'spark' | 'note';
 
 interface Particle {
   alive: boolean;
@@ -16,6 +16,8 @@ interface Particle {
   size: number;
 }
 
+const NOTE = ['..##', '..#.', '..#.', '###.', '##..'];
+const NOTE_COLORS = ['#ffd65c', '#6bd0ff', '#ff8fb1', '#9be37a'];
 const HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
 
 export class Particles {
@@ -77,6 +79,11 @@ export class Particles {
     this.emit('heart', x, y, 0, -40, 1.1, 1);
   }
 
+  /** A music note drifting up and sideways (dancing animals). */
+  note(x: number, y: number, rand: () => number): void {
+    this.emit('note', x, y, (rand() - 0.5) * 30, -30 - rand() * 20, 1.4, Math.floor(rand() * 4));
+  }
+
   update(dt: number): void {
     for (const p of this.pool) {
       if (!p.alive) continue;
@@ -109,6 +116,16 @@ export class Particles {
             if (c === '#') ctx.fillRect(x + (rx - 3) * s, y + ry * s, s, s);
           }),
         );
+      } else if (p.kind === 'note') {
+        ctx.globalAlpha = a;
+        ctx.fillStyle = NOTE_COLORS[p.size % NOTE_COLORS.length]!;
+        const s = Math.max(1, Math.round(px * 0.75));
+        NOTE.forEach((row, ry) =>
+          [...row].forEach((c, rx) => {
+            if (c === '#') ctx.fillRect(x + (rx - 2) * s, y + ry * s, s, s);
+          }),
+        );
+        ctx.globalAlpha = 1;
       } else {
         ctx.fillStyle =
           p.kind === 'dust' ? `rgba(214, 200, 182, ${a * 0.9})` : `rgba(255, 214, 92, ${a})`;

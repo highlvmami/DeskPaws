@@ -9,7 +9,7 @@ import { t } from './i18n';
 import { startWin32Service } from './win32/service';
 import { careAction, careTick, loadAnimals } from './animals';
 import { loadPrefs } from './prefs';
-import { startSystemWatch, toggleFocus } from './system';
+import { setMusic, startSystemWatch, toggleFocus } from './system';
 import { loadProgress } from './progress';
 import { takePhoto } from './photos';
 import { registerIpc } from './ipc';
@@ -178,7 +178,12 @@ async function start(): Promise<void> {
     say: (icon) => broadcastToOverlays('world:say', { icon }),
     notice: (text) => trayNotice(text, () => showControlWindow()),
   });
-  startWin32Service();
+  startWin32Service((m) => {
+    if ('playing' in m) return setMusic(m.playing);
+    const s = appState.get();
+    if (s.prefs.notifications && !s.paused && s.focus.phase !== 'focus')
+      broadcastToOverlays('world:notice', {});
+  });
   createDock();
   createControlWindow(!startHidden);
   log.success('Ready');

@@ -118,7 +118,10 @@
     "weatherRain": "Rain",
     "weatherLeaves": "Leaves",
     "weatherPetals": "Petals",
-    "shortcutPhoto": "Take a photo"
+    "shortcutPhoto": "Take a photo",
+    "music": "Dance when music plays",
+    "notifications": "Look up when a notification arrives",
+    "reactionsHint": "Only whether sound is playing and that a notification appeared are noticed. Sound and notification content are never read or stored."
   },
   "logs": {
     "search": "Search logs…",

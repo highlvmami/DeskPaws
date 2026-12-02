@@ -165,6 +165,8 @@ export interface EventPayloads {
   'world:platforms': Platform[];
   /** Every animal shows this bubble (water reminder, focus break…). */
   'world:say': { icon: 'water' | 'coffee' | 'heart' };
+  /** A Windows notification popped up (nothing about it is known or sent). */
+  'world:notice': Record<string, never>;
   /** Packs were added or removed: fetch packs:list again. */
   'packs:changed': undefined;
   /** Asks the overlay for a photo of its animals. */

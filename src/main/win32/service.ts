@@ -16,6 +16,7 @@ let child: UtilityProcess | null = null;
 let platforms: Platform[] = [];
 let crashes: number[] = [];
 let stopped = false;
+let onMedia: (m: { playing: boolean } | { toast: true }) => void = () => undefined;
 
 const toDip = (r: Rect): Rect =>
   process.platform === 'win32' ? screen.screenToDipRect(null, r) : r;
@@ -53,6 +54,8 @@ function start(): void {
   child.postMessage({ type: 'hello', ownPid: process.pid });
   child.on('message', (m: { type: string } & Record<string, unknown>) => {
     if (m.type === 'surfaces') onSurfaces(m as unknown as Surfaces);
+    else if (m.type === 'media') onMedia({ playing: m.playing === true });
+    else if (m.type === 'toast') onMedia({ toast: true });
     else if (m.type === 'log') {
       const level = m.level === 'error' ? 'error' : m.level === 'warn' ? 'warn' : 'info';
       log[level](String(m.message), m.detail as string | undefined);
@@ -65,6 +68,7 @@ function start(): void {
     crashes = [...crashes.filter((t) => now - t < 60_000), now];
     platforms = [];
     publish();
+    onMedia({ playing: false });
     if (crashes.length > 5) {
       log.error('Win32 worker keeps crashing; animals stay on the floor', `exit code ${code}`);
       return;
@@ -74,7 +78,8 @@ function start(): void {
   });
 }
 
-export function startWin32Service(): void {
+export function startWin32Service(media: typeof onMedia): void {
+  onMedia = media;
   if (process.platform !== 'win32') {
     log.info('Not on Windows: desktop icons and windows are not platforms here');
     return;

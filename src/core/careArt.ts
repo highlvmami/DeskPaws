@@ -2,7 +2,17 @@ import type { Mood } from './care';
 
 /** Speech-bubble icons and accessory bitmaps, baked once. */
 export type BubbleIcon =
-  'fish' | 'bone' | 'cheese' | 'seed' | 'egg' | 'tired' | 'sad' | 'heart' | 'water' | 'coffee';
+  | 'fish'
+  | 'bone'
+  | 'cheese'
+  | 'seed'
+  | 'egg'
+  | 'tired'
+  | 'sad'
+  | 'heart'
+  | 'water'
+  | 'coffee'
+  | 'bell';
 
 const O = '#2b1d2a';
 export const ICONS: Record<BubbleIcon, { palette: Record<string, string>; pixels: string[] }> = {
@@ -41,6 +51,10 @@ export const ICONS: Record<BubbleIcon, { palette: Record<string, string>; pixels
   water: {
     palette: { o: O, b: '#6bb8ff', w: '#d8f0ff' },
     pixels: ['...o...', '..obo..', '.obwbo.', 'obwbbbo', 'obbbbbo', '.obbbo.', '..ooo..'],
+  },
+  bell: {
+    palette: { o: O, y: '#ffd65c', d: '#e0a92a' },
+    pixels: ['...o...', '..oyo..', '.oyyyo.', '.oyyyo.', 'oyyyydo', 'ooooooo', '...o...'],
   },
   coffee: {
     palette: { o: O, c: '#f3ece0', b: '#8a5a32', s: '#d8cdbb' },

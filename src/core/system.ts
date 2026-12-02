@@ -9,8 +9,15 @@ export interface SystemStatus {
   busy: boolean;
   /** Night hours (23:00–07:00 local): animals get sleepy. */
   night: boolean;
+  /** Sound is playing on the speakers (only the level is read, nothing is recorded). */
+  music: boolean;
 }
-export const IDLE_SYSTEM: SystemStatus = { onBattery: false, busy: false, night: false };
+export const IDLE_SYSTEM: SystemStatus = {
+  onBattery: false,
+  busy: false,
+  night: false,
+  music: false,
+};
 
 export interface FocusState {
   phase: 'off' | 'focus' | 'break';
@@ -41,4 +48,17 @@ export function nextBusy(busy: boolean, recent: readonly number[], n = 3): boole
 export function clock(endsAt: number, now = Date.now()): string {
   const s = Math.max(0, Math.round((endsAt - now) / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/**
+ * Music detection from speaker peak levels sampled every 250 ms: on once most of the last two
+ * seconds were audible (a single beep does not count), off after three quiet seconds.
+ */
+export function nextPlaying(playing: boolean, peaks: readonly number[]): boolean {
+  if (!playing) {
+    const last = peaks.slice(-8);
+    return last.length === 8 && last.filter((p) => p > 0.02).length >= 6;
+  }
+  const last = peaks.slice(-12);
+  return !(last.length === 12 && last.every((p) => p < 0.01));
 }

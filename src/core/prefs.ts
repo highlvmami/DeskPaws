@@ -31,6 +31,10 @@ const fields = {
   nightMode: z.boolean(),
   /** Animals keep quiet while the CPU is very busy. */
   quietWhenBusy: z.boolean(),
+  /** Animals dance while music plays (only the speaker level is read). */
+  music: z.boolean(),
+  /** An animal looks up when a Windows notification arrives (content is never read). */
+  notifications: z.boolean(),
   /** Water reminder every N minutes (0 = off). */
   water: z.union([z.literal(0), z.literal(30), z.literal(60), z.literal(90)]),
   /** Ambient weather on the desktop. 'season' follows the calendar. */
@@ -52,6 +56,8 @@ const DEFAULTS = {
   batterySaver: true,
   nightMode: true,
   quietWhenBusy: true,
+  music: true,
+  notifications: true,
   water: 60,
   weather: 'season',
 } as const;

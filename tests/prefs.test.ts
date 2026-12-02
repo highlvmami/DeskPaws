@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { activityWeights, DEFAULT_PREFS, parsePrefs } from '@core/prefs';
+import { nextPlaying } from '@core/system';
 
 describe('prefs', () => {
   it('broken fields fall back one by one', () => {
@@ -29,5 +30,14 @@ describe('system', () => {
     expect(nextBusy(false, [0.9, 0.95, 0.9])).toBe(true);
     expect(nextBusy(true, [0.9, 0.5, 0.4])).toBe(true);
     expect(nextBusy(true, [0.5, 0.5, 0.4])).toBe(false);
+  });
+});
+
+describe('nextPlaying', () => {
+  it('needs most of two seconds of sound to start and three quiet seconds to stop', () => {
+    expect(nextPlaying(false, [0, 0, 0.5, 0, 0, 0, 0, 0])).toBe(false);
+    expect(nextPlaying(false, Array(8).fill(0.3))).toBe(true);
+    expect(nextPlaying(true, [...Array(11).fill(0), 0.2])).toBe(true);
+    expect(nextPlaying(true, Array(12).fill(0.001))).toBe(false);
   });
 });

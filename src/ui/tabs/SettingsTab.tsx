@@ -167,6 +167,17 @@ export function SettingsTab() {
         checked={prefs.bubbles}
         onChange={(v) => set({ bubbles: v })}
       />
+      <Toggle
+        label={t('settings.music')}
+        checked={prefs.music}
+        onChange={(v) => set({ music: v })}
+      />
+      <Toggle
+        label={t('settings.notifications')}
+        checked={prefs.notifications}
+        onChange={(v) => set({ notifications: v })}
+        hint={t('settings.reactionsHint')}
+      />
 
       <h3>{t('settings.care')}</h3>
       <Toggle
