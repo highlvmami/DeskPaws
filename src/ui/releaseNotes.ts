@@ -15,12 +15,16 @@ export const RELEASE_NOTES: ReleaseNote[] = [
       'Panelde Besle ve Oyna düğmeleri; hayvana tıklayıp sevmek de mutlu eder.',
       'Konuşma balonları: acıkınca, yorulunca ya da üzülünce söyler.',
       'Aksesuarlar (fiyonk, şapka, taç, çiçek, gözlük) ve renk seçimi.',
+      'Yeni ayarlar: tema (sistemle aynı dahil), Windows ile başlatma, hareketlilik, balonlar, tırmanma, rahat mod; hepsi kaydedilir.',
+      'Kısayollar: Ctrl+Alt+P duraklat, Ctrl+Alt+D panel, Ctrl+Alt+F hepsini besle.',
     ],
     en: [
       'Care: every animal has fullness, happiness and energy that drop over time.',
       'Feed and Play buttons in the panel; clicking an animal pets it.',
       'Speech bubbles: animals tell you when they are hungry, tired or sad.',
       'Accessories (bow, hat, crown, flower, glasses) and custom colours.',
+      'New settings: theme (incl. system), start with Windows, activity, bubbles, climbing, relaxed mode; all saved.',
+      'Shortcuts: Ctrl+Alt+P pause, Ctrl+Alt+D panel, Ctrl+Alt+F feed everyone.',
     ],
   },
   {
