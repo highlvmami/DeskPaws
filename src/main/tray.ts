@@ -13,6 +13,7 @@ export interface TrayActions {
   installUpdate(): void;
   checkUpdates(): void;
   toggleFocus(): void;
+  takePhoto(): void;
   quit(): void;
 }
 
@@ -38,6 +39,7 @@ export function createTray(actions: TrayActions): Tray {
         label: s.focus.phase === 'off' ? t('tray.focusStart') : t('tray.focusStop'),
         click: () => actions.toggleFocus(),
       },
+      { label: t('tray.photo'), click: () => actions.takePhoto() },
       { label: t('tray.addAnimal') + soon, enabled: false },
       s.update
         ? { label: t('tray.updateTo', { version: s.update }), click: () => actions.installUpdate() }

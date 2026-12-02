@@ -117,6 +117,7 @@ let socialTimer = 0;
 
 function update(dt: number): void {
   particles.update(dt);
+  flash = Math.max(0, flash - dt * 4);
   weather.update(dt, window.innerWidth, window.innerHeight, rng.next);
   animTime += dt;
   socialTimer -= dt;
@@ -314,6 +315,10 @@ function render(alpha: number): void {
   }
   particles.draw(ctx, dpr, px);
   weather.draw(ctx, dpr, px);
+  if (flash > 0) {
+    ctx.fillStyle = `rgba(255, 255, 255, ${flash * 0.35})`;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
 }
 
 function drawAccessory(
@@ -333,6 +338,54 @@ function drawAccessory(
     bmp.width * px,
     bmp.height * px,
   );
+}
+
+/** Camera flash after a photo (1 → 0). */
+let flash = 0;
+
+/**
+ * Photo of the animals on a small backdrop: crops the overlay canvas around them. Only the
+ * animals are in it, never the user's desktop.
+ */
+function snapshot(): string | null {
+  const dpr = window.devicePixelRatio || 1;
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const { pet } of actors) {
+    const hb = petHitbox(pet);
+    x0 = Math.min(x0, hb.x);
+    y0 = Math.min(y0, hb.y - hb.height * 0.8);
+    x1 = Math.max(x1, hb.x + hb.width);
+    y1 = Math.max(y1, hb.y + hb.height);
+  }
+  const pad = 36;
+  x0 = Math.max(0, x0 - pad);
+  y0 = Math.max(0, y0 - pad);
+  x1 = Math.min(window.innerWidth, x1 + pad);
+  y1 = Math.min(window.innerHeight, y1 + 10);
+  const w = Math.round((x1 - x0) * dpr);
+  const h = Math.round((y1 - y0) * dpr);
+  if (w < 8 || h < 8) return null;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d')!;
+  const sky = g.createLinearGradient(0, 0, 0, h);
+  const night = system.night;
+  sky.addColorStop(0, night ? '#1e1a3a' : '#8ec5ff');
+  sky.addColorStop(1, night ? '#3b3466' : '#d8ecff');
+  g.fillStyle = sky;
+  g.fillRect(0, 0, w, h);
+  const px = Math.max(1, Math.round(scale * dpr));
+  g.fillStyle = night ? '#2c5a3a' : '#7cc46a';
+  g.fillRect(0, h - 4 * px, w, 4 * px);
+  g.fillStyle = night ? '#244a30' : '#5fa85a';
+  for (let x = 0; x < w; x += 6 * px) g.fillRect(x, h - 4 * px, 3 * px, px);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(canvas, Math.round(x0 * dpr), Math.round(y0 * dpr), w, h, 0, 0, w, h);
+  return c.toDataURL('image/png');
 }
 
 const loop = new GameLoop(update, render);
@@ -548,6 +601,12 @@ async function boot(): Promise<void> {
     rebuildWorld();
     resize();
     log('info', 'world', `World bounds updated (display ${d.displayId})`, JSON.stringify(world));
+  });
+  bridge.on('photo:snap', () => {
+    if (!actors.length || paused) return;
+    const url = snapshot();
+    if (url) bridge.send('photo:data', { dataUrl: url });
+    flash = 1;
   });
   bridge.on('world:say', ({ icon }) => {
     actors.forEach((a, i) =>

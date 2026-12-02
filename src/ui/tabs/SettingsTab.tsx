@@ -227,6 +227,9 @@ export function SettingsTab() {
         <li>
           <kbd>{keyLabel(SHORTCUTS['toggle-focus'])}</kbd> {t('settings.shortcutFocus')}
         </li>
+        <li>
+          <kbd>{keyLabel(SHORTCUTS.photo)}</kbd> {t('settings.shortcutPhoto')}
+        </li>
       </ul>
 
       <h3>{t('settings.updates')}</h3>

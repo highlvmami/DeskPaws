@@ -16,7 +16,8 @@
     "quit": "Quit",
     "comingSoon": "(coming soon)",
     "updateTo": "Update to v{{version}}",
-    "focusStop": "Stop Focus Mode"
+    "focusStop": "Stop Focus Mode",
+    "photo": "Take a Photo"
   },
   "header": {
     "pauseAll": "Pause All",
@@ -116,7 +117,8 @@
     "weatherSnow": "Snow",
     "weatherRain": "Rain",
     "weatherLeaves": "Leaves",
-    "weatherPetals": "Petals"
+    "weatherPetals": "Petals",
+    "shortcutPhoto": "Take a photo"
   },
   "logs": {
     "search": "Search logs…",
@@ -257,5 +259,15 @@
       "achievements": "Achievements"
     },
     "hours": "{{h}} h {{m}} min"
+  },
+  "gallery": {
+    "take": "Take a photo",
+    "folder": "Open folder",
+    "hint": "Only your animals are captured, never your desktop. Shortcut: Ctrl+Alt+S",
+    "saved": "Photo saved",
+    "failed": "Could not take a photo (no animals on screen or paused)",
+    "empty": "No photos yet.",
+    "open": "Open",
+    "delete": "Delete"
   }
 }

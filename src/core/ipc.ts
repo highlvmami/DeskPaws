@@ -118,6 +118,13 @@ export const invokeChannels = {
   'settings:set': { req: prefsPatchSchema, res: {} as AppState },
   'settings:reset': { req: none, res: {} as AppState },
   'focus:toggle': { req: none, res: {} as AppState },
+  'photo:take': { req: none, res: false as boolean },
+  'photos:list': { req: none, res: [] as { name: string; at: number; thumb: string }[] },
+  'photos:delete': { req: z.object({ name: z.string().max(120) }), res: undefined as void },
+  'photos:open': {
+    req: z.object({ name: z.string().max(120).optional() }),
+    res: undefined as void,
+  },
   'shop:buy': { req: z.object({ item: z.enum(ACCESSORIES) }), res: {} as AppState },
   'packs:list': { req: none, res: [] as AnimalPack[] },
   'overlay:get-display': { req: none, res: {} as OverlayDisplay },
@@ -135,6 +142,8 @@ export const sendChannels = {
   'world:entities': worldEntitiesSchema,
   /** The user clicked (petted) an animal on the desktop. */
   'care:petted': z.object({ id: animalSpecSchema.shape.id }),
+  /** The overlay's photo (PNG data URL), answering 'photo:snap'. */
+  'photo:data': z.object({ dataUrl: z.string().max(12_000_000) }),
 } as const;
 
 export interface EventPayloads {
@@ -147,6 +156,8 @@ export interface EventPayloads {
   'world:platforms': Platform[];
   /** Every animal shows this bubble (water reminder, focus break…). */
   'world:say': { icon: 'water' | 'coffee' | 'heart' };
+  /** Asks the overlay for a photo of its animals. */
+  'photo:snap': undefined;
   /** Asks the control window to switch to a tab (e.g. from the quick dock). */
   'ui:navigate': { tab: string };
 }

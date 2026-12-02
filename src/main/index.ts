@@ -11,6 +11,7 @@ import { careAction, careTick, loadAnimals } from './animals';
 import { loadPrefs } from './prefs';
 import { startSystemWatch, toggleFocus } from './system';
 import { loadProgress } from './progress';
+import { takePhoto } from './photos';
 import { registerIpc } from './ipc';
 import { createTray, destroyTray, trayNotice } from './tray';
 import {
@@ -79,6 +80,7 @@ async function start(): Promise<void> {
     if (action === 'toggle-pause') setPaused(!appState.get().paused);
     else if (action === 'toggle-control') toggleControlWindow();
     else if (action === 'toggle-focus') toggleFocus();
+    else if (action === 'photo') void takePhoto();
     else for (const a of appState.get().animals) careAction(a.id, 'feed');
   });
   const runUpdate = async (): Promise<void> => {
@@ -147,6 +149,7 @@ async function start(): Promise<void> {
     installUpdate: () => void runUpdate(),
     checkUpdates: () => void checkForUpdate(true),
     toggleFocus,
+    takePhoto: () => void takePhoto(),
     quit: () => {
       markQuitting();
       app.quit();

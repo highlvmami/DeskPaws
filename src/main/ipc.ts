@@ -38,6 +38,7 @@ import { loadPacks } from './packs';
 import { resetPrefs, setPrefs } from './prefs';
 import { toggleFocus } from './system';
 import { buyItem } from './progress';
+import { deletePhoto, listPhotos, openPhoto, savePhoto, takePhoto } from './photos';
 import { addAnimal, careAction, customizeAnimal, removeAnimal } from './animals';
 import { checkForUpdate, lastCheckOk } from './updater';
 import { currentPlatforms } from './win32/service';
@@ -142,6 +143,10 @@ export function registerIpc(deps: IpcDeps): void {
     toggleFocus();
     return appState.get();
   });
+  handle('photo:take', () => takePhoto());
+  handle('photos:list', () => listPhotos());
+  handle('photos:delete', ({ name }) => deletePhoto(name));
+  handle('photos:open', ({ name }) => openPhoto(name));
   handle('shop:buy', ({ item }) => {
     buyItem(item);
     return appState.get();
@@ -206,6 +211,7 @@ export function registerIpc(deps: IpcDeps): void {
     if (appState.get().animals.some((a) => a.id === id)) careAction(id, 'pet');
   });
   on('dock:action', ({ action }) => deps.dockAction(action));
+  on('photo:data', ({ dataUrl }) => void savePhoto(dataUrl));
   on('world:entities', ({ entities }, e) => {
     setOverlayEntities(e.sender.id, entities);
   });

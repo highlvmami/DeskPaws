@@ -16,7 +16,8 @@
     "quit": "Çıkış",
     "comingSoon": "(yakında)",
     "updateTo": "Güncelle: v{{version}}",
-    "focusStop": "Odak Modunu Bitir"
+    "focusStop": "Odak Modunu Bitir",
+    "photo": "Fotoğraf Çek"
   },
   "header": {
     "pauseAll": "Hepsini Duraklat",
@@ -116,7 +117,8 @@
     "weatherSnow": "Kar",
     "weatherRain": "Yağmur",
     "weatherLeaves": "Yapraklar",
-    "weatherPetals": "Çiçek yaprakları"
+    "weatherPetals": "Çiçek yaprakları",
+    "shortcutPhoto": "Fotoğraf çek"
   },
   "logs": {
     "search": "Loglarda ara…",
@@ -257,5 +259,15 @@
       "achievements": "Başarım"
     },
     "hours": "{{h}} sa {{m}} dk"
+  },
+  "gallery": {
+    "take": "Fotoğraf çek",
+    "folder": "Klasörü aç",
+    "hint": "Yalnızca hayvanların çekilir, masaüstün asla görünmez. Kısayol: Ctrl+Alt+S",
+    "saved": "Fotoğraf kaydedildi",
+    "failed": "Çekilemedi (ekranda hayvan yok ya da duraklatıldı)",
+    "empty": "Henüz fotoğraf yok.",
+    "open": "Aç",
+    "delete": "Sil"
   }
 }

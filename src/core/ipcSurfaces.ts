@@ -21,6 +21,10 @@ export const SURFACES = {
       'settings:reset',
       'focus:toggle',
       'shop:buy',
+      'photo:take',
+      'photos:list',
+      'photos:delete',
+      'photos:open',
       'packs:list',
       'log:history',
       'log:clear',
@@ -34,8 +38,8 @@ export const SURFACES = {
   },
   overlay: {
     invoke: ['app:get-state', 'overlay:get-display', 'packs:list', 'world:get-platforms'],
-    send: ['log:write', 'overlay:set-interactive', 'world:entities', 'care:petted'],
-    events: ['app:state', 'overlay:display', 'world:platforms', 'world:say'],
+    send: ['log:write', 'overlay:set-interactive', 'world:entities', 'care:petted', 'photo:data'],
+    events: ['app:state', 'overlay:display', 'world:platforms', 'world:say', 'photo:snap'],
   },
   /** Small vertical quick menu in the bottom-right corner. */
   dock: {

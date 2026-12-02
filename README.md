@@ -112,8 +112,8 @@ düğmesi çıkar. Kontrol GitHub'a tek bir istek atar, senin hakkında hiçbir 
 - [x] Aşama 7 — Tüm ayarlar, kalıcılık, TR/EN, kısayollar
 - [x] Aşama 8 — Pil, CPU, gece modu, Pomodoro (odak modu), su hatırlatıcı · müziğe ve bildirimlere tepki sonra
 - [x] Aşama 9 — 🐰 tavşan, 🦊 tilki, 🐼 panda, 👻 hayalet, 🐢 kaplumbağa, mevsimlik süsler, hava efektleri (kar, yağmur, yaprak) · 🐧 🐉 🦎 sonra
-- [ ] Aşama 10 — Açılışta başlatma, otomatik güncelleme, Microsoft Store
-- [ ] Aşama 11–13 — Bulut yedek, başarımlar, mağaza, fotoğraf modu, galeri, web sitesi
+- [x] Aşama 10 — Açılışta başlatma, otomatik güncelleme · Microsoft Store sonra
+- [x] Aşama 11–13 — Puanlar, başarımlar, mağaza, istatistikler, fotoğraf modu, galeri · bulut yedek ve web sitesi sonra
 
 ## 🛠️ Geliştirme
 

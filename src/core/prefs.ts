@@ -77,6 +77,7 @@ export const SHORTCUTS = {
   'toggle-control': 'CommandOrControl+Alt+D',
   'feed-all': 'CommandOrControl+Alt+F',
   'toggle-focus': 'CommandOrControl+Alt+O',
+  photo: 'CommandOrControl+Alt+S',
 } as const;
 export type ShortcutAction = keyof typeof SHORTCUTS;
 

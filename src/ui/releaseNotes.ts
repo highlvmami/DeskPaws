@@ -8,6 +8,22 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.7.0',
+    date: '2026-12-03',
+    tr: [
+      'Puanlar: besleyerek, oynayarak, severek ve odak turlarıyla puan kazan.',
+      'Mağaza: puanlarla şapka, gözlük, taç gibi aksesuarlar al.',
+      '13 başarım ve İstatistikler sekmesi.',
+      'Fotoğraf modu (Ctrl+Alt+S) ve Galeri: yalnızca hayvanlar çekilir, masaüstün asla.',
+    ],
+    en: [
+      'Points: earn them by feeding, playing, petting and focus rounds.',
+      'Store: buy accessories like hats, glasses and crowns with points.',
+      '13 achievements and a Statistics tab.',
+      'Photo mode (Ctrl+Alt+S) and Gallery: only your animals are captured, never your desktop.',
+    ],
+  },
+  {
     version: '0.6.0',
     date: '2026-12-03',
     tr: [

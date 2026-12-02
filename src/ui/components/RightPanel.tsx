@@ -8,12 +8,12 @@ import { ChangesTab } from '../tabs/ChangesTab';
 import { StatsTab } from '../tabs/StatsTab';
 import { AchievementsTab } from '../tabs/AchievementsTab';
 import { StoreTab } from '../tabs/StoreTab';
+import { GalleryTab } from '../tabs/GalleryTab';
 import { PlaceholderTab } from '../tabs/PlaceholderTab';
 
 /** Which stage brings each not-yet-built tab. New tabs only need an entry here + TAB_IDS. */
 const COMING: Partial<Record<TabId, number>> = {
   packs: 10,
-  gallery: 12,
 };
 
 export function RightPanel() {
@@ -71,6 +71,7 @@ export function RightPanel() {
         {tab === 'stats' && <StatsTab />}
         {tab === 'achievements' && <AchievementsTab />}
         {tab === 'store' && <StoreTab />}
+        {tab === 'gallery' && <GalleryTab />}
         {tab === 'about' && <AboutTab />}
         {coming !== undefined && <PlaceholderTab stage={coming} />}
       </div>
