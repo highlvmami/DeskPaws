@@ -572,3 +572,62 @@ select,
 .changes li {
   margin: 2px 0;
 }
+.care {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+}
+.need {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  align-items: center;
+  gap: 6px;
+}
+.need-track {
+  height: 6px;
+  background: var(--panel-2);
+  border: var(--px) solid var(--line);
+  position: relative;
+}
+.need-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--lvl-success);
+  transition: width 0.4s;
+}
+.need-fill.mid {
+  background: var(--lvl-warn);
+}
+.need-fill.low {
+  background: var(--lvl-error);
+}
+.care-buttons {
+  display: flex;
+  gap: 6px;
+}
+.btn.small {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+.customize {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding-top: 4px;
+}
+.customize input[type='color'] {
+  width: 28px;
+  height: 20px;
+  padding: 0;
+  border: var(--px) solid var(--line);
+  background: none;
+  vertical-align: middle;
+}
+.customize select {
+  font: 12px var(--font-ui);
+  background: var(--panel-2);
+  color: var(--text);
+  border: var(--px) solid var(--line);
+}

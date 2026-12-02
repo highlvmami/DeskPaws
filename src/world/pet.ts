@@ -33,7 +33,8 @@ export type PetMode =
   | 'fall'
   | 'land'
   | 'dizzy'
-  | 'held';
+  | 'held'
+  | 'eat';
 
 export interface PetTuning {
   walkSpeed: number;
@@ -108,7 +109,7 @@ function setMode(p: Pet, mode: PetMode, timer: number): void {
   p.timer = timer;
 }
 
-const RESTING: readonly PetMode[] = ['idle', 'sit', 'sleep', 'groom', 'look', 'stretch'];
+const RESTING: readonly PetMode[] = ['idle', 'sit', 'sleep', 'groom', 'look', 'stretch', 'eat'];
 
 /** Starts a jump straight up (or slightly forward) if standing. */
 export function jump(p: Pet, forward = 0, height = p.tuning.jumpHeight): boolean {

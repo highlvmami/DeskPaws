@@ -7,7 +7,9 @@ import { GROUND_ID, groundPlatform, platformBelow, type Platform } from '@world/
 import { platformShift } from '@world/surfaces';
 import { releaseVelocity, type PointerSample } from '@world/physics';
 import {
+  command,
   createPet,
+  jump,
   holdAt,
   petHitbox,
   pickUp,
@@ -18,6 +20,9 @@ import {
   type Pet,
 } from '@world/pet';
 import { PET_SCALE, type AnimalPack, type PetSize } from '@core/pack';
+import { accessoryPos, ACCESSORY_ART, headAnchors, type HeadAnchor } from '@core/accessories';
+import { FULL_NEEDS, moodOf } from '@core/care';
+import { accessories, bakeCareArt, drawBubble, icons, moodIcon, type BubbleIcon } from './care';
 import { frameIdFor } from '@core/packArt';
 import { bakePack } from './art';
 import { bridge, log } from './bridge';
@@ -41,6 +46,12 @@ interface Actor {
   pet: Pet;
   prev: { x: number; y: number };
   frames: Map<string, ImageBitmap>;
+  anchors: Map<string, HeadAnchor>;
+  /** Last head anchor drawn (frames without one reuse it). */
+  anchor: HeadAnchor | null;
+  bubble: { icon: BubbleIcon; at: number; until: number } | null;
+  /** Seconds until the animal may mention its mood again. */
+  moodWait: number;
 }
 let actors: Actor[] = [];
 let packs: AnimalPack[] = [];
@@ -102,6 +113,7 @@ function update(dt: number): void {
     }
   }
   for (const a of actors) {
+    careStep(a, dt);
     a.prev = { x: a.pet.body.x, y: a.pet.body.y };
     for (const e of stepPet(a.pet, dt, platforms, world, rng)) {
       if (e.type === 'landed' && e.fall !== 'short') {
@@ -109,6 +121,43 @@ function update(dt: number): void {
         log('debug', 'physics', `${a.spec.species} landed (${e.fall} fall)`);
       }
     }
+  }
+}
+
+function say(a: Actor, icon: BubbleIcon, seconds = 3.5): void {
+  a.bubble = { icon, at: animTime, until: animTime + seconds };
+}
+
+/** Needs show up as behaviour: a tired animal naps, a needy one says so now and then. */
+function careStep(a: Actor, dt: number): void {
+  if (a.bubble && animTime > a.bubble.until) a.bubble = null;
+  a.moodWait -= dt;
+  if (a.moodWait > 0) return;
+  a.moodWait = rng.range(25, 50);
+  const needs = a.spec.needs ?? FULL_NEEDS;
+  const mood = moodOf(needs);
+  const p = a.pet;
+  if (mood === 'tired' && (p.mode === 'idle' || p.mode === 'sit' || p.mode === 'walk')) {
+    command(p, 'sleep', rng.range(25, 45));
+    return;
+  }
+  const icon = moodIcon(mood, a.spec.species);
+  if (icon && p.mode !== 'sleep') say(a, icon);
+}
+
+/** Reacts to care given from the control window (needs went up since the last state). */
+function careReact(a: Actor, before: AnimalSpec['needs'], after: AnimalSpec['needs']): void {
+  if (!before || !after) return;
+  const p = a.pet;
+  if (after.hunger - before.hunger > 10) {
+    command(p, 'eat', 2.4);
+    say(a, 'heart', 2.5);
+    particles.heart(p.body.x, p.body.y - p.body.height - 6);
+  } else if (after.happiness - before.happiness > 10) {
+    if (p.mode === 'sleep') poke(p);
+    else jump(p, 0, p.tuning.jumpHeight * 0.6);
+    say(a, 'heart', 2.5);
+    particles.heart(p.body.x, p.body.y - p.body.height - 6);
   }
 }
 
@@ -162,7 +211,8 @@ function render(alpha: number): void {
   ctx.imageSmoothingEnabled = false;
   // Integer device-pixel scale keeps pixels square at 125%/150%/175% DPI too.
   const px = Math.max(1, Math.round(scale * dpr));
-  for (const { pet, pack, prev, frames } of actors) {
+  for (const actor of actors) {
+    const { pet, pack, prev, frames } = actor;
     const size = pack.sprites.size * px;
     const x = pet.mode === 'held' ? pet.body.x : prev.x + (pet.body.x - prev.x) * alpha;
     const y = pet.mode === 'held' ? pet.body.y : prev.y + (pet.body.y - prev.y) * alpha;
@@ -178,7 +228,12 @@ function render(alpha: number): void {
       pet.mode === 'held'
         ? Math.round((y - pet.body.height * 0.75) * dpr - 4 * px)
         : Math.round(y * dpr - h);
-    const frame = frames.get(frameIdFor(pack.sprites, pet.mode, pet.modeTime, pet.body.vy));
+    const frameId = frameIdFor(pack.sprites, pet.mode, pet.modeTime, pet.body.vy);
+    const frame = frames.get(frameId);
+    const acc = actor.spec.accessory;
+    const accBmp = acc && acc !== 'none' ? accessories.get(acc) : undefined;
+    const anchor = actor.anchors.get(frameId) ?? actor.anchor;
+    actor.anchor = anchor;
 
     if (frame) {
       ctx.save();
@@ -194,14 +249,63 @@ function render(alpha: number): void {
         ctx.translate(dx + w, dy);
         ctx.scale(-1, 1);
         ctx.drawImage(frame, 0, 0, w, h);
-      } else ctx.drawImage(frame, dx, dy, w, h);
+        if (accBmp && anchor)
+          drawAccessory(
+            accBmp,
+            acc as Exclude<typeof acc, 'none' | undefined>,
+            anchor,
+            0,
+            0,
+            w / size,
+            px,
+          );
+      } else {
+        ctx.drawImage(frame, dx, dy, w, h);
+        if (accBmp && anchor)
+          drawAccessory(
+            accBmp,
+            acc as Exclude<typeof acc, 'none' | undefined>,
+            anchor,
+            dx,
+            dy,
+            w / size,
+            px,
+          );
+      }
       ctx.restore();
+    }
+    if (actor.bubble && pet.mode !== 'held') {
+      const icon = icons.get(actor.bubble.icon);
+      const top = anchor ? dy + (anchor.top - (accBmp ? 4 : 0)) * px : dy;
+      const bx = anchor
+        ? dx + (pet.facing === 1 ? anchor.x : pack.sprites.size - 1 - anchor.x) * px
+        : x * dpr;
+      if (icon) drawBubble(ctx, icon, bx, top, px, (animTime - actor.bubble.at) / 3);
     }
     const headY = y - pet.body.height;
     if (pet.mode === 'dizzy') drawDizzyStars(x, headY, dpr, px);
     if (pet.mode === 'sleep') drawZzz(x + (pet.facing * pet.body.width) / 3, headY, dpr, px);
   }
   particles.draw(ctx, dpr, px);
+}
+
+function drawAccessory(
+  bmp: ImageBitmap,
+  acc: Exclude<NonNullable<AnimalSpec['accessory']>, 'none'>,
+  anchor: HeadAnchor,
+  ox: number,
+  oy: number,
+  stretch: number,
+  px: number,
+): void {
+  const pos = accessoryPos(ACCESSORY_ART[acc], anchor);
+  ctx.drawImage(
+    bmp,
+    Math.round(ox + pos.x * px * stretch),
+    Math.round(oy + pos.y * px),
+    bmp.width * px,
+    bmp.height * px,
+  );
 }
 
 const loop = new GameLoop(update, render);
@@ -221,7 +325,15 @@ function syncActors(specs: AnimalSpec[]): Promise<void> {
     }
     actors = actors.filter((a) => !gone.includes(a));
     for (const spec of wanted) {
-      if (actors.some((a) => a.spec.id === spec.id)) continue;
+      const have = actors.find((a) => a.spec.id === spec.id);
+      if (have) {
+        const old = have.spec;
+        have.spec = spec;
+        if ((old.color ?? null) !== (spec.color ?? null))
+          have.frames = await bakePack(have.pack, spec.variant, spec.color);
+        careReact(have, old.needs, spec.needs);
+        continue;
+      }
       const pack = packs.find((p) => p.manifest.id === spec.species);
       if (!pack) continue;
       const m = pack.manifest;
@@ -233,8 +345,18 @@ function syncActors(specs: AnimalSpec[]): Promise<void> {
         m.hitbox.height * scale,
         m.behaviour.idle,
       );
-      const frames = await bakePack(pack, spec.variant);
-      actors.push({ spec, pack, pet, prev: { x: pet.body.x, y: pet.body.y }, frames });
+      const frames = await bakePack(pack, spec.variant, spec.color);
+      actors.push({
+        spec,
+        pack,
+        pet,
+        prev: { x: pet.body.x, y: pet.body.y },
+        frames,
+        anchors: headAnchors(pack.sprites),
+        anchor: null,
+        bubble: null,
+        moodWait: rng.range(4, 12),
+      });
       log('success', 'world', `A ${m.id} (${spec.variant}) arrived`);
     }
   });
@@ -327,6 +449,8 @@ window.addEventListener('pointerup', (e) => {
     // A click: a sleeping cat wakes up and stretches, others do a happy hop. Always a heart.
     poke(pet);
     particles.heart(pet.body.x, pet.body.y - pet.body.height - 6);
+    say(grabbed!, 'heart', 1.8);
+    bridge.send('care:petted', { id: grabbed!.spec.id });
   }
   setInteractive(!!hitTest(e.clientX, e.clientY));
 });
@@ -363,6 +487,7 @@ async function boot(): Promise<void> {
   const s0 = await bridge.invoke('app:get-state');
   scale = PET_SCALE[s0.petSize];
   packs = await bridge.invoke('packs:list');
+  await bakeCareArt();
   await syncActors(s0.animals);
   bridge.on('overlay:display', (d) => {
     display = d;

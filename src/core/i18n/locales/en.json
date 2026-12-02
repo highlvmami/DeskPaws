@@ -47,7 +47,8 @@
       "groom": "Grooming",
       "look": "Looking around",
       "stretch": "Stretching",
-      "pounce": "Stalking"
+      "pounce": "Stalking",
+      "eat": "Eating"
     },
     "cancel": "Cancel",
     "remove": "Say goodbye"
@@ -117,5 +118,24 @@
   },
   "changes": {
     "current": "Installed"
+  },
+  "care": {
+    "hunger": "Fullness",
+    "happiness": "Happiness",
+    "energy": "Energy",
+    "feed": "Feed",
+    "play": "Play",
+    "customize": "Customize",
+    "color": "Colour",
+    "resetColor": "Original colour",
+    "accessory": "Accessory"
+  },
+  "accessory": {
+    "none": "None",
+    "bow": "Bow",
+    "hat": "Hat",
+    "crown": "Crown",
+    "flower": "Flower",
+    "glasses": "Glasses"
   }
 }

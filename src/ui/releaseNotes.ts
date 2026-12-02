@@ -8,6 +8,22 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.4.0',
+    date: '2026-12-03',
+    tr: [
+      'Bakım: her hayvanın tokluk, mutluluk ve enerji göstergesi var; zamanla azalır.',
+      'Panelde Besle ve Oyna düğmeleri; hayvana tıklayıp sevmek de mutlu eder.',
+      'Konuşma balonları: acıkınca, yorulunca ya da üzülünce söyler.',
+      'Aksesuarlar (fiyonk, şapka, taç, çiçek, gözlük) ve renk seçimi.',
+    ],
+    en: [
+      'Care: every animal has fullness, happiness and energy that drop over time.',
+      'Feed and Play buttons in the panel; clicking an animal pets it.',
+      'Speech bubbles: animals tell you when they are hungry, tired or sad.',
+      'Accessories (bow, hat, crown, flower, glasses) and custom colours.',
+    ],
+  },
+  {
     version: '0.3.1',
     date: '2026-12-03',
     tr: [

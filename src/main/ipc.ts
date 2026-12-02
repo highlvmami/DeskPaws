@@ -35,7 +35,7 @@ import {
 import { appState } from './state';
 import { isDockWebContents } from './windows/dock';
 import { loadPacks } from './packs';
-import { addAnimal, removeAnimal } from './animals';
+import { addAnimal, careAction, customizeAnimal, removeAnimal } from './animals';
 import { checkForUpdate, lastCheckOk } from './updater';
 import { currentPlatforms } from './win32/service';
 import { toLocal } from '@world/surfaces';
@@ -123,6 +123,14 @@ export function registerIpc(deps: IpcDeps): void {
     removeAnimal(id);
     return appState.get();
   });
+  handle('animals:customize', ({ id, ...change }) => {
+    customizeAnimal(id, change);
+    return appState.get();
+  });
+  handle('care:act', ({ id, action }) => {
+    careAction(id, action);
+    return appState.get();
+  });
   handle('app:set-auto-update', ({ enabled }) => {
     deps.setAutoUpdate(enabled);
     return appState.get();
@@ -174,6 +182,9 @@ export function registerIpc(deps: IpcDeps): void {
   });
   on('overlay:set-interactive', ({ interactive }, e) => {
     setOverlayInteractive(e.sender.id, interactive);
+  });
+  on('care:petted', ({ id }) => {
+    if (appState.get().animals.some((a) => a.id === id)) careAction(id, 'pet');
   });
   on('dock:action', ({ action }) => deps.dockAction(action));
   on('world:entities', ({ entities }, e) => {

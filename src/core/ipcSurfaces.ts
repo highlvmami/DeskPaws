@@ -15,6 +15,8 @@ export const SURFACES = {
       'update:install',
       'animals:add',
       'animals:remove',
+      'animals:customize',
+      'care:act',
       'packs:list',
       'log:history',
       'log:clear',
@@ -28,7 +30,7 @@ export const SURFACES = {
   },
   overlay: {
     invoke: ['app:get-state', 'overlay:get-display', 'packs:list', 'world:get-platforms'],
-    send: ['log:write', 'overlay:set-interactive', 'world:entities'],
+    send: ['log:write', 'overlay:set-interactive', 'world:entities', 'care:petted'],
     events: ['app:state', 'overlay:display', 'world:platforms'],
   },
   /** Small vertical quick menu in the bottom-right corner. */

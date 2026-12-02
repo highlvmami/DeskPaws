@@ -47,7 +47,8 @@
       "groom": "Tımar ediyor",
       "look": "Etrafa bakıyor",
       "stretch": "Geriniyor",
-      "pounce": "Pusuda"
+      "pounce": "Pusuda",
+      "eat": "Yemek yiyor"
     },
     "cancel": "Vazgeç",
     "remove": "Uğurla"
@@ -117,5 +118,24 @@
   },
   "changes": {
     "current": "Kurulu sürüm"
+  },
+  "care": {
+    "hunger": "Tokluk",
+    "happiness": "Mutluluk",
+    "energy": "Enerji",
+    "feed": "Besle",
+    "play": "Oyna",
+    "customize": "Özelleştir",
+    "color": "Renk",
+    "resetColor": "Orijinal renk",
+    "accessory": "Aksesuar"
+  },
+  "accessory": {
+    "none": "Yok",
+    "bow": "Fiyonk",
+    "hat": "Şapka",
+    "crown": "Taç",
+    "flower": "Çiçek",
+    "glasses": "Gözlük"
   }
 }

@@ -1,12 +1,42 @@
 import type { AnimalPack, AnimationName, PackSprites } from './pack';
 import { animationFor, frameAt } from './pack';
 import type { PixelArt } from './pixelArt';
+import { shade } from './care';
 
-/** One frame of a pack coloured with a variant's palette. */
-export function frameArt(pack: AnimalPack, variantId: string, frameId: string): PixelArt {
+/**
+ * A variant's palette, optionally with a custom fur colour: every region painted like the
+ * variant's fur becomes the new colour, every region painted like its shade a darker tone.
+ */
+export function variantPalette(
+  pack: AnimalPack,
+  variantId: string,
+  color?: string | null,
+): Record<string, string> {
   const variant =
     pack.manifest.variants.find((v) => v.id === variantId) ?? pack.manifest.variants[0]!;
-  return { palette: variant.palette, pixels: pack.sprites.frames[frameId] ?? [] };
+  const pal = variant.palette;
+  if (!color || !pal.b) return pal;
+  const fur = pal.b.toLowerCase();
+  const dark = pal.d?.toLowerCase();
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(pal)) {
+    const lv = v.toLowerCase();
+    out[k] = lv === fur ? color : dark && lv === dark ? shade(color, 0.78) : v;
+  }
+  return out;
+}
+
+/** One frame of a pack coloured with a variant's palette (and custom colour). */
+export function frameArt(
+  pack: AnimalPack,
+  variantId: string,
+  frameId: string,
+  color?: string | null,
+): PixelArt {
+  return {
+    palette: variantPalette(pack, variantId, color),
+    pixels: pack.sprites.frames[frameId] ?? [],
+  };
 }
 
 /** Pet mode / entity state → animation of the pack (with fallbacks). */

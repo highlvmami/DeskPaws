@@ -14,6 +14,8 @@ const settingsSchema = z.object({
   autoUpdate: z.boolean().catch(true),
   /** null = first start: one random cat is adopted. */
   animals: z.array(animalSpecSchema).max(MAX_ANIMALS).nullable().catch(null),
+  /** When the animals' needs were last updated (ms), for offline decay. */
+  careAt: z.number().nullable().catch(null),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 

@@ -13,12 +13,22 @@ import { logWriteSchema, type LogEntry } from './log';
 import { overlayDisplaySchema, type OverlayDisplay } from './geometry';
 import { PET_SIZES, type AnimalPack } from './pack';
 import type { Platform } from '@world/platforms';
+import { CARE_ACTIONS } from './care';
+import { ACCESSORIES } from './accessories';
+
+const need = z.number().min(0).max(100);
+export const needsSchema = z.object({ hunger: need, happiness: need, energy: need });
+const hexColor = z.string().regex(/^#[0-9a-f]{6}$/i);
 
 /** One animal living on the desktop (persisted). */
 export const animalSpecSchema = z.object({
   id: z.string().regex(/^[a-z0-9]{4,24}$/),
   species: z.string().regex(/^[a-z0-9-]{1,32}$/),
   variant: z.string().regex(/^[a-z0-9-]{1,32}$/),
+  /** Custom fur colour (overrides the variant's fur), if any. */
+  color: hexColor.nullable().optional(),
+  accessory: z.enum(ACCESSORIES).optional(),
+  needs: needsSchema.optional(),
 });
 export type AnimalSpec = z.infer<typeof animalSpecSchema>;
 export const MAX_ANIMALS = 6;
@@ -85,6 +95,18 @@ export const invokeChannels = {
     res: {} as AppState,
   },
   'animals:remove': { req: z.object({ id: animalSpecSchema.shape.id }), res: {} as AppState },
+  'animals:customize': {
+    req: z.object({
+      id: animalSpecSchema.shape.id,
+      color: hexColor.nullable().optional(),
+      accessory: z.enum(ACCESSORIES).optional(),
+    }),
+    res: {} as AppState,
+  },
+  'care:act': {
+    req: z.object({ id: animalSpecSchema.shape.id, action: z.enum(CARE_ACTIONS) }),
+    res: {} as AppState,
+  },
   'packs:list': { req: none, res: [] as AnimalPack[] },
   'overlay:get-display': { req: none, res: {} as OverlayDisplay },
   'world:get-entities': { req: none, res: [] as DisplayEntities[] },
@@ -99,6 +121,8 @@ export const sendChannels = {
   'log:write': logWriteSchema,
   'overlay:set-interactive': z.object({ interactive: z.boolean() }),
   'world:entities': worldEntitiesSchema,
+  /** The user clicked (petted) an animal on the desktop. */
+  'care:petted': z.object({ id: animalSpecSchema.shape.id }),
 } as const;
 
 export interface EventPayloads {
