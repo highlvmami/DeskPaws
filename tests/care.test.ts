@@ -29,14 +29,25 @@ describe('care', () => {
     expect(pal.o).toBe(v.palette.o);
     expect(pal.e).toBe(v.palette.e);
   });
-  it.each(['cat', 'dog', 'mouse', 'bird', 'snake', 'rabbit', 'fox', 'panda', 'ghost', 'turtle'])(
-    '%s has a head anchor in every idle frame',
-    (id) => {
-      const pack = parsePack(read(id, 'manifest.json'), read(id, 'sprites.json'));
-      const a = headAnchors(pack.sprites);
-      for (const f of pack.sprites.animations.idle!.frames) expect(a.has(f)).toBe(true);
-    },
-  );
+  it.each([
+    'cat',
+    'dog',
+    'mouse',
+    'bird',
+    'snake',
+    'rabbit',
+    'fox',
+    'panda',
+    'ghost',
+    'turtle',
+    'penguin',
+    'lizard',
+    'dragon',
+  ])('%s has a head anchor in every idle frame', (id) => {
+    const pack = parsePack(read(id, 'manifest.json'), read(id, 'sprites.json'));
+    const a = headAnchors(pack.sprites);
+    for (const f of pack.sprites.animations.idle!.frames) expect(a.has(f)).toBe(true);
+  });
 });
 
 describe('care art', () => {

@@ -176,6 +176,27 @@ const SPECIES = {
     stripes: false,
     cheek: false,
   },
+  lizard: {
+    k: 0.72,
+    ears: 'none',
+    snout: 2.2,
+    tailR: 0.9,
+    tailLen: 1.5,
+    tailRot: -1.3,
+    stripes: true,
+    cheek: false,
+  },
+  dragon: {
+    k: 1.0,
+    ears: 'horns',
+    snout: 2.8,
+    tailR: 1.1,
+    tailLen: 1.15,
+    tailRot: -0.7,
+    wings: true,
+    stripes: false,
+    cheek: true,
+  },
 };
 let SPEC = SPECIES.cat;
 
@@ -251,6 +272,14 @@ function drawCat(p) {
   );
 
   g.ellipse(bcx, bcy, brx, bry, 'b', 'body');
+  if (SPEC.wings) {
+    // Little bat wings on the back; they lift a bit with the breathing bob.
+    const wy = bcy - bry + 1;
+    const lift = (p.bob ?? 0) * 1.5 + (p.wing ?? 0);
+    g.tri([bcx - 3, wy + 1], [bcx + 2.5, wy], [bcx - 6, wy - 7 - lift], 'k', 'wing');
+    g.tri([bcx - 6, wy - 7 - lift], [bcx - 3, wy + 1], [bcx - 8, wy - 2 - lift], 'k', 'wing');
+    g.set(bcx - 6, wy - 7 - lift, 'o', 'wing');
+  }
   for (const [x0, y0, x1, y1] of p.legs.filter((l) => !l[4]))
     g.line(
       [
@@ -296,6 +325,11 @@ function drawCat(p) {
     if (!SPEC.earColor) {
       g.ellipse(hcx - hrx + 1.2, top - 0.3 - lift, r - 1, r - 1, 'i', 'ear');
       g.ellipse(hcx + hrx - 1.8, top - 0.6 - lift, r - 1, r - 1, 'i', 'ear');
+    }
+  } else if (SPEC.ears === 'horns') {
+    // Dragon: two small curved horns.
+    for (const bx of [hcx - 2.5, hcx + 1.5]) {
+      g.tri([bx - 1, top + 1], [bx + 1.2, top + 1], [bx - 1.2, top - 3], 'k', 'horn');
     }
   } else if (SPEC.ears === 'long') {
     // Rabbit: two tall ears; 'flat' lays them back along the body.
@@ -1539,7 +1573,154 @@ function defineTurtle() {
   ]);
 }
 
-const CRITTERS = { bird: defineBird, snake: defineSnake, ghost: defineGhost, turtle: defineTurtle };
+// ---------------------------------------------------------------------------------------------
+// Penguin: upright egg body, white belly, flippers, orange feet and beak.
+// Letters: o b (back) d (back shade) l (belly) n (beak) f (feet) e w m (blush) q (head patch)
+function drawPenguin(p) {
+  const g = new Grid();
+  const { bob = 0, lean = 0, flip = 'down', feet = 0, eyes = 'open', beak = 'shut', low = 0 } = p;
+  const cx = 16 + lean;
+  const by = 21 + bob + low;
+  const ry = 8 - low * 0.6;
+  // feet
+  if (!p.noFeet) {
+    const f1 = feet ? Math.sin(feet) * 1.5 : 0;
+    g.rect(cx - 3 + f1, 29, cx - 1 + f1, 29, 'f', 'feet');
+    g.rect(cx + 1 - f1, 29, cx + 3 - f1, 29, 'f', 'feet');
+  }
+  g.ellipse(cx, by, 6, ry, 'b', 'body');
+  g.ellipse(cx + 1.2, by + 1.2, 4, ry - 1.8, 'l', 'belly');
+  // head
+  const hx = cx + 1 + lean * 0.5;
+  const hy = by - ry + 2;
+  g.ellipse(hx, hy, 4.6, 4, 'b', 'head');
+  g.ellipse(hx + 1.8, hy + 0.6, 2.3, 2.3, 'l', 'face');
+  // flippers
+  const fy = by - 2;
+  if (flip === 'up') g.tri([cx - 5, fy], [cx - 3, fy + 2], [cx - 9, fy - 5], 'd', 'flip');
+  else if (flip === 'out') g.tri([cx - 5, fy], [cx - 4, fy + 3], [cx - 10, fy + 2], 'd', 'flip');
+  else g.tri([cx - 5.5, fy - 1], [cx - 3.5, fy], [cx - 6.5, fy + 6], 'd', 'flip');
+  // beak
+  const bx = hx + 4;
+  g.tri([bx - 0.5, hy], [bx + 2.5, hy + 0.7], [bx - 0.5, hy + 1.4], 'n', 'beak');
+  if (beak === 'open') g.set(bx + 1, hy + 1.6, 'n');
+  // eye
+  const ex = Math.round(hx + 1.5);
+  const ey = Math.round(hy - 0.5);
+  if (eyes === 'closed' || eyes === 'blink') {
+    g.set(ex - 1, ey + 1, 'e');
+    g.set(ex, ey + 1, 'e');
+  } else if (eyes === 'dizzy') {
+    g.set(ex, ey, 'e');
+    g.set(ex - 1, ey + 1, 'e');
+    g.set(ex, ey + 1, 'w');
+  } else {
+    g.set(ex, ey, 'e');
+    g.set(ex, ey + 1, 'e');
+    if (eyes === 'wide') g.set(ex - 1, ey, 'w');
+  }
+  g.set(ex + 1, ey + 2, 'm');
+  g.paint((x, y, part) => (part === 'body' && x < cx - 2 && y > by ? 'd' : null), 'b');
+  g.outline();
+  return g.rows();
+}
+
+function definePenguin() {
+  DRAW = drawPenguin;
+  add('idle', 3, [{}, { bob: -0.5 }, { eyes: 'blink' }, { bob: -0.5 }]);
+  add(
+    'walk',
+    7,
+    [0, 1, 2, 3, 4, 5].map((k) => ({
+      lean: k % 2 ? 0.7 : -0.7,
+      feet: k * 1.05,
+      flip: k % 2 ? 'out' : 'down',
+    })),
+  );
+  add(
+    'run',
+    12,
+    [0, 1, 2, 3, 4, 5].map((k) => ({
+      lean: k % 2 ? 1 : -0.4,
+      feet: k * 1.05,
+      flip: 'up',
+      eyes: 'wide',
+    })),
+  );
+  add('sit', 2, [{ low: 2 }, { low: 2, eyes: 'blink' }]);
+  add(
+    'sleep',
+    2,
+    [0, 1, 2, 3].map((k) => ({ low: 3 + (k % 2) * 0.3, eyes: 'closed', noFeet: true })),
+  );
+  add('groom', 4, [{ flip: 'up' }, { flip: 'out', beak: 'open' }, { flip: 'up' }, {}]);
+  add('look', 2, [{}, { eyes: 'wide' }, { lean: 0.5 }, {}]);
+  add(
+    'stretch',
+    3,
+    [
+      { flip: 'out' },
+      { flip: 'up', bob: -1 },
+      { flip: 'up', bob: -1, eyes: 'closed', beak: 'open' },
+      {},
+    ],
+    false,
+  );
+  add('pounce', 8, [{ low: 2 }, { low: 3 }, { flip: 'up', bob: -2, eyes: 'wide' }, {}], false);
+  add(
+    'jump',
+    8,
+    [
+      { low: 2 },
+      { low: 2.5 },
+      { flip: 'up', bob: -1, eyes: 'wide' },
+      { flip: 'out', bob: -1, eyes: 'wide' },
+      { flip: 'up' },
+      { flip: 'out' },
+    ],
+    false,
+  );
+  add(
+    'fall',
+    8,
+    [0, 1, 2, 3].map((k) => ({ flip: k % 2 ? 'up' : 'out', eyes: 'wide', beak: 'open' })),
+  );
+  add('land', 10, [{ low: 2 }, {}], false);
+  add(
+    'climb',
+    8,
+    [0, 1, 2, 3].map((k) => ({ flip: k % 2 ? 'up' : 'out', feet: k })),
+  );
+  add(
+    'dizzy',
+    6,
+    [0, 1, 2].map((k) => ({ eyes: 'dizzy', lean: k - 1 })),
+  );
+  add(
+    'held',
+    4,
+    [0, 1, 2].map((k) => ({
+      flip: k % 2 ? 'up' : 'out',
+      eyes: 'wide',
+      beak: k === 1 ? 'open' : 'shut',
+      feet: k,
+    })),
+  );
+  add('eat', 4, [
+    { lean: 1 },
+    { lean: 1.5, beak: 'open' },
+    { lean: 1 },
+    { lean: 1.5, beak: 'open' },
+  ]);
+}
+
+const CRITTERS = {
+  bird: defineBird,
+  snake: defineSnake,
+  ghost: defineGhost,
+  turtle: defineTurtle,
+  penguin: definePenguin,
+};
 for (const [id, define] of Object.entries(CRITTERS)) {
   for (const k of Object.keys(frames)) delete frames[k];
   for (const k of Object.keys(anim)) delete anim[k];

@@ -1,0 +1,130 @@
+{
+  "id": "dragon",
+  "version": 1,
+  "name": {
+    "tr": "Ejderha",
+    "en": "Dragon"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 22,
+    "height": 19
+  },
+  "tuning": {
+    "walkSpeed": 36,
+    "runSpeed": 150,
+    "jumpHeight": 240,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 5,
+      "run": 2,
+      "sit": 3,
+      "sleep": 1,
+      "groom": 1,
+      "look": 3,
+      "stretch": 2,
+      "jump": 4,
+      "pounce": 2
+    }
+  },
+  "variants": [
+    {
+      "id": "green",
+      "name": {
+        "tr": "Yeşil",
+        "en": "Green"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#7cc46a",
+        "d": "#5aa04e",
+        "l": "#f2e6a8",
+        "s": "#7cc46a",
+        "k": "#3f8a5a",
+        "q": "#7cc46a",
+        "c": "#f2e6a8",
+        "f": "#f2e6a8",
+        "t": "#3f8a5a",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#2b1d2a",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "red",
+      "name": {
+        "tr": "Kırmızı",
+        "en": "Red"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#e85a4a",
+        "d": "#c03e32",
+        "l": "#ffd68a",
+        "s": "#e85a4a",
+        "k": "#8a2a3a",
+        "q": "#e85a4a",
+        "c": "#ffd68a",
+        "f": "#ffd68a",
+        "t": "#8a2a3a",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#2b1d2a",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "purple",
+      "name": {
+        "tr": "Mor",
+        "en": "Purple"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#9a7ae0",
+        "d": "#7a5cc0",
+        "l": "#f2d6ff",
+        "s": "#9a7ae0",
+        "k": "#5a3e9a",
+        "q": "#9a7ae0",
+        "c": "#f2d6ff",
+        "f": "#f2d6ff",
+        "t": "#5a3e9a",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#2b1d2a",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "gold",
+      "name": {
+        "tr": "Altın",
+        "en": "Gold"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#f2c14e",
+        "d": "#d49a30",
+        "l": "#fff2c8",
+        "s": "#f2c14e",
+        "k": "#b8762c",
+        "q": "#f2c14e",
+        "c": "#fff2c8",
+        "f": "#fff2c8",
+        "t": "#b8762c",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#2b1d2a",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    }
+  ]
+}

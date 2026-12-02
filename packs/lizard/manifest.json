@@ -1,0 +1,106 @@
+{
+  "id": "lizard",
+  "version": 1,
+  "name": {
+    "tr": "Kertenkele",
+    "en": "Lizard"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 20,
+    "height": 10
+  },
+  "tuning": {
+    "walkSpeed": 40,
+    "runSpeed": 230,
+    "jumpHeight": 70,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 4,
+      "run": 3,
+      "sit": 4,
+      "sleep": 2,
+      "groom": 1,
+      "look": 3,
+      "stretch": 1,
+      "jump": 2,
+      "pounce": 2
+    }
+  },
+  "variants": [
+    {
+      "id": "gecko",
+      "name": {
+        "tr": "Gekko",
+        "en": "Gecko"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#9ccf5a",
+        "d": "#78aa3e",
+        "l": "#e6f2b8",
+        "s": "#5e8c2e",
+        "k": "#9ccf5a",
+        "q": "#9ccf5a",
+        "c": "#e6f2b8",
+        "f": "#e6f2b8",
+        "t": "#78aa3e",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#3a2230",
+        "i": "#9ccf5a",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "leopard",
+      "name": {
+        "tr": "Leopar gekko",
+        "en": "Leopard gecko"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#f2cf6a",
+        "d": "#d4ad48",
+        "l": "#fbf0c8",
+        "s": "#5a4632",
+        "k": "#f2cf6a",
+        "q": "#f2cf6a",
+        "c": "#fbf0c8",
+        "f": "#fbf0c8",
+        "t": "#d4ad48",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#3a2230",
+        "i": "#f2cf6a",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "blue",
+      "name": {
+        "tr": "Mavi",
+        "en": "Blue"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#6aa8e8",
+        "d": "#4a86c6",
+        "l": "#d6ecff",
+        "s": "#2f5ba8",
+        "k": "#6aa8e8",
+        "q": "#6aa8e8",
+        "c": "#d6ecff",
+        "f": "#d6ecff",
+        "t": "#4a86c6",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#2a3050",
+        "i": "#6aa8e8",
+        "m": "#ff8fa3"
+      }
+    }
+  ]
+}

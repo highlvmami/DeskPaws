@@ -1,0 +1,91 @@
+{
+  "id": "penguin",
+  "version": 1,
+  "name": {
+    "tr": "Penguen",
+    "en": "Penguin"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 16,
+    "height": 20
+  },
+  "tuning": {
+    "walkSpeed": 24,
+    "runSpeed": 110,
+    "jumpHeight": 60,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 5,
+      "run": 1,
+      "sit": 3,
+      "sleep": 1,
+      "groom": 2,
+      "look": 3,
+      "stretch": 1,
+      "jump": 2,
+      "pounce": 0
+    }
+  },
+  "variants": [
+    {
+      "id": "emperor",
+      "name": {
+        "tr": "İmparator",
+        "en": "Emperor"
+      },
+      "palette": {
+        "o": "#1e1a26",
+        "b": "#2f3346",
+        "d": "#22253a",
+        "l": "#fbf8f0",
+        "n": "#f2a33a",
+        "f": "#f2a33a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "q": "#2f3346"
+      }
+    },
+    {
+      "id": "little",
+      "name": {
+        "tr": "Küçük mavi",
+        "en": "Little blue"
+      },
+      "palette": {
+        "o": "#1e1a26",
+        "b": "#4f7fb8",
+        "d": "#3a6496",
+        "l": "#f4f6fa",
+        "n": "#3a3a46",
+        "f": "#e8a0b0",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "q": "#4f7fb8"
+      }
+    },
+    {
+      "id": "baby",
+      "name": {
+        "tr": "Yavru",
+        "en": "Chick"
+      },
+      "palette": {
+        "o": "#1e1a26",
+        "b": "#9a9cab",
+        "d": "#7e808f",
+        "l": "#f1f1f4",
+        "n": "#3a3a46",
+        "f": "#3a3a46",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "q": "#9a9cab"
+      }
+    }
+  ]
+}
