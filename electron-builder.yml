@@ -20,10 +20,28 @@ asarUnpack:
 win:
   icon: build/icon.ico
   target:
-    - nsis
+    # Tiny web installer: downloads the app package from GitHub Releases during setup.
+    - nsis-web
     - portable
   artifactName: ${productName}-${version}-${arch}.${ext}
 nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  runAfterFinish: true
+  shortcutName: DeskPaws
+  uninstallDisplayName: DeskPaws
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  multiLanguageInstaller: true
+  installerLanguages: [tr_TR, en_US]
+  language: '1055'
+  artifactName: ${productName}-Setup-${version}.${ext}
+# The web installer uses the same wizard; the app itself (~120 MB .7z) is fetched from
+# https://github.com/<owner>/<repo>/releases/download/v<version>/ at install time.
+nsisWeb:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true

@@ -53,11 +53,11 @@ Fareyle üstüne gelene kadar neredeyse şeffaftır.
 
 ## ⬇️ Kurulum
 
-1. [Releases](https://github.com/highlvmami/DeskPaws/releases/latest) sayfasından **`DeskPaws-Setup-x.y.z.exe`** dosyasını indir.
-2. Çift tıkla; kurulum sihirbazı (Türkçe / English) klasör ve kısayol seçmeni ister.
+1. [Releases](https://github.com/highlvmami/DeskPaws/releases/latest) sayfasından minicik **`DeskPaws-Setup-x.y.z.exe`** dosyasını indir (1 MB'ın altında).
+2. Çift tıkla; kurulum sihirbazı (Türkçe / English) klasör ve kısayol seçmeni ister, uygulamanın kendisini kurulum sırasında internetten indirir.
 3. Kurulum bitince DeskPaws açılır, simgesi saatin yanındaki tepside görünür.
 
-Kurmadan denemek istersen **`DeskPaws-Portable-x.y.z.exe`** dosyasını indirip doğrudan çalıştırabilirsin; ayarlar exe'nin yanındaki `data/` klasöründe tutulur.
+İnternetsiz kurulum ya da kurmadan denemek istersen **`DeskPaws-Portable-x.y.z.exe`** dosyasını indirip doğrudan çalıştırabilirsin; ayarlar exe'nin yanındaki `data/` klasöründe tutulur.
 
 > [!NOTE]
 > Sürümler henüz dijital olarak imzalı değil. Windows ilk açılışta **"Windows bilgisayarınızı korudu"** diyebilir:

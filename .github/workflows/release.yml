@@ -30,7 +30,7 @@ jobs:
           fi
       # Build the NSIS installer + portable exe (signed automatically if CSC_LINK is set).
       - run: npm run build:app
-      - run: npx electron-builder --win nsis portable --publish never
+      - run: npx electron-builder --win nsis-web portable --publish never
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
@@ -42,7 +42,8 @@ jobs:
         run: |
           V="v$(node -p "require('./package.json').version")"
           DIR="release/${V#v}"
-          FILES=$(ls "$DIR"/*.exe "$DIR"/*.blockmap "$DIR"/latest.yml 2>/dev/null)
+          ls -R "$DIR" | head -50
+          FILES=$(ls "$DIR"/*.exe "$DIR"/nsis-web/*.exe "$DIR"/nsis-web/*.7z "$DIR"/nsis-web/latest.yml "$DIR"/latest.yml 2>/dev/null)
           if gh release view "$V" >/dev/null 2>&1; then
             gh release upload "$V" $FILES --clobber
           else
