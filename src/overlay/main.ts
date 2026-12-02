@@ -2,16 +2,13 @@ import type { OverlayDisplay } from '@core/geometry';
 import type { AppState } from '@core/ipc';
 import { createRng } from '@core/rng';
 import { computeWorldBounds, type WorldBounds } from '@world/ground';
-import {
-  createWalker,
-  hop,
-  stepWalker,
-  walkerHitbox,
-  type WalkerState,
-} from '@world/placeholderWalker';
+import { groundPlatform, platformBelow, type Platform } from '@world/platforms';
+import { releaseVelocity, type PointerSample } from '@world/physics';
+import { createPet, holdAt, jump, petHitbox, pickUp, release, stepPet, type Pet } from '@world/pet';
 import { bakeFrames, PLACEHOLDER_FRAMES, PLACEHOLDER_SIZE } from './art';
 import { bridge, log } from './bridge';
 import { GameLoop } from './loop';
+import { Particles } from './particles';
 
 /** Logical sprite scale (2x/3x/4x setting arrives in Stage 7). */
 const SCALE = 3;
@@ -21,13 +18,26 @@ const ctx = canvas.getContext('2d', { alpha: true })!;
 
 let display: OverlayDisplay;
 let world: WorldBounds;
-let pet: WalkerState | null = null;
+let platforms: Platform[] = [];
+let pet: Pet | null = null;
 let prev = { x: 0, y: 0 };
 let frames: ImageBitmap[] = [];
 let animTime = 0;
 let interactive = false;
 let paused = false;
+const particles = new Particles();
 const rng = createRng((Date.now() ^ 0x5eed) >>> 0);
+
+// Drag state
+let dragging = false;
+let dragMoved = false;
+let samples: PointerSample[] = [];
+
+function rebuildWorld(): void {
+  world = computeWorldBounds(display);
+  // Stage 4 adds desktop icons and window tops here.
+  platforms = [groundPlatform(world)];
+}
 
 function resize(): void {
   const dpr = window.devicePixelRatio || 1;
@@ -37,10 +47,42 @@ function resize(): void {
 }
 
 function update(dt: number): void {
+  particles.update(dt);
   if (!pet) return;
-  prev = { x: pet.x, y: pet.y };
-  stepWalker(pet, dt, world, rng);
+  prev = { x: pet.body.x, y: pet.body.y };
   animTime += dt;
+  for (const e of stepPet(pet, dt, platforms, world, rng)) {
+    if (e.type === 'landed') {
+      if (e.fall !== 'short') particles.dust(e.x, e.y, e.fall === 'high' ? 1 : 0.5, rng.next);
+      if (e.fall !== 'short') log('debug', 'physics', `Landed (${e.fall} fall)`);
+    }
+  }
+}
+
+function drawShadow(x: number, y: number, size: number, dpr: number, px: number): void {
+  const below = platformBelow(x, y, platforms);
+  if (!below) return;
+  const dist = Math.max(0, below.y - y);
+  const k = Math.min(dist / 420, 0.7);
+  const w = Math.round((size * 0.75 * (1 - k)) / px) * px;
+  const alpha = 0.32 * (1 - Math.min(dist / 520, 0.75));
+  const sx = Math.round(x * dpr - w / 2);
+  const sy = Math.round(below.y * dpr - px);
+  ctx.fillStyle = `rgba(20, 10, 30, ${alpha})`;
+  // Pixel ellipse: a wide middle row with shorter rows above/below.
+  ctx.fillRect(sx + px, sy - px, Math.max(0, w - 2 * px), px);
+  ctx.fillRect(sx, sy, w, px);
+}
+
+function drawDizzyStars(cx: number, top: number, dpr: number, px: number): void {
+  ctx.fillStyle = '#ffd65c';
+  for (let i = 0; i < 3; i++) {
+    const a = animTime * 5 + (i * Math.PI * 2) / 3;
+    const x = Math.round(cx * dpr + Math.cos(a) * 9 * px);
+    const y = Math.round(top * dpr - 3 * px + Math.sin(a) * 2 * px);
+    ctx.fillRect(x - px, y, px * 3, px);
+    ctx.fillRect(x, y - px, px, px * 3);
+  }
 }
 
 function render(alpha: number): void {
@@ -48,39 +90,43 @@ function render(alpha: number): void {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.imageSmoothingEnabled = false;
-  if (!pet) return;
-
   // Integer device-pixel scale keeps pixels square at 125%/150%/175% DPI too.
   const px = Math.max(1, Math.round(SCALE * dpr));
-  const size = PLACEHOLDER_SIZE * px;
-  const x = prev.x + (pet.x - prev.x) * alpha;
-  const y = prev.y + (pet.y - prev.y) * alpha;
-  const dx = Math.round(x * dpr - size / 2);
-  const dy = Math.round(y * dpr - size);
+  if (pet) {
+    const size = PLACEHOLDER_SIZE * px;
+    const x = pet.mode === 'held' ? pet.body.x : prev.x + (pet.body.x - prev.x) * alpha;
+    const y = pet.mode === 'held' ? pet.body.y : prev.y + (pet.body.y - prev.y) * alpha;
+    drawShadow(x, y, size, dpr, px);
 
-  // Soft pixel shadow on the floor (proper D3 shadows arrive in Stage 2).
-  const lift = Math.max(0, world.groundY - y);
-  const shadowW = Math.round(size * 0.7 * Math.max(0.4, 1 - lift / 300));
-  ctx.fillStyle = `rgba(20, 10, 30, ${0.28 * Math.max(0.3, 1 - lift / 300)})`;
-  ctx.fillRect(
-    Math.round(x * dpr - shadowW / 2),
-    Math.round(world.groundY * dpr - px),
-    shadowW,
-    px,
-  );
+    // Squash & stretch: wider/shorter on landing, taller while falling fast.
+    const falling = pet.mode === 'fall' && pet.body.vy > 600;
+    const sq = pet.squash * 0.28;
+    const sx = 1 + sq - (falling ? 0.08 : 0);
+    const sy = 1 - sq + (falling ? 0.12 : 0);
+    const w = Math.round((size * sx) / px) * px;
+    const h = Math.round((size * sy) / px) * px;
+    const dx = Math.round(x * dpr - w / 2);
+    const dy = Math.round(y * dpr - h);
+    const frame =
+      pet.mode === 'walk' ? frames[Math.floor(animTime * 8) % frames.length]! : frames[0]!;
 
-  const fps = 8;
-  const frame =
-    pet.mode === 'walk' ? frames[Math.floor(animTime * fps) % frames.length]! : frames[0]!;
-  if (pet.facing === -1) {
     ctx.save();
-    ctx.translate(dx + size, dy);
-    ctx.scale(-1, 1);
-    ctx.drawImage(frame, 0, 0, size, size);
+    if (pet.mode === 'held') {
+      // Dangling sway around the grab point.
+      const sway = Math.sin(animTime * 6) * 0.12;
+      ctx.translate(Math.round(x * dpr), Math.round((y - pet.body.height * 0.75) * dpr));
+      ctx.rotate(sway);
+      ctx.translate(-Math.round(x * dpr), -Math.round((y - pet.body.height * 0.75) * dpr));
+    }
+    if (pet.facing === -1) {
+      ctx.translate(dx + w, dy);
+      ctx.scale(-1, 1);
+      ctx.drawImage(frame, 0, 0, w, h);
+    } else ctx.drawImage(frame, dx, dy, w, h);
     ctx.restore();
-  } else {
-    ctx.drawImage(frame, dx, dy, size, size);
+    if (pet.mode === 'dizzy') drawDizzyStars(x, y - pet.body.height, dpr, px);
   }
+  particles.draw(ctx, dpr, px);
 }
 
 const loop = new GameLoop(update, render);
@@ -89,6 +135,8 @@ function applyPaused(p: boolean): void {
   paused = p;
   if (paused) {
     loop.stop();
+    if (pet && pet.mode === 'held') release(pet, 0, 0);
+    dragging = false;
     // Hide while paused so nothing is left drawn on the desktop.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -96,7 +144,7 @@ function applyPaused(p: boolean): void {
   } else loop.start();
 }
 
-// ---- Click-through hit-testing --------------------------------------------------------------
+// ---- Click-through hit-testing + drag & throw ----------------------------------------------
 function setInteractive(on: boolean): void {
   if (on === interactive) return;
   interactive = on;
@@ -105,8 +153,8 @@ function setInteractive(on: boolean): void {
 
 function hitTest(clientX: number, clientY: number): boolean {
   if (!pet || paused) return false;
-  const pad = 2;
-  const hb = walkerHitbox(pet);
+  const pad = 3;
+  const hb = petHitbox(pet);
   return (
     clientX >= hb.x - pad &&
     clientX <= hb.x + hb.width + pad &&
@@ -115,12 +163,47 @@ function hitTest(clientX: number, clientY: number): boolean {
   );
 }
 
-window.addEventListener('mousemove', (e) => setInteractive(hitTest(e.clientX, e.clientY)));
-document.addEventListener('mouseleave', () => setInteractive(false));
-window.addEventListener('mousedown', (e) => {
-  if (!pet || !hitTest(e.clientX, e.clientY)) return;
-  hop(pet);
-  log('debug', 'overlay', 'Placeholder clicked → hop');
+window.addEventListener('pointermove', (e) => {
+  if (dragging && pet) {
+    samples.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+    if (samples.length > 12) samples.shift();
+    if (!dragMoved && Math.hypot(e.clientX - samples[0]!.x, e.clientY - samples[0]!.y) > 4) {
+      dragMoved = true;
+      pickUp(pet);
+    }
+    if (dragMoved) holdAt(pet, e.clientX, e.clientY);
+    return;
+  }
+  // While not dragging, the window is only clickable over the animal.
+  setInteractive(hitTest(e.clientX, e.clientY));
+});
+
+window.addEventListener('pointerdown', (e) => {
+  if (!pet || e.button !== 0 || !hitTest(e.clientX, e.clientY)) return;
+  dragging = true;
+  dragMoved = false;
+  samples = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
+  canvas.setPointerCapture(e.pointerId);
+});
+
+window.addEventListener('pointerup', (e) => {
+  if (!dragging || !pet) return;
+  dragging = false;
+  if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+  if (dragMoved) {
+    const v = releaseVelocity(samples);
+    release(pet, v.vx, v.vy);
+    log('debug', 'physics', `Thrown (${Math.round(Math.hypot(v.vx, v.vy))} DIP/s)`);
+  } else {
+    // A simple click: a little hop and a heart (species reactions arrive with packs).
+    jump(pet, 0);
+    particles.heart(pet.body.x, pet.body.y - pet.body.height - 6);
+  }
+  setInteractive(hitTest(e.clientX, e.clientY));
+});
+
+document.addEventListener('mouseleave', () => {
+  if (!dragging) setInteractive(false);
 });
 
 // ---- Entity snapshot for the control window (2 Hz, tiny payload) ---------------------------
@@ -136,8 +219,8 @@ setInterval(() => {
         kind: 'placeholder',
         name: 'placeholder',
         state: paused ? 'paused' : pet.mode,
-        x: Math.round(pet.x),
-        y: Math.round(pet.y),
+        x: Math.round(pet.body.x),
+        y: Math.round(pet.body.y),
         facing: pet.facing,
       },
     ],
@@ -152,18 +235,18 @@ window.addEventListener('unhandledrejection', (e) =>
 
 async function boot(): Promise<void> {
   display = await bridge.invoke('overlay:get-display');
-  world = computeWorldBounds(display);
+  rebuildWorld();
   resize();
   frames = await bakeFrames(PLACEHOLDER_FRAMES);
-  // Only the primary monitor gets the placeholder in Stage 1.
+  // Only the primary monitor gets the placeholder for now.
   if (display.primary) {
-    pet = createWalker(world, rng, PLACEHOLDER_SIZE * SCALE);
-    prev = { x: pet.x, y: pet.y };
+    pet = createPet(world, rng, PLACEHOLDER_SIZE * SCALE);
+    prev = { x: pet.body.x, y: pet.body.y };
   }
 
   bridge.on('overlay:display', (d) => {
     display = d;
-    world = computeWorldBounds(d);
+    rebuildWorld();
     resize();
     log('info', 'world', `World bounds updated (display ${d.displayId})`, JSON.stringify(world));
   });

@@ -34,7 +34,11 @@
       "idle": "Idle",
       "walk": "Walking",
       "jump": "Jumping",
-      "paused": "Paused"
+      "paused": "Paused",
+      "fall": "Falling",
+      "land": "Landing",
+      "dizzy": "Dizzy",
+      "held": "Held"
     },
     "placeholderName": "Boxy",
     "placeholderKind": "Placeholder (Stage 1)"

@@ -34,7 +34,11 @@
       "idle": "Bekliyor",
       "walk": "Yürüyor",
       "jump": "Zıplıyor",
-      "paused": "Duraklatıldı"
+      "paused": "Duraklatıldı",
+      "fall": "Düşüyor",
+      "land": "İniş yaptı",
+      "dizzy": "Başı dönüyor",
+      "held": "Kucakta"
     },
     "placeholderName": "Kutucuk",
     "placeholderKind": "Yer tutucu (Aşama 1)"

@@ -4,7 +4,7 @@ import type { EntitySnapshot } from '@core/ipc';
 import { rasterize } from '@core/pixelArt';
 import { PLACEHOLDER_FRAMES } from '@core/placeholderArt';
 
-const STATE_KEYS = ['idle', 'walk', 'jump', 'paused'] as const;
+const STATE_KEYS = ['idle', 'walk', 'jump', 'fall', 'land', 'dizzy', 'held', 'paused'] as const;
 
 /** Live mini preview: animates the same frames the overlay uses, following the entity's state. */
 function Preview({ state, facing }: { state: string; facing: 1 | -1 }) {
