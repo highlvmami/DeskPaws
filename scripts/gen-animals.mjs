@@ -126,8 +126,25 @@ const GROUND = 30; // lowest filled row; the outline lands on row 31
 /** Species look: ears, muzzle, tail, size (k scales the whole pose around the feet). */
 const SPECIES = {
   cat: { k: 1, ears: 'pointy', snout: 0, tailR: 0.9, stripes: true, cheek: true },
-  dog: { k: 1.06, ears: 'floppy', snout: 3.2, tailR: 1.0, tailLen: 0.7, stripes: false, cheek: false },
-  mouse: { k: 0.62, ears: 'round', snout: 1.8, tailR: 0.4, tailLen: 1.25, tailRot: -1.39, stripes: false, cheek: true },
+  dog: {
+    k: 1.06,
+    ears: 'floppy',
+    snout: 3.2,
+    tailR: 1.0,
+    tailLen: 0.7,
+    stripes: false,
+    cheek: false,
+  },
+  mouse: {
+    k: 0.62,
+    ears: 'round',
+    snout: 1.8,
+    tailR: 0.4,
+    tailLen: 1.25,
+    tailRot: -1.39,
+    stripes: false,
+    cheek: true,
+  },
 };
 let SPEC = SPECIES.cat;
 
@@ -153,7 +170,10 @@ function scalePose(p, k) {
 function drawCat(p) {
   if (SPEC.tailLen && SPEC.tailLen !== 1) {
     const [x0, y0] = p.tail[0];
-    p = { ...p, tail: p.tail.map(([x, y]) => [x0 + (x - x0) * SPEC.tailLen, y0 + (y - y0) * SPEC.tailLen]) };
+    p = {
+      ...p,
+      tail: p.tail.map(([x, y]) => [x0 + (x - x0) * SPEC.tailLen, y0 + (y - y0) * SPEC.tailLen]),
+    };
   }
   if (SPEC.tailRot) {
     // A mouse's long tail trails behind instead of standing up like a cat's.
@@ -455,312 +475,311 @@ function add(name, fps, poses, loop = true) {
 }
 
 function definePoses() {
-// idle 4: breathe + blink + tail sway
-add('idle', 4, [
-  stand({ tail: 0 }),
-  stand({ tail: 1, bob: 0 }),
-  stand({ tail: 1, bob: 0, eyes: 'blink' }),
-  stand({ tail: 0 }),
-]);
+  // idle 4: breathe + blink + tail sway
+  add('idle', 4, [
+    stand({ tail: 0 }),
+    stand({ tail: 1, bob: 0 }),
+    stand({ tail: 1, bob: 0, eyes: 'blink' }),
+    stand({ tail: 0 }),
+  ]);
 
-// walk 6: diagonal leg pairs alternate
-const W1 = [
-  [-1, 1, 1, -1],
-  [0, 0, 1, 0],
-  [1, -1, 0, 1],
-  [1, -1, -1, 1],
-  [0, 0, -1, 0],
-  [-1, 1, 0, -1],
-];
-const L1 = [
-  [0, 1, 1, 0],
-  [0, 0, 0, 0],
-  [1, 0, 0, 1],
-  [0, 0, 0, 0],
-  [0, 1, 1, 0],
-  [0, 0, 0, 0],
-];
-add(
-  'walk',
-  8,
-  W1.map((o, i) =>
-    stand({ legs: standLegs(o, L1[i]), bob: i % 3 === 1 ? 0 : 0, tail: i < 3 ? 0 : 1 }),
-  ),
-);
+  // walk 6: diagonal leg pairs alternate
+  const W1 = [
+    [-1, 1, 1, -1],
+    [0, 0, 1, 0],
+    [1, -1, 0, 1],
+    [1, -1, -1, 1],
+    [0, 0, -1, 0],
+    [-1, 1, 0, -1],
+  ];
+  const L1 = [
+    [0, 1, 1, 0],
+    [0, 0, 0, 0],
+    [1, 0, 0, 1],
+    [0, 0, 0, 0],
+    [0, 1, 1, 0],
+    [0, 0, 0, 0],
+  ];
+  add(
+    'walk',
+    8,
+    W1.map((o, i) =>
+      stand({ legs: standLegs(o, L1[i]), bob: i % 3 === 1 ? 0 : 0, tail: i < 3 ? 0 : 1 }),
+    ),
+  );
 
-// run 6: stretched body, gallop
-const runPose = (k) => {
-  const ext = [2, 1, -1, -2, -1, 1][k];
-  const bob = [0, -1, -1, 0, 0, 0][k];
-  return {
-    body: [15, 22 + bob, 9, 3.6],
-    head: [24, 16 + bob],
+  // run 6: stretched body, gallop
+  const runPose = (k) => {
+    const ext = [2, 1, -1, -2, -1, 1][k];
+    const bob = [0, -1, -1, 0, 0, 0][k];
+    return {
+      body: [15, 22 + bob, 9, 3.6],
+      head: [24, 16 + bob],
+      legs: [
+        [10, 23 + bob, 8 - ext, G - (k % 3 === 1 ? 2 : 0), true],
+        [20, 23 + bob, 21 + ext, G - (k % 3 === 2 ? 2 : 0), true],
+        [12, 23 + bob, 10 - ext + 1, G - (k % 3 === 0 ? 1 : 0), false],
+        [21, 23 + bob, 23 + ext, G - (k % 3 === 0 ? 1 : 0), false],
+      ],
+      tail: [
+        [7, 21 + bob],
+        [4, 19 + bob],
+        [1, 18 + bob - (k % 2)],
+      ],
+      ears: 'flat',
+      chest: [21, 23 + bob, 2, 2.2],
+    };
+  };
+  add('run', 12, [0, 1, 2, 3, 4, 5].map(runPose));
+
+  // sit 2 (+ tail flick)
+  add('sit', 2, [sit({ tail: 0 }), sit({ tail: 1 })]);
+
+  // sleep 4: curled up, breathing
+  const sleepPose = (k) => {
+    const br = [0, 0.4, 0.6, 0.3][k];
+    return {
+      body: [15, 26 - br * 0.5, 9 + br * 0.3, 4 + br],
+      head: [21, 25],
+      headR: [5, 4],
+      eyes: 'closed',
+      ears: 'up',
+      mouth: 'none',
+      legs: [],
+      tail: [
+        [7, 29],
+        [12, 30],
+        [19, 30],
+        [24, 29],
+      ],
+      chest: [0, 0, 0.1, 0.1],
+    };
+  };
+  add('sleep', 2, [0, 1, 2, 3].map(sleepPose));
+
+  // groom 6: sitting, paw to mouth, licking
+  const groomPose = (k) => {
+    const up = [0, 1, 2, 2, 2, 1][k];
+    return sit({
+      head: [0, [0, 1, 1, 1, 1, 0][k]],
+      eyes: k >= 2 ? 'closed' : 'open',
+      mouth: k === 3 || k === 5 ? 'tongue' : 'none',
+      paw: [17, 22, 19 + (up > 1 ? 0 : 0), 22 - up * 2],
+    });
+  };
+  add('groom', 6, [0, 1, 2, 3, 4, 5].map(groomPose));
+
+  // look-around 4
+  add('look', 2, [
+    sit({ eyes: 'open' }),
+    sit({ eyes: 'left', head: [-1, 0] }),
+    sit({ eyes: 'up', head: [0, -1], ears: 'perk' }),
+    sit({ eyes: 'open' }),
+  ]);
+
+  // jump 2+2+2: crouch, rise, apex/descend
+  const crouch = (d) => ({
+    body: [15, 24 + d, 8.5, 3.6],
+    head: [23, 18 + d],
     legs: [
-      [10, 23 + bob, 8 - ext, G - (k % 3 === 1 ? 2 : 0), true],
-      [20, 23 + bob, 21 + ext, G - (k % 3 === 2 ? 2 : 0), true],
-      [12, 23 + bob, 10 - ext + 1, G - (k % 3 === 0 ? 1 : 0), false],
-      [21, 23 + bob, 23 + ext, G - (k % 3 === 0 ? 1 : 0), false],
+      [10, 25, 8, G, true],
+      [19, 25, 19, G, true],
+      [12, 25, 11, G, false],
+      [21, 25, 21, G, false],
     ],
     tail: [
-      [7, 21 + bob],
-      [4, 19 + bob],
-      [1, 18 + bob - (k % 2)],
+      [7, 24 + d],
+      [4, 24],
+      [2, 22],
     ],
     ears: 'flat',
-    chest: [21, 23 + bob, 2, 2.2],
-  };
-};
-add('run', 12, [0, 1, 2, 3, 4, 5].map(runPose));
-
-// sit 2 (+ tail flick)
-add('sit', 2, [sit({ tail: 0 }), sit({ tail: 1 })]);
-
-// sleep 4: curled up, breathing
-const sleepPose = (k) => {
-  const br = [0, 0.4, 0.6, 0.3][k];
-  return {
-    body: [15, 26 - br * 0.5, 9 + br * 0.3, 4 + br],
-    head: [21, 25],
-    headR: [5, 4],
-    eyes: 'closed',
-    ears: 'up',
-    mouth: 'none',
-    legs: [],
-    tail: [
-      [7, 29],
-      [12, 30],
-      [19, 30],
-      [24, 29],
-    ],
-    chest: [0, 0, 0.1, 0.1],
-  };
-};
-add('sleep', 2, [0, 1, 2, 3].map(sleepPose));
-
-// groom 6: sitting, paw to mouth, licking
-const groomPose = (k) => {
-  const up = [0, 1, 2, 2, 2, 1][k];
-  return sit({
-    head: [0, [0, 1, 1, 1, 1, 0][k]],
-    eyes: k >= 2 ? 'closed' : 'open',
-    mouth: k === 3 || k === 5 ? 'tongue' : 'none',
-    paw: [17, 22, 19 + (up > 1 ? 0 : 0), 22 - up * 2],
+    eyes: 'wide',
+    chest: [21, 25 + d, 2, 2],
   });
-};
-add('groom', 6, [0, 1, 2, 3, 4, 5].map(groomPose));
-
-// look-around 4
-add('look', 2, [
-  sit({ eyes: 'open' }),
-  sit({ eyes: 'left', head: [-1, 0] }),
-  sit({ eyes: 'up', head: [0, -1], ears: 'perk' }),
-  sit({ eyes: 'open' }),
-]);
-
-// jump 2+2+2: crouch, rise, apex/descend
-const crouch = (d) => ({
-  body: [15, 24 + d, 8.5, 3.6],
-  head: [23, 18 + d],
-  legs: [
-    [10, 25, 8, G, true],
-    [19, 25, 19, G, true],
-    [12, 25, 11, G, false],
-    [21, 25, 21, G, false],
-  ],
-  tail: [
-    [7, 24 + d],
-    [4, 24],
-    [2, 22],
-  ],
-  ears: 'flat',
-  eyes: 'wide',
-  chest: [21, 25 + d, 2, 2],
-});
-const rise = (k) => ({
-  body: [15, 19 - k, 8.5, 3.6],
-  head: [24, 12 - k],
-  legs: [
-    [10, 20 - k, 6, 27 - k, true],
-    [19, 20 - k, 23, 16 - k, true],
-    [12, 21 - k, 8, 28 - k, false],
-    [21, 20 - k, 25, 17 - k, false],
-  ],
-  tail: [
-    [7, 19 - k],
-    [3, 21 - k],
-    [0, 23 - k],
-  ],
-  eyes: 'wide',
-  chest: [21, 20 - k, 2, 2],
-});
-const apex = (k) => ({
-  body: [15, 18, 8, 4.2],
-  head: [23, 12 + k],
-  legs: [
-    [10, 20, 9, 24, true],
-    [19, 20, 20, 24 + k, true],
-    [12, 20, 12, 25, false],
-    [21, 20, 22, 25 + k, false],
-  ],
-  tail: [
-    [7, 17],
-    [4, 14],
-    [2, 11 + k],
-  ],
-  eyes: 'open',
-  chest: [20, 19, 2, 2.2],
-});
-add('jump', 8, [crouch(0), crouch(1), rise(0), rise(1), apex(0), apex(1)], false);
-
-// fall 4: legs out, tail up, eyes wide
-const fallPose = (k) => {
-  const s = [0, 1, 0, -1][k];
-  return {
-    body: [15, 19, 8, 4],
-    head: [23, 12],
+  const rise = (k) => ({
+    body: [15, 19 - k, 8.5, 3.6],
+    head: [24, 12 - k],
     legs: [
-      [10, 21, 7 - s, 27, true],
-      [19, 21, 22 + s, 27, true],
-      [12, 21, 9 + s, 28, false],
-      [21, 21, 24 - s, 28, false],
+      [10, 20 - k, 6, 27 - k, true],
+      [19, 20 - k, 23, 16 - k, true],
+      [12, 21 - k, 8, 28 - k, false],
+      [21, 20 - k, 25, 17 - k, false],
     ],
     tail: [
-      [7, 18],
-      [5, 13],
-      [6 + s, 8],
+      [7, 19 - k],
+      [3, 21 - k],
+      [0, 23 - k],
     ],
     eyes: 'wide',
-    ears: 'perk',
-    mouth: 'open',
-    chest: [20, 20, 2, 2.2],
-  };
-};
-add('fall', 8, [0, 1, 2, 3].map(fallPose));
-
-// land 2 (squash)
-add('land', 10, [crouch(1), crouch(0)], false);
-
-// wall-climb 4: vertical, facing up the wall (wall on the right)
-const climbPose = (k) => {
-  const r = [0, 2, 0, -2][k];
-  return {
-    body: [22, 20, 3.6, 7],
-    head: [22, 9],
-    headR: [5, 4.5],
+    chest: [21, 20 - k, 2, 2],
+  });
+  const apex = (k) => ({
+    body: [15, 18, 8, 4.2],
+    head: [23, 12 + k],
     legs: [
-      [24, 15, 27, 12 - r, false],
-      [24, 25, 27, 28 + r, false],
-      [20, 15, 18, 13 + r, true],
-      [20, 25, 19, 28 - r, true],
+      [10, 20, 9, 24, true],
+      [19, 20, 20, 24 + k, true],
+      [12, 20, 12, 25, false],
+      [21, 20, 22, 25 + k, false],
     ],
     tail: [
-      [21, 27],
-      [18, 30],
-      [13, 30 - (k % 2)],
+      [7, 17],
+      [4, 14],
+      [2, 11 + k],
     ],
-    eyes: 'up',
-    ears: 'perk',
-    chest: [0, 0, 0.1, 0.1],
-  };
-};
-add('climb', 8, [0, 1, 2, 3].map(climbPose));
+    eyes: 'open',
+    chest: [20, 19, 2, 2.2],
+  });
+  add('jump', 8, [crouch(0), crouch(1), rise(0), rise(1), apex(0), apex(1)], false);
 
-// pounce 4: butt-wiggle crouch, leap, stretch, land
-add(
-  'pounce',
-  8,
-  [
-    {
-      ...crouch(1),
-      body: [14, 23, 8.5, 3.8],
-      tail: [
-        [6, 22],
-        [3, 20],
-        [1, 20],
+  // fall 4: legs out, tail up, eyes wide
+  const fallPose = (k) => {
+    const s = [0, 1, 0, -1][k];
+    return {
+      body: [15, 19, 8, 4],
+      head: [23, 12],
+      legs: [
+        [10, 21, 7 - s, 27, true],
+        [19, 21, 22 + s, 27, true],
+        [12, 21, 9 + s, 28, false],
+        [21, 21, 24 - s, 28, false],
       ],
-    },
-    {
-      ...crouch(1),
-      body: [14, 23, 8.5, 3.8],
       tail: [
-        [6, 22],
-        [3, 21],
-        [1, 22],
+        [7, 18],
+        [5, 13],
+        [6 + s, 8],
       ],
-    },
-    rise(0),
-    crouch(0),
-  ],
-  false,
-);
-
-// stretch 4: front down, rear up (downward cat)
-const stretchPose = (k) => {
-  const d = [0, 1, 2, 1][k];
-  return {
-    body: [15, 22 + d * 0.5, 8.5 + d * 0.3, 3.8],
-    head: [24 + d, 17 + d * 1.5],
-    legs: [
-      [10, 23, 9, G, true],
-      [19, 24 + d, 21 + d, G, true],
-      [12, 23, 12, G, false],
-      [21, 24 + d, 24 + d * 1.2, G, false],
-    ],
-    tail: [
-      [7, 20 - d * 0.5],
-      [4, 16],
-      [5, 11 - d],
-    ],
-    eyes: d >= 2 ? 'closed' : 'half',
-    mouth: d >= 2 ? 'open' : 'smile',
-    chest: [21, 24, 2, 2],
+      eyes: 'wide',
+      ears: 'perk',
+      mouth: 'open',
+      chest: [20, 20, 2, 2.2],
+    };
   };
-};
-add('stretch', 4, [0, 1, 2, 3].map(stretchPose), false);
+  add('fall', 8, [0, 1, 2, 3].map(fallPose));
 
-// dizzy 3: wobbling stand with swirly eyes
-add('dizzy', 6, [
-  stand({ eyes: 'dizzy', head: [-1, 0], ears: 'flat', mouth: 'open' }),
-  stand({ eyes: 'dizzy', head: [0, 1], ears: 'flat', mouth: 'open' }),
-  stand({ eyes: 'dizzy', head: [1, 0], ears: 'flat', mouth: 'open' }),
-]);
+  // land 2 (squash)
+  add('land', 10, [crouch(1), crouch(0)], false);
 
-// picked-up 3: dangling from the scruff, legs hanging
-const heldPose = (k) => {
-  const s = [0, 1, -1][k];
-  return {
-    body: [16, 19, 4.6, 7],
-    head: [16, 8],
-    headR: [5.5, 4.5],
-    legs: [
-      [14, 13, 12 + s, 18, true],
-      [18, 13, 20 - s, 18, true],
-      [14, 24, 13 + s, 29, false],
-      [18, 24, 19 + s, 29, false],
-    ],
-    tail: [
-      [16, 25],
-      [15 - s, 29],
-      [17 + s, 31],
-    ],
-    eyes: k === 2 ? 'blink' : 'wide',
-    ears: 'flat',
-    mouth: 'smile',
-    chest: [16, 15, 2.4, 3],
+  // wall-climb 4: vertical, facing up the wall (wall on the right)
+  const climbPose = (k) => {
+    const r = [0, 2, 0, -2][k];
+    return {
+      body: [22, 20, 3.6, 7],
+      head: [22, 9],
+      headR: [5, 4.5],
+      legs: [
+        [24, 15, 27, 12 - r, false],
+        [24, 25, 27, 28 + r, false],
+        [20, 15, 18, 13 + r, true],
+        [20, 25, 19, 28 - r, true],
+      ],
+      tail: [
+        [21, 27],
+        [18, 30],
+        [13, 30 - (k % 2)],
+      ],
+      eyes: 'up',
+      ears: 'perk',
+      chest: [0, 0, 0.1, 0.1],
+    };
   };
-};
-add('held', 4, [0, 1, 2].map(heldPose));
+  add('climb', 8, [0, 1, 2, 3].map(climbPose));
 
-// eat 4: head down at the bowl, chewing
-const eatPose = (k) => ({
-  ...stand({ legs: standLegs([0, 1, 0, 1]) }),
-  head: [24, 22 + (k % 2)],
-  eyes: 'closed',
-  mouth: k % 2 ? 'open' : 'smile',
-  ears: 'up',
-});
-add('eat', 4, [0, 1, 2, 3].map(eatPose));
+  // pounce 4: butt-wiggle crouch, leap, stretch, land
+  add(
+    'pounce',
+    8,
+    [
+      {
+        ...crouch(1),
+        body: [14, 23, 8.5, 3.8],
+        tail: [
+          [6, 22],
+          [3, 20],
+          [1, 20],
+        ],
+      },
+      {
+        ...crouch(1),
+        body: [14, 23, 8.5, 3.8],
+        tail: [
+          [6, 22],
+          [3, 21],
+          [1, 22],
+        ],
+      },
+      rise(0),
+      crouch(0),
+    ],
+    false,
+  );
 
+  // stretch 4: front down, rear up (downward cat)
+  const stretchPose = (k) => {
+    const d = [0, 1, 2, 1][k];
+    return {
+      body: [15, 22 + d * 0.5, 8.5 + d * 0.3, 3.8],
+      head: [24 + d, 17 + d * 1.5],
+      legs: [
+        [10, 23, 9, G, true],
+        [19, 24 + d, 21 + d, G, true],
+        [12, 23, 12, G, false],
+        [21, 24 + d, 24 + d * 1.2, G, false],
+      ],
+      tail: [
+        [7, 20 - d * 0.5],
+        [4, 16],
+        [5, 11 - d],
+      ],
+      eyes: d >= 2 ? 'closed' : 'half',
+      mouth: d >= 2 ? 'open' : 'smile',
+      chest: [21, 24, 2, 2],
+    };
+  };
+  add('stretch', 4, [0, 1, 2, 3].map(stretchPose), false);
+
+  // dizzy 3: wobbling stand with swirly eyes
+  add('dizzy', 6, [
+    stand({ eyes: 'dizzy', head: [-1, 0], ears: 'flat', mouth: 'open' }),
+    stand({ eyes: 'dizzy', head: [0, 1], ears: 'flat', mouth: 'open' }),
+    stand({ eyes: 'dizzy', head: [1, 0], ears: 'flat', mouth: 'open' }),
+  ]);
+
+  // picked-up 3: dangling from the scruff, legs hanging
+  const heldPose = (k) => {
+    const s = [0, 1, -1][k];
+    return {
+      body: [16, 19, 4.6, 7],
+      head: [16, 8],
+      headR: [5.5, 4.5],
+      legs: [
+        [14, 13, 12 + s, 18, true],
+        [18, 13, 20 - s, 18, true],
+        [14, 24, 13 + s, 29, false],
+        [18, 24, 19 + s, 29, false],
+      ],
+      tail: [
+        [16, 25],
+        [15 - s, 29],
+        [17 + s, 31],
+      ],
+      eyes: k === 2 ? 'blink' : 'wide',
+      ears: 'flat',
+      mouth: 'smile',
+      chest: [16, 15, 2.4, 3],
+    };
+  };
+  add('held', 4, [0, 1, 2].map(heldPose));
+
+  // eat 4: head down at the bowl, chewing
+  const eatPose = (k) => ({
+    ...stand({ legs: standLegs([0, 1, 0, 1]) }),
+    head: [24, 22 + (k % 2)],
+    eyes: 'closed',
+    mouth: k % 2 ? 'open' : 'smile',
+    ears: 'up',
+  });
+  add('eat', 4, [0, 1, 2, 3].map(eatPose));
 }
 
 for (const [id, spec] of Object.entries(SPECIES)) {
@@ -771,5 +790,7 @@ for (const [id, spec] of Object.entries(SPECIES)) {
   const out = { size: W, frames, animations: anim };
   const file = join(root, 'packs', id, 'sprites.json');
   writeFileSync(file, JSON.stringify(out) + '\n');
-  console.log(`${id}: ${Object.keys(frames).length} frames, ${Object.keys(anim).length} animations`);
+  console.log(
+    `${id}: ${Object.keys(frames).length} frames, ${Object.keys(anim).length} animations`,
+  );
 }
