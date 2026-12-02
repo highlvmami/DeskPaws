@@ -66,7 +66,7 @@ Fareyle üstüne gelene kadar neredeyse şeffaftır.
 ## 🗺️ Yol haritası
 
 - [x] **Aşama 1 — İskelet:** şeffaf overlay, tray, tek instance, kontrol paneli, renkli loglar, hızlı menü, kurulum sihirbazı
-- [ ] Aşama 2 — Fizik ve dünya: yerçekimi, zıplama, düşme, sürükle-bırak, fırlatma, gölge
+- [x] **Aşama 2 — Fizik ve dünya:** yerçekimi, zıplama, düşme, sürükle-bırak, fırlatma, gölge
 - [ ] Aşama 3 — Pack sistemi ve ilk gerçek hayvan: 🐱 kedi (5 renk, tüm animasyonlar)
 - [ ] Aşama 4 — Masaüstü ikonları ve pencereler üzerinde gezinme
 - [ ] Aşama 5 — 🐍 yılan, 🐶 köpek, 🐦 kuş, 🐭 fare ve aralarındaki etkileşimler
