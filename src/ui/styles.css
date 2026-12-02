@@ -478,3 +478,66 @@ select,
   font-weight: 700;
   box-shadow: 3px 3px 0 var(--shadow);
 }
+
+/* Add-animal picker */
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: var(--px) solid var(--line);
+  background: var(--panel-2);
+  padding: 8px;
+}
+.picker-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.picker-tabs button,
+.picker-item {
+  font: 12px var(--font-ui);
+  color: var(--text);
+  background: var(--bg);
+  border: var(--px) solid var(--line);
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.picker-tabs button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+}
+.picker-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.picker-item:hover {
+  border-color: var(--accent);
+}
+.thumb {
+  width: 64px;
+  height: 64px;
+}
+.card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.link-btn {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+.link-btn:hover {
+  color: var(--lvl-error);
+}

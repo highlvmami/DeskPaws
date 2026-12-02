@@ -1,9 +1,10 @@
-// Generates packs/cat/sprites.json: every frame of the cat as a 32x32 palette-indexed matrix.
-// The cat is built from simple parts (body, head, ears, legs, tail) posed per frame, then
-// outlined and shaded automatically, so all animations share one consistent look. Colours are
+// Generates packs/<species>/sprites.json for the four-legged animals (cat, dog, mouse): every
+// frame as a 32x32 palette-indexed matrix. Each animal is built from simple parts (body, head,
+// ears, legs, tail) posed per frame, then outlined and shaded automatically, so all animations
+// share one consistent look. Species differ in ears, muzzle, tail and overall size. Colours are
 // NOT baked in: frames use region letters and each variant in manifest.json maps them.
 //
-//   node scripts/gen-cat.mjs
+//   node scripts/gen-animals.mjs
 //
 // Region letters: o outline · b fur · d fur shade · l light fur (muzzle/belly) · s stripe
 // k patch A · q patch B · c chest/bib · f paws · t tail tip · e eye · w eye shine · n nose
@@ -122,8 +123,55 @@ const GROUND = 30; // lowest filled row; the outline lands on row 31
  * }} Pose
  */
 
+/** Species look: ears, muzzle, tail, size (k scales the whole pose around the feet). */
+const SPECIES = {
+  cat: { k: 1, ears: 'pointy', snout: 0, tailR: 0.9, stripes: true, cheek: true },
+  dog: { k: 1.06, ears: 'floppy', snout: 3.2, tailR: 1.0, tailLen: 0.7, stripes: false, cheek: false },
+  mouse: { k: 0.62, ears: 'round', snout: 1.8, tailR: 0.4, tailLen: 1.25, tailRot: -1.39, stripes: false, cheek: true },
+};
+let SPEC = SPECIES.cat;
+
+/** Scales a pose around the bottom centre so smaller animals still stand on the ground row. */
+function scalePose(p, k) {
+  if (k === 1) return p;
+  const X = (x) => 16 + (x - 16) * k;
+  const Y = (y) => 30 - (30 - y) * k;
+  const pt = ([x, y]) => [X(x), Y(y)];
+  return {
+    ...p,
+    body: [X(p.body[0]), Y(p.body[1]), p.body[2] * k, p.body[3] * k],
+    head: pt(p.head),
+    headR: (p.headR ?? [6, 4.8]).map((v) => v * Math.max(k, 0.8)),
+    legs: p.legs.map(([a, b, c, d, far]) => [X(a), Y(b), X(c), Y(d), far]),
+    tail: p.tail.map(pt),
+    paw: p.paw && [X(p.paw[0]), Y(p.paw[1]), X(p.paw[2]), Y(p.paw[3])],
+    chest: p.chest && [X(p.chest[0]), Y(p.chest[1]), p.chest[2] * k, p.chest[3] * k],
+  };
+}
+
 /** @param {Pose} p */
 function drawCat(p) {
+  if (SPEC.tailLen && SPEC.tailLen !== 1) {
+    const [x0, y0] = p.tail[0];
+    p = { ...p, tail: p.tail.map(([x, y]) => [x0 + (x - x0) * SPEC.tailLen, y0 + (y - y0) * SPEC.tailLen]) };
+  }
+  if (SPEC.tailRot) {
+    // A mouse's long tail trails behind instead of standing up like a cat's.
+    const [x0, y0] = p.tail[0];
+    const tip = p.tail[p.tail.length - 1];
+    if (tip[1] < y0 - 3) {
+      const c = Math.cos(SPEC.tailRot);
+      const sn = Math.sin(SPEC.tailRot);
+      p = {
+        ...p,
+        tail: p.tail.map(([x, y]) => [
+          x0 + (x - x0) * c - (y - y0) * sn,
+          y0 + (x - x0) * sn + (y - y0) * c,
+        ]),
+      };
+    }
+  }
+  p = scalePose(p, SPEC.k);
   const g = new Grid();
   const [bcx, bcy, brx, bry] = p.body;
   const [hcx, hcy] = p.head;
@@ -140,13 +188,13 @@ function drawCat(p) {
       'd',
       'leg',
     );
-  g.line(p.tail, 0.9, 'b', 'tail', (n) => (n % 6 < 2 ? 's' : 'b'));
+  g.line(p.tail, SPEC.tailR, 'b', 'tail', SPEC.stripes ? (n) => (n % 6 < 2 ? 's' : 'b') : null);
   // tail tip
   const tip = p.tail[p.tail.length - 1];
   const pre = p.tail[p.tail.length - 2];
   g.line(
     [[pre[0] + (tip[0] - pre[0]) * 0.55, pre[1] + (tip[1] - pre[1]) * 0.55], tip],
-    0.9,
+    SPEC.tailR,
     't',
     'tail',
   );
@@ -170,24 +218,53 @@ function drawCat(p) {
 
   // Head with ears
   const ears = p.ears ?? 'up';
-  const earH = ears === 'flat' ? 2 : ears === 'perk' ? 5 : 4;
-  const earDx = ears === 'flat' ? 1.5 : 0;
   const top = hcy - hry + 1;
-  const lEar = [hcx - hrx + 1, top];
-  const rEar = [hcx + hrx - 1.5, top];
-  g.tri(
-    [lEar[0] - 1, top + 1],
-    [lEar[0] + 3, top],
-    [lEar[0] + 0.5 - earDx, top - earH],
-    'b',
-    'head',
-  );
-  g.tri([rEar[0] - 2.5, top], [rEar[0] + 1, top + 1], [rEar[0] + earDx, top - earH], 'b', 'head');
-  if (ears !== 'flat') {
-    g.set(lEar[0] + 0.7, top - 1, 'i');
-    g.set(rEar[0] - 0.4, top - 1, 'i');
+  if (SPEC.ears === 'pointy') {
+    const earH = ears === 'flat' ? 2 : ears === 'perk' ? 5 : 4;
+    const earDx = ears === 'flat' ? 1.5 : 0;
+    const lEar = [hcx - hrx + 1, top];
+    const rEar = [hcx + hrx - 1.5, top];
+    g.tri(
+      [lEar[0] - 1, top + 1],
+      [lEar[0] + 3, top],
+      [lEar[0] + 0.5 - earDx, top - earH],
+      'b',
+      'head',
+    );
+    g.tri([rEar[0] - 2.5, top], [rEar[0] + 1, top + 1], [rEar[0] + earDx, top - earH], 'b', 'head');
+    if (ears !== 'flat') {
+      g.set(lEar[0] + 0.7, top - 1, 'i');
+      g.set(rEar[0] - 0.4, top - 1, 'i');
+    }
+  } else if (SPEC.ears === 'round') {
+    const r = ears === 'flat' ? 1.8 : 2.4;
+    const lift = ears === 'perk' ? 1 : 0;
+    g.ellipse(hcx - hrx + 1.2, top - 0.5 - lift, r, r, 'b', 'ear');
+    g.ellipse(hcx + hrx - 1.8, top - 0.8 - lift, r, r, 'b', 'ear');
+    g.ellipse(hcx - hrx + 1.2, top - 0.3 - lift, r - 1, r - 1, 'i', 'ear');
+    g.ellipse(hcx + hrx - 1.8, top - 0.6 - lift, r - 1, r - 1, 'i', 'ear');
   }
   g.ellipse(hcx, hcy, hrx, hry, 'b', 'head');
+  if (SPEC.snout > 0) {
+    // Dogs and mice have a snout reaching past the face.
+    g.ellipse(hcx + hrx - 1, hcy + 1.4, SPEC.snout, SPEC.snout * 0.6, 'b', 'head');
+  }
+  const floppy = () => {
+    // One big ear hanging over the side of the head (drawn after the face so it shows).
+    const lift = ears === 'perk' ? -1.5 : ears === 'flat' ? 1 : 0;
+    const ex = hcx - hrx * 0.35;
+    const earPts = [
+      [ex + 0.5, hcy - hry + 0.5],
+      [ex - 1.2, hcy + 2.2 + lift],
+    ];
+    // Outline only towards the face (inside the head), the outer edge gets the normal outline.
+    const before = g.c.map((r) => r.slice());
+    g.line(earPts, 2.3, 'o', 'earf');
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) if (before[y][x] === '.' && g.c[y][x] === 'o') g.c[y][x] = '.';
+    g.line(earPts, 1.5, 'k', 'earf');
+    g.set(ex + 1.5, hcy - hry, 'k', 'earf');
+  };
   if (p.paw)
     g.line(
       [
@@ -215,7 +292,7 @@ function drawCat(p) {
           g.c[y][x] = 'o';
       }
   // Muzzle
-  const mx = hcx + 1;
+  const mx = hcx + 1 + SPEC.snout * 0.9;
   const my = hcy + 2;
   g.ellipse(mx, my, 2.2, 1.2, 'l', 'muzzle');
 
@@ -227,6 +304,7 @@ function drawCat(p) {
   }, 'b');
   // Tabby stripes on the back and forehead.
   g.paint((x, y, part) => {
+    if (!SPEC.stripes) return null;
     if (part === 'body' && y <= bcy - bry * 0.15 && (x + Math.round(y / 3)) % 4 === 0) return 's';
     if (
       part === 'head' &&
@@ -289,8 +367,8 @@ function drawCat(p) {
     }
   }
   // Nose + mouth
-  const nx = Math.round(hcx + 0.5);
-  const ny = Math.round(hcy + 1);
+  const nx = Math.round(hcx + 0.5 + (SPEC.snout > 0 ? hrx - 1 + SPEC.snout * 0.6 : 0));
+  const ny = Math.round(hcy + 1 - (SPEC.snout > 0 ? 0.5 : 0));
   g.set(nx, ny, 'n');
   g.set(nx + 1, ny, 'n');
   const mouth = p.mouth ?? 'smile';
@@ -305,8 +383,9 @@ function drawCat(p) {
     g.set(nx + 1, ny + 2, 'm');
   }
   // Cheek blush
-  g.set(e1 - 1, ey + 2, 'm');
+  if (SPEC.cheek) g.set(e1 - 1, ey + 2, 'm');
 
+  if (SPEC.ears === 'floppy') floppy();
   p.extra?.(g);
   g.outline();
   return g.rows();
@@ -375,6 +454,7 @@ function add(name, fps, poses, loop = true) {
   });
 }
 
+function definePoses() {
 // idle 4: breathe + blink + tail sway
 add('idle', 4, [
   stand({ tail: 0 }),
@@ -681,7 +761,15 @@ const eatPose = (k) => ({
 });
 add('eat', 4, [0, 1, 2, 3].map(eatPose));
 
-const out = { size: W, frames, animations: anim };
-const file = join(root, 'packs', 'cat', 'sprites.json');
-writeFileSync(file, JSON.stringify(out) + '\n');
-console.log(`wrote ${Object.keys(frames).length} frames, ${Object.keys(anim).length} animations`);
+}
+
+for (const [id, spec] of Object.entries(SPECIES)) {
+  SPEC = spec;
+  for (const k of Object.keys(frames)) delete frames[k];
+  for (const k of Object.keys(anim)) delete anim[k];
+  definePoses();
+  const out = { size: W, frames, animations: anim };
+  const file = join(root, 'packs', id, 'sprites.json');
+  writeFileSync(file, JSON.stringify(out) + '\n');
+  console.log(`${id}: ${Object.keys(frames).length} frames, ${Object.keys(anim).length} animations`);
+}

@@ -1,0 +1,154 @@
+{
+  "id": "dog",
+  "version": 1,
+  "name": {
+    "tr": "Köpek",
+    "en": "Dog"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 24,
+    "height": 20
+  },
+  "tuning": {
+    "walkSpeed": 44,
+    "runSpeed": 170,
+    "jumpHeight": 90,
+    "landsOnFeet": false
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 6,
+      "run": 2,
+      "sit": 3,
+      "sleep": 1,
+      "groom": 1,
+      "look": 2,
+      "stretch": 1,
+      "jump": 2,
+      "pounce": 1
+    }
+  },
+  "variants": [
+    {
+      "id": "golden",
+      "name": {
+        "tr": "Golden",
+        "en": "Golden"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#e8b25c",
+        "d": "#c98f3e",
+        "l": "#f8dcae",
+        "s": "#e8b25c",
+        "k": "#b8762c",
+        "q": "#e8b25c",
+        "c": "#f8dcae",
+        "f": "#f8dcae",
+        "t": "#e8b25c",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#3a2230",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "beagle",
+      "name": {
+        "tr": "Beagle",
+        "en": "Beagle"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#f3ece0",
+        "d": "#d8cdbb",
+        "l": "#ffffff",
+        "s": "#f3ece0",
+        "k": "#8a5a32",
+        "q": "#c98a4a",
+        "c": "#ffffff",
+        "f": "#ffffff",
+        "t": "#ffffff",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#3a2230",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "black-lab",
+      "name": {
+        "tr": "Siyah labrador",
+        "en": "Black lab"
+      },
+      "palette": {
+        "o": "#141019",
+        "b": "#3a3346",
+        "d": "#2a2433",
+        "l": "#514862",
+        "s": "#3a3346",
+        "k": "#2a2433",
+        "q": "#3a3346",
+        "c": "#3a3346",
+        "f": "#3a3346",
+        "t": "#3a3346",
+        "e": "#f2c36b",
+        "w": "#ffffff",
+        "n": "#141019",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "husky",
+      "name": {
+        "tr": "Husky",
+        "en": "Husky"
+      },
+      "palette": {
+        "o": "#2a2733",
+        "b": "#8d93a3",
+        "d": "#6f7586",
+        "l": "#f2f2f4",
+        "s": "#8d93a3",
+        "k": "#6f7586",
+        "q": "#8d93a3",
+        "c": "#f2f2f4",
+        "f": "#f2f2f4",
+        "t": "#f2f2f4",
+        "e": "#5ab4f0",
+        "w": "#ffffff",
+        "n": "#2a2733",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "shiba",
+      "name": {
+        "tr": "Shiba",
+        "en": "Shiba"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#e0894a",
+        "d": "#c06c32",
+        "l": "#fbeedd",
+        "s": "#e0894a",
+        "k": "#a85a26",
+        "q": "#e0894a",
+        "c": "#fbeedd",
+        "f": "#fbeedd",
+        "t": "#fbeedd",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#3a2230",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    }
+  ]
+}

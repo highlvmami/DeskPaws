@@ -4,6 +4,7 @@ import type { EntitySnapshot } from '@core/ipc';
 import type { AnimalPack } from '@core/pack';
 import { frameArt, frameIdFor } from '@core/packArt';
 import { rasterize } from '@core/pixelArt';
+import { bridge } from '../bridge';
 import { useUi } from '../store';
 
 const STATE_KEYS = [
@@ -94,7 +95,18 @@ export function AnimalCard({ entity, displayId }: { entity: EntitySnapshot; disp
             {t(`animals.state.${stateKey}`)}
           </span>
         </div>
-        <div className="muted small">{kind}</div>
+        <div className="card-row">
+          <span className="muted small">{kind}</span>
+          <button
+            className="link-btn small"
+            title={t('animals.remove')}
+            onClick={() =>
+              void bridge.invoke('animals:remove', { id: entity.id }).then(useUi.getState().setApp)
+            }
+          >
+            {t('animals.remove')}
+          </button>
+        </div>
         <div className="muted small">
           {t('animals.monitor', { id: displayId })} ·{' '}
           {t('animals.position', { x: entity.x, y: entity.y })}

@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { PET_SIZES } from '@core/pack';
+import { animalSpecSchema, MAX_ANIMALS } from '@core/ipc';
 import { createLogger } from './logger';
 
 const log = createLogger('settings');
@@ -11,6 +12,8 @@ const log = createLogger('settings');
 const settingsSchema = z.object({
   petSize: z.enum(PET_SIZES).catch('classic'),
   autoUpdate: z.boolean().catch(true),
+  /** null = first start: one random cat is adopted. */
+  animals: z.array(animalSpecSchema).max(MAX_ANIMALS).nullable().catch(null),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 

@@ -13,6 +13,8 @@ export const SURFACES = {
       'app:set-auto-update',
       'update:check',
       'update:install',
+      'animals:add',
+      'animals:remove',
       'packs:list',
       'log:history',
       'log:clear',

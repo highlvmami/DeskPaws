@@ -7,6 +7,7 @@ import { readSettings, writeSettings } from './settings';
 import { canSelfUpdate, checkForUpdate, installUpdate, scheduleUpdateChecks } from './updater';
 import { t } from './i18n';
 import { startWin32Service } from './win32/service';
+import { loadAnimals } from './animals';
 import { registerIpc } from './ipc';
 import { createTray, destroyTray, trayNotice } from './tray';
 import {
@@ -140,6 +141,7 @@ async function start(): Promise<void> {
       app.quit();
     },
   });
+  await loadAnimals();
   createAllOverlays();
   startWin32Service();
   createDock();

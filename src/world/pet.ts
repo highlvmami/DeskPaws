@@ -314,6 +314,18 @@ export function stepPet(
   return out;
 }
 
+/**
+ * Makes a standing pet do something for a while, facing a point (social reactions).
+ * Ignored while the pet is airborne, held or dizzy.
+ */
+export function command(p: Pet, mode: PetMode, seconds: number, faceX?: number): boolean {
+  if (!p.body.standingOn || p.mode === 'held' || p.mode === 'dizzy' || p.mode === 'jump')
+    return false;
+  if (faceX !== undefined && Math.abs(faceX - p.body.x) > 2) p.facing = faceX > p.body.x ? 1 : -1;
+  setMode(p, mode, seconds);
+  return true;
+}
+
 /** True while the pet is calm enough that a click should not startle it into a jump. */
 export function isResting(p: Pet): boolean {
   return RESTING.includes(p.mode);

@@ -1,0 +1,106 @@
+{
+  "id": "mouse",
+  "version": 1,
+  "name": {
+    "tr": "Fare",
+    "en": "Mouse"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 14,
+    "height": 12
+  },
+  "tuning": {
+    "walkSpeed": 34,
+    "runSpeed": 190,
+    "jumpHeight": 60,
+    "landsOnFeet": false
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 5,
+      "run": 3,
+      "sit": 3,
+      "sleep": 1,
+      "groom": 2,
+      "look": 3,
+      "stretch": 1,
+      "jump": 2,
+      "pounce": 0
+    }
+  },
+  "variants": [
+    {
+      "id": "gray",
+      "name": {
+        "tr": "Gri",
+        "en": "Gray"
+      },
+      "palette": {
+        "o": "#2a2733",
+        "b": "#a7a2ad",
+        "d": "#8a8592",
+        "l": "#e6e1e8",
+        "s": "#a7a2ad",
+        "k": "#a7a2ad",
+        "q": "#a7a2ad",
+        "c": "#e6e1e8",
+        "f": "#ffb3c1",
+        "t": "#ffb3c1",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#ff8fa3",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "white",
+      "name": {
+        "tr": "Beyaz",
+        "en": "White"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#f7f3ee",
+        "d": "#ddd6cc",
+        "l": "#ffffff",
+        "s": "#f7f3ee",
+        "k": "#f7f3ee",
+        "q": "#f7f3ee",
+        "c": "#ffffff",
+        "f": "#ffb3c1",
+        "t": "#ffb3c1",
+        "e": "#c8102e",
+        "w": "#ffffff",
+        "n": "#ff8fa3",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "brown",
+      "name": {
+        "tr": "Kahverengi",
+        "en": "Brown"
+      },
+      "palette": {
+        "o": "#2b1d1a",
+        "b": "#a0704a",
+        "d": "#82573a",
+        "l": "#e9cfb0",
+        "s": "#a0704a",
+        "k": "#a0704a",
+        "q": "#a0704a",
+        "c": "#e9cfb0",
+        "f": "#ffb3c1",
+        "t": "#ffb3c1",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#ff8fa3",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    }
+  ]
+}

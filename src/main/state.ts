@@ -12,6 +12,7 @@ class AppStateStore extends EventEmitter {
     petSize: 'classic',
     autoUpdate: true,
     update: null,
+    animals: [],
   };
 
   get(): AppState {

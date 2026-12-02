@@ -31,6 +31,20 @@ oturup etrafına bakar, yalanır, kıvrılıp uyur (üstünde küçük "z"ler u�
 yatıp atlar. Tutup kaldırınca ensesinden sallanır, yüksekten bıraksan bile dört ayağının üstüne düşer.
 Uyurken tıklarsan uyanır, değilse sevinçle zıplar.
 
+### 🐶 🐭 Köpekler ve fareler
+
+<p align="center">
+  <img src="docs/images/friends.png" alt="Köpekler (golden, beagle, husky, shiba) ve fareler" width="100%" />
+</p>
+
+Kontrol panelindeki **+ Hayvan Ekle** ile 6 hayvana kadar kalabalık bir masaüstü kurabilirsin: köpekler
+(golden, beagle, siyah labrador, husky, shiba) ve fareler (gri, beyaz, kahverengi). Birbirleriyle
+karşılaşınca kedi fareye pusu kurar, fare kaçar; köpek kediyi kovalar, kedi bir pencerenin üstüne
+sıçrar; aynı türden ikisi buluşunca oturup kalp gönderir.
+
+Hayvanlar artık **masaüstü ikonlarının ve pencerelerin üst kenarlarına** zıplar; üstünde durdukları
+pencereyi sürüklersen onlar da birlikte gider.
+
 **Boyut:** Kontrol paneli → Ayarlar → Hayvanlar bölümünden **Klasik** ya da **Minyon** seçebilirsin.
 
 ## ✨ Neler yapıyor?
@@ -92,8 +106,8 @@ düğmesi çıkar. Kontrol GitHub'a tek bir istek atar, senin hakkında hiçbir 
 - [x] **Aşama 1 — İskelet:** şeffaf overlay, tray, tek instance, kontrol paneli, renkli loglar, hızlı menü, kurulum sihirbazı
 - [x] **Aşama 2 — Fizik ve dünya:** yerçekimi, zıplama, düşme, sürükle-bırak, fırlatma, gölge
 - [x] **Aşama 3 — Pack sistemi ve ilk gerçek hayvan:** 🐱 kedi (5 renk, 16 animasyon), klasik / minyon boyut
-- [ ] Aşama 4 — Masaüstü ikonları ve pencereler üzerinde gezinme
-- [ ] Aşama 5 — 🐍 yılan, 🐶 köpek, 🐦 kuş, 🐭 fare ve aralarındaki etkileşimler
+- [x] **Aşama 4 — Masaüstü ikonları ve pencereler:** ikonların ve pencere kenarlarının üstüne zıplama, sürüklenen pencereyle birlikte gitme
+- [ ] Aşama 5 — ✅ 🐶 köpek, ✅ 🐭 fare, ✅ birden çok hayvan ve etkileşimler · 🐍 yılan, 🐦 kuş sırada
 - [ ] Aşama 6 — Bakım: açlık/mutluluk/enerji, aksesuarlar, renk özelleştirme, konuşma balonları
 - [ ] Aşama 7 — Tüm ayarlar, kalıcılık, TR/EN, kısayollar
 - [ ] Aşama 8 — Pil, CPU, gece modu, Pomodoro, su hatırlatıcı, müzik, bildirim

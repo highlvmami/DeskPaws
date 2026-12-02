@@ -48,7 +48,9 @@
       "look": "Looking around",
       "stretch": "Stretching",
       "pounce": "Stalking"
-    }
+    },
+    "cancel": "Cancel",
+    "remove": "Say goodbye"
   },
   "tabs": {
     "settings": "Settings",

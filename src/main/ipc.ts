@@ -35,6 +35,7 @@ import {
 import { appState } from './state';
 import { isDockWebContents } from './windows/dock';
 import { loadPacks } from './packs';
+import { addAnimal, removeAnimal } from './animals';
 import { checkForUpdate, lastCheckOk } from './updater';
 import { currentPlatforms } from './win32/service';
 import { toLocal } from '@world/surfaces';
@@ -114,6 +115,14 @@ export function registerIpc(deps: IpcDeps): void {
     return appState.get();
   });
   handle('packs:list', () => loadPacks());
+  handle('animals:add', async ({ species, variant }) => {
+    await addAnimal(species, variant);
+    return appState.get();
+  });
+  handle('animals:remove', ({ id }) => {
+    removeAnimal(id);
+    return appState.get();
+  });
   handle('app:set-auto-update', ({ enabled }) => {
     deps.setAutoUpdate(enabled);
     return appState.get();

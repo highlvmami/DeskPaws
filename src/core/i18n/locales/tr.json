@@ -48,7 +48,9 @@
       "look": "Etrafa bakıyor",
       "stretch": "Geriniyor",
       "pounce": "Pusuda"
-    }
+    },
+    "cancel": "Vazgeç",
+    "remove": "Uğurla"
   },
   "tabs": {
     "settings": "Ayarlar",

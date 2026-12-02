@@ -1,30 +1,34 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MAX_ANIMALS } from '@core/ipc';
 import { useUi } from '../store';
 import { AnimalCard } from './AnimalCard';
-
-/** Total limit becomes a setting in Stage 7. */
-const LIMIT = 6;
+import { AnimalPicker } from './AnimalPicker';
 
 export function AnimalList() {
   const { t } = useTranslation();
   const displays = useUi((s) => s.displays);
+  const count = useUi((s) => s.app?.animals.length ?? 0);
+  const [picking, setPicking] = useState(false);
   const all = displays.flatMap((d) => d.entities.map((e) => ({ ...e, displayId: d.displayId })));
 
   return (
     <aside className="panel left" aria-label={t('animals.title')}>
       <div className="panel-head">
         <h2>{t('animals.title')}</h2>
-        <span className="muted small">
-          {t('animals.count', { count: all.length, limit: LIMIT })}
-        </span>
+        <span className="muted small">{t('animals.count', { count, limit: MAX_ANIMALS })}</span>
       </div>
-      <button
-        className="btn btn-primary wide"
-        disabled
-        title={t('placeholder.stage', { stage: 5 })}
-      >
-        {t('animals.add')}
-      </button>
+      {picking ? (
+        <AnimalPicker onClose={() => setPicking(false)} />
+      ) : (
+        <button
+          className="btn btn-primary wide"
+          disabled={count >= MAX_ANIMALS}
+          onClick={() => setPicking(true)}
+        >
+          {t('animals.add')}
+        </button>
+      )}
       <div className="cards">
         {all.length === 0 && <p className="muted">{t('animals.empty')}</p>}
         {all.map((e) => (

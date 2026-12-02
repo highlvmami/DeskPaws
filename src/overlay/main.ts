@@ -1,5 +1,6 @@
 import type { OverlayDisplay } from '@core/geometry';
-import type { AppState } from '@core/ipc';
+import type { AnimalSpec, AppState } from '@core/ipc';
+import { socialTick } from '@world/social';
 import { createRng } from '@core/rng';
 import { computeWorldBounds, type WorldBounds } from '@world/ground';
 import { GROUND_ID, groundPlatform, platformBelow, type Platform } from '@world/platforms';
@@ -32,11 +33,19 @@ const ctx = canvas.getContext('2d', { alpha: true })!;
 let display: OverlayDisplay;
 let world: WorldBounds;
 let platforms: Platform[] = [];
-let pet: Pet | null = null;
-let prev = { x: 0, y: 0 };
-let pack: AnimalPack | null = null;
-let variant = '';
-let frames = new Map<string, ImageBitmap>();
+
+/** One animal on this monitor. */
+interface Actor {
+  spec: AnimalSpec;
+  pack: AnimalPack;
+  pet: Pet;
+  prev: { x: number; y: number };
+  frames: Map<string, ImageBitmap>;
+}
+let actors: Actor[] = [];
+let packs: AnimalPack[] = [];
+/** The actor under the pointer / being dragged. */
+let grabbed: Actor | null = null;
 let animTime = 0;
 let interactive = false;
 let paused = false;
@@ -54,13 +63,15 @@ let surfaces: Platform[] = [];
 function rebuildWorld(): void {
   world = computeWorldBounds(display);
   const next = [groundPlatform(world), ...surfaces.filter((p) => p.y < world.groundY - 4)];
-  // A dragged window carries the animal standing on it.
-  if (pet?.body.standingOn && pet.body.standingOn !== GROUND_ID) {
-    const shift = platformShift(platforms, next, pet.body.standingOn, pet.body.x);
+  // A dragged window carries the animals standing on it.
+  for (const a of actors) {
+    const b = a.pet.body;
+    if (!b.standingOn || b.standingOn === GROUND_ID) continue;
+    const shift = platformShift(platforms, next, b.standingOn, b.x);
     if (shift) {
-      pet.body.x += shift.dx;
-      prev.x += shift.dx;
-      pet.body.standingOn = shift.id;
+      b.x += shift.dx;
+      a.prev.x += shift.dx;
+      b.standingOn = shift.id;
     }
   }
   platforms = next;
@@ -73,15 +84,30 @@ function resize(): void {
   ctx.imageSmoothingEnabled = false;
 }
 
+let socialTimer = 0;
+
 function update(dt: number): void {
   particles.update(dt);
-  if (!pet) return;
-  prev = { x: pet.body.x, y: pet.body.y };
   animTime += dt;
-  for (const e of stepPet(pet, dt, platforms, world, rng)) {
-    if (e.type === 'landed') {
-      if (e.fall !== 'short') particles.dust(e.x, e.y, e.fall === 'high' ? 1 : 0.5, rng.next);
-      if (e.fall !== 'short') log('debug', 'physics', `Landed (${e.fall} fall)`);
+  socialTimer -= dt;
+  if (socialTimer <= 0 && actors.length > 1) {
+    socialTimer = 0.5;
+    for (const ev of socialTick(
+      actors.map((a) => ({ id: a.spec.id, species: a.spec.species, pet: a.pet })),
+      rng,
+      platforms,
+    )) {
+      if (ev.type === 'hearts') particles.heart(ev.x, ev.y);
+      log('debug', 'social', ev.text);
+    }
+  }
+  for (const a of actors) {
+    a.prev = { x: a.pet.body.x, y: a.pet.body.y };
+    for (const e of stepPet(a.pet, dt, platforms, world, rng)) {
+      if (e.type === 'landed' && e.fall !== 'short') {
+        particles.dust(e.x, e.y, e.fall === 'high' ? 1 : 0.5, rng.next);
+        log('debug', 'physics', `${a.spec.species} landed (${e.fall} fall)`);
+      }
     }
   }
 }
@@ -136,7 +162,7 @@ function render(alpha: number): void {
   ctx.imageSmoothingEnabled = false;
   // Integer device-pixel scale keeps pixels square at 125%/150%/175% DPI too.
   const px = Math.max(1, Math.round(scale * dpr));
-  if (pet && pack) {
+  for (const { pet, pack, prev, frames } of actors) {
     const size = pack.sprites.size * px;
     const x = pet.mode === 'held' ? pet.body.x : prev.x + (pet.body.x - prev.x) * alpha;
     const y = pet.mode === 'held' ? pet.body.y : prev.y + (pet.body.y - prev.y) * alpha;
@@ -180,11 +206,46 @@ function render(alpha: number): void {
 
 const loop = new GameLoop(update, render);
 
+/** Spawns / removes animals to match the saved list (all live on the primary monitor for now). */
+let syncing = Promise.resolve();
+function syncActors(specs: AnimalSpec[]): Promise<void> {
+  syncing = syncing.then(async () => {
+    const wanted = display.primary ? specs : [];
+    const gone = actors.filter((a) => !wanted.some((w) => w.id === a.spec.id));
+    for (const a of gone) {
+      particles.heart(a.pet.body.x, a.pet.body.y - a.pet.body.height);
+      if (grabbed === a) {
+        grabbed = null;
+        dragging = false;
+      }
+    }
+    actors = actors.filter((a) => !gone.includes(a));
+    for (const spec of wanted) {
+      if (actors.some((a) => a.spec.id === spec.id)) continue;
+      const pack = packs.find((p) => p.manifest.id === spec.species);
+      if (!pack) continue;
+      const m = pack.manifest;
+      const pet = createPet(
+        world,
+        rng,
+        m.hitbox.width * scale,
+        m.tuning,
+        m.hitbox.height * scale,
+        m.behaviour.idle,
+      );
+      const frames = await bakePack(pack, spec.variant);
+      actors.push({ spec, pack, pet, prev: { x: pet.body.x, y: pet.body.y }, frames });
+      log('success', 'world', `A ${m.id} (${spec.variant}) arrived`);
+    }
+  });
+  return syncing;
+}
+
 function applySize(size: PetSize): void {
   const next = PET_SCALE[size];
   if (next === scale) return;
   scale = next;
-  if (pet && pack)
+  for (const { pet, pack } of actors)
     resizePet(pet, pack.manifest.hitbox.width * scale, pack.manifest.hitbox.height * scale);
 }
 
@@ -192,7 +253,7 @@ function applyPaused(p: boolean): void {
   paused = p;
   if (paused) {
     loop.stop();
-    if (pet && pet.mode === 'held') release(pet, 0, 0);
+    for (const { pet } of actors) if (pet.mode === 'held') release(pet, 0, 0);
     dragging = false;
     // Hide while paused so nothing is left drawn on the desktop.
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -208,19 +269,25 @@ function setInteractive(on: boolean): void {
   bridge.send('overlay:set-interactive', { interactive: on });
 }
 
-function hitTest(clientX: number, clientY: number): boolean {
-  if (!pet || paused) return false;
+/** Top-most animal under the pointer (drawn last = on top). */
+function hitTest(clientX: number, clientY: number): Actor | null {
+  if (paused) return null;
   const pad = 3;
-  const hb = petHitbox(pet);
-  return (
-    clientX >= hb.x - pad &&
-    clientX <= hb.x + hb.width + pad &&
-    clientY >= hb.y - pad &&
-    clientY <= hb.y + hb.height + pad
-  );
+  for (let i = actors.length - 1; i >= 0; i--) {
+    const hb = petHitbox(actors[i]!.pet);
+    if (
+      clientX >= hb.x - pad &&
+      clientX <= hb.x + hb.width + pad &&
+      clientY >= hb.y - pad &&
+      clientY <= hb.y + hb.height + pad
+    )
+      return actors[i]!;
+  }
+  return null;
 }
 
 window.addEventListener('pointermove', (e) => {
+  const pet = grabbed?.pet;
   if (dragging && pet) {
     samples.push({ x: e.clientX, y: e.clientY, t: performance.now() });
     if (samples.length > 12) samples.shift();
@@ -232,11 +299,15 @@ window.addEventListener('pointermove', (e) => {
     return;
   }
   // While not dragging, the window is only clickable over the animal.
-  setInteractive(hitTest(e.clientX, e.clientY));
+  setInteractive(!!hitTest(e.clientX, e.clientY));
 });
 
 window.addEventListener('pointerdown', (e) => {
-  if (!pet || e.button !== 0 || !hitTest(e.clientX, e.clientY)) return;
+  const hit = e.button === 0 ? hitTest(e.clientX, e.clientY) : null;
+  if (!hit) return;
+  grabbed = hit;
+  // Bring the grabbed animal to the front.
+  actors = [...actors.filter((a) => a !== hit), hit];
   dragging = true;
   dragMoved = false;
   samples = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
@@ -244,6 +315,7 @@ window.addEventListener('pointerdown', (e) => {
 });
 
 window.addEventListener('pointerup', (e) => {
+  const pet = grabbed?.pet;
   if (!dragging || !pet) return;
   dragging = false;
   if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
@@ -256,7 +328,7 @@ window.addEventListener('pointerup', (e) => {
     poke(pet);
     particles.heart(pet.body.x, pet.body.y - pet.body.height - 6);
   }
-  setInteractive(hitTest(e.clientX, e.clientY));
+  setInteractive(!!hitTest(e.clientX, e.clientY));
 });
 
 document.addEventListener('mouseleave', () => {
@@ -265,22 +337,16 @@ document.addEventListener('mouseleave', () => {
 
 // ---- Entity snapshot for the control window (2 Hz, tiny payload) ---------------------------
 setInterval(() => {
-  if (!pet) {
-    bridge.send('world:entities', { entities: [] });
-    return;
-  }
   bridge.send('world:entities', {
-    entities: [
-      {
-        id: `${pack?.manifest.id ?? 'pet'}-${display.displayId}`,
-        kind: pack?.manifest.id ?? 'pet',
-        name: variant,
-        state: paused ? 'paused' : pet.mode,
-        x: Math.round(pet.body.x),
-        y: Math.round(pet.body.y),
-        facing: pet.facing,
-      },
-    ],
+    entities: actors.map(({ spec, pet }) => ({
+      id: spec.id,
+      kind: spec.species,
+      name: spec.variant,
+      state: paused ? 'paused' : pet.mode,
+      x: Math.round(pet.body.x),
+      y: Math.round(pet.body.y),
+      facing: pet.facing,
+    })),
   });
 }, 500);
 
@@ -296,26 +362,8 @@ async function boot(): Promise<void> {
   resize();
   const s0 = await bridge.invoke('app:get-state');
   scale = PET_SCALE[s0.petSize];
-  const packs = await bridge.invoke('packs:list');
-  pack = packs.find((p) => p.manifest.id === 'cat') ?? packs[0] ?? null;
-  // Only the primary monitor gets an animal for now (adding/choosing animals: Stage 5).
-  if (display.primary && pack) {
-    const vs = pack.manifest.variants;
-    variant = vs[Math.floor(rng.next() * vs.length)]!.id;
-    frames = await bakePack(pack, variant);
-    const m = pack.manifest;
-    pet = createPet(
-      world,
-      rng,
-      m.hitbox.width * scale,
-      m.tuning,
-      m.hitbox.height * scale,
-      m.behaviour.idle,
-    );
-    prev = { x: pet.body.x, y: pet.body.y };
-    log('success', 'world', `A ${m.id} (${variant}) arrived`, `size: ${s0.petSize}`);
-  } else if (display.primary) log('error', 'world', 'No animal pack could be loaded');
-
+  packs = await bridge.invoke('packs:list');
+  await syncActors(s0.animals);
   bridge.on('overlay:display', (d) => {
     display = d;
     rebuildWorld();
@@ -331,6 +379,7 @@ async function boot(): Promise<void> {
   bridge.on('app:state', (s: AppState) => {
     if (s.paused !== paused) applyPaused(s.paused);
     applySize(s.petSize);
+    void syncActors(s.animals);
   });
   window.addEventListener('resize', resize);
 

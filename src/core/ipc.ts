@@ -14,6 +14,15 @@ import { overlayDisplaySchema, type OverlayDisplay } from './geometry';
 import { PET_SIZES, type AnimalPack } from './pack';
 import type { Platform } from '@world/platforms';
 
+/** One animal living on the desktop (persisted). */
+export const animalSpecSchema = z.object({
+  id: z.string().regex(/^[a-z0-9]{4,24}$/),
+  species: z.string().regex(/^[a-z0-9-]{1,32}$/),
+  variant: z.string().regex(/^[a-z0-9-]{1,32}$/),
+});
+export type AnimalSpec = z.infer<typeof animalSpecSchema>;
+export const MAX_ANIMALS = 6;
+
 export const appStateSchema = z.object({
   paused: z.boolean(),
   /** Whether the control window is currently visible (UI updates stop when hidden). */
@@ -26,6 +35,7 @@ export const appStateSchema = z.object({
   autoUpdate: z.boolean(),
   /** Newer version available on GitHub, if any. */
   update: z.string().nullable(),
+  animals: z.array(animalSpecSchema).max(MAX_ANIMALS),
 });
 export type AppState = z.infer<typeof appStateSchema>;
 
@@ -67,6 +77,14 @@ export const invokeChannels = {
   'app:set-auto-update': { req: z.object({ enabled: z.boolean() }), res: {} as AppState },
   'update:check': { req: none, res: {} as { ok: boolean; version: string | null } },
   'update:install': { req: none, res: undefined as void },
+  'animals:add': {
+    req: z.object({
+      species: animalSpecSchema.shape.species,
+      variant: animalSpecSchema.shape.variant,
+    }),
+    res: {} as AppState,
+  },
+  'animals:remove': { req: z.object({ id: animalSpecSchema.shape.id }), res: {} as AppState },
   'packs:list': { req: none, res: [] as AnimalPack[] },
   'overlay:get-display': { req: none, res: {} as OverlayDisplay },
   'world:get-entities': { req: none, res: [] as DisplayEntities[] },
