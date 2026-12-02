@@ -1,15 +1,76 @@
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SUPPORTED_LANGUAGES, type Language } from '@core/i18n';
-import { useState } from 'react';
 import { PET_SIZES, type PetSize } from '@core/pack';
+import { ACTIVITY, DEFAULT_PREFS, SHORTCUTS, THEMES, type Prefs } from '@core/prefs';
 import { bridge } from '../bridge';
-import { useUi, type Theme } from '../store';
+import { useUi } from '../store';
+
+function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: readonly { id: T; text: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="field">
+      <span>{label}</span>
+      <div className="segmented" role="radiogroup" aria-label={label}>
+        {options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            role="radio"
+            aria-checked={value === o.id}
+            className={value === o.id ? 'active' : ''}
+            onClick={() => onChange(o.id)}
+          >
+            {o.text}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Toggle({
+  label,
+  checked,
+  onChange,
+  hint,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  hint?: ReactNode;
+}) {
+  return (
+    <>
+      <label className="field">
+        <span>{label}</span>
+        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      </label>
+      {hint && <p className="muted small hint">{hint}</p>}
+    </>
+  );
+}
+
+const keyLabel = (accel: string): string => accel.replace('CommandOrControl', 'Ctrl');
 
 export function SettingsTab() {
   const { t } = useTranslation();
-  const { theme, setTheme, language, setLanguage, app, setApp } = useUi();
+  const { app, setApp } = useUi();
+  const prefs: Prefs = app?.prefs ?? DEFAULT_PREFS;
   const size = app?.petSize ?? 'classic';
   const [checked, setChecked] = useState<string | null>(null);
+  const set = (patch: Partial<Prefs>): void => {
+    void bridge.invoke('settings:set', patch).then(setApp);
+  };
   const checkNow = (): void => {
     void bridge.invoke('update:check').then(({ ok, version }) => {
       setChecked(
@@ -25,55 +86,99 @@ export function SettingsTab() {
   const setSize = (next: PetSize): void => {
     void bridge.invoke('app:set-pet-size', { size: next }).then(setApp);
   };
+  const cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
   return (
     <div className="settings">
       <h3>{t('settings.general')}</h3>
       <label className="field">
         <span>{t('settings.language')}</span>
-        <select value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
+        <select
+          value={prefs.language}
+          onChange={(e) => set({ language: e.target.value as Language })}
+        >
           {SUPPORTED_LANGUAGES.map((l) => (
             <option key={l} value={l}>
-              {l.toUpperCase()}
+              {l === 'tr' ? 'Türkçe' : 'English'}
             </option>
           ))}
         </select>
       </label>
-      <label className="field">
-        <span>{t('settings.theme')}</span>
-        <select value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
-          <option value="dark">{t('settings.themeDark')}</option>
-          <option value="light">{t('settings.themeLight')}</option>
-        </select>
-      </label>
+      <Segmented
+        label={t('settings.theme')}
+        value={prefs.theme}
+        options={THEMES.map((id) => ({ id, text: t(`settings.theme${cap(id)}`) }))}
+        onChange={(theme) => set({ theme })}
+      />
+      <Toggle
+        label={t('settings.startWithWindows')}
+        checked={prefs.startWithWindows}
+        onChange={(v) => set({ startWithWindows: v })}
+      />
+
       <h3>{t('settings.animals')}</h3>
-      <div className="field">
-        <span>{t('settings.size')}</span>
-        <div className="segmented" role="radiogroup" aria-label={t('settings.size')}>
-          {PET_SIZES.map((s) => (
-            <button
-              key={s}
-              type="button"
-              role="radio"
-              aria-checked={size === s}
-              className={size === s ? 'active' : ''}
-              onClick={() => setSize(s)}
-            >
-              {t(s === 'classic' ? 'settings.sizeClassic' : 'settings.sizeMini')}
-            </button>
-          ))}
-        </div>
-      </div>
+      <Segmented
+        label={t('settings.size')}
+        value={size}
+        options={PET_SIZES.map((id) => ({
+          id,
+          text: t(id === 'classic' ? 'settings.sizeClassic' : 'settings.sizeMini'),
+        }))}
+        onChange={setSize}
+      />
+      <Segmented
+        label={t('settings.activity')}
+        value={prefs.activity}
+        options={ACTIVITY.map((id) => ({ id, text: t(`settings.activity${cap(id)}`) }))}
+        onChange={(activity) => set({ activity })}
+      />
+      <Toggle
+        label={t('settings.climb')}
+        checked={prefs.climb}
+        onChange={(v) => set({ climb: v })}
+      />
+      <Toggle
+        label={t('settings.social')}
+        checked={prefs.social}
+        onChange={(v) => set({ social: v })}
+      />
+      <Toggle
+        label={t('settings.bubbles')}
+        checked={prefs.bubbles}
+        onChange={(v) => set({ bubbles: v })}
+      />
+
+      <h3>{t('settings.care')}</h3>
+      <Toggle
+        label={t('settings.careDecay')}
+        checked={prefs.careDecay}
+        onChange={(v) => set({ careDecay: v })}
+        hint={t('settings.careDecayHint')}
+      />
+
+      <h3>{t('settings.shortcuts')}</h3>
+      <Toggle
+        label={t('settings.shortcuts')}
+        checked={prefs.shortcuts}
+        onChange={(v) => set({ shortcuts: v })}
+      />
+      <ul className="shortcuts muted small">
+        <li>
+          <kbd>{keyLabel(SHORTCUTS['toggle-pause'])}</kbd> {t('settings.shortcutPause')}
+        </li>
+        <li>
+          <kbd>{keyLabel(SHORTCUTS['toggle-control'])}</kbd> {t('settings.shortcutControl')}
+        </li>
+        <li>
+          <kbd>{keyLabel(SHORTCUTS['feed-all'])}</kbd> {t('settings.shortcutFeed')}
+        </li>
+      </ul>
+
       <h3>{t('settings.updates')}</h3>
-      <label className="field">
-        <span>{t('settings.checkUpdates')}</span>
-        <input
-          type="checkbox"
-          checked={app?.autoUpdate ?? true}
-          onChange={(e) =>
-            void bridge.invoke('app:set-auto-update', { enabled: e.target.checked }).then(setApp)
-          }
-        />
-      </label>
+      <Toggle
+        label={t('settings.checkUpdates')}
+        checked={app?.autoUpdate ?? true}
+        onChange={(v) => void bridge.invoke('app:set-auto-update', { enabled: v }).then(setApp)}
+      />
       <div className="field">
         <span className="muted small">
           v{app?.version} {checked ? `· ${checked}` : ''}
@@ -88,7 +193,14 @@ export function SettingsTab() {
           </button>
         )}
       </div>
-      <p className="muted small">{t('settings.notYet')}</p>
+      <div>
+        <button
+          className="link-btn small"
+          onClick={() => void bridge.invoke('settings:reset').then(setApp)}
+        >
+          {t('settings.reset')}
+        </button>
+      </div>
     </div>
   );
 }

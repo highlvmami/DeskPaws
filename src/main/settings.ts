@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { PET_SIZES } from '@core/pack';
 import { animalSpecSchema, MAX_ANIMALS } from '@core/ipc';
+import { DEFAULT_PREFS, parsePrefs } from '@core/prefs';
 import { createLogger } from './logger';
 
 const log = createLogger('settings');
@@ -16,6 +17,7 @@ const settingsSchema = z.object({
   animals: z.array(animalSpecSchema).max(MAX_ANIMALS).nullable().catch(null),
   /** When the animals' needs were last updated (ms), for offline decay. */
   careAt: z.number().nullable().catch(null),
+  prefs: z.unknown().transform(parsePrefs).catch(DEFAULT_PREFS),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 

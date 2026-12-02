@@ -44,7 +44,8 @@ export async function loadAnimals(): Promise<void> {
   );
   // Needs kept dropping while the app was closed (capped, see MAX_OFFLINE_H).
   const at = readSettings().careAt;
-  const hours = at ? Math.min(MAX_OFFLINE_H, (Date.now() - at) / 3_600_000) : 0;
+  const relaxed = !readSettings().prefs.careDecay;
+  const hours = relaxed ? 0 : at ? Math.min(MAX_OFFLINE_H, (Date.now() - at) / 3_600_000) : 0;
   save(ok.map((a) => ({ ...a, needs: decay(a.needs ?? FULL_NEEDS, hours) })));
 }
 
@@ -84,7 +85,7 @@ export function careAction(id: string, action: CareAction): void {
  */
 export function careTick(minutes: number, sleeping: ReadonlySet<string>): void {
   const cur = appState.get().animals;
-  if (!cur.length || appState.get().paused) return;
+  if (!cur.length || appState.get().paused || !appState.get().prefs.careDecay) return;
   const next = cur.map((a) => {
     const before = a.needs ?? FULL_NEEDS;
     const needs = decay(before, minutes / 60, sleeping.has(a.id));

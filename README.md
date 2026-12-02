@@ -109,7 +109,7 @@ düğmesi çıkar. Kontrol GitHub'a tek bir istek atar, senin hakkında hiçbir 
 - [x] **Aşama 4 — Masaüstü ikonları ve pencereler:** ikonların ve pencere kenarlarının üstüne zıplama, sürüklenen pencereyle birlikte gitme
 - [x] Aşama 5 — 🐶 köpek, 🐭 fare, 🐦 kuş, 🐍 yılan, birden çok hayvan ve etkileşimler
 - [x] Aşama 6 — Bakım: açlık/mutluluk/enerji, aksesuarlar, renk özelleştirme, konuşma balonları
-- [ ] Aşama 7 — Tüm ayarlar, kalıcılık, TR/EN, kısayollar
+- [x] Aşama 7 — Tüm ayarlar, kalıcılık, TR/EN, kısayollar
 - [ ] Aşama 8 — Pil, CPU, gece modu, Pomodoro, su hatırlatıcı, müzik, bildirim
 - [ ] Aşama 9 — 🐰 🦊 🐢 🐧 🐼 🐉 👻 🦎 ve mevsimsel hayvanlar, hava efektleri
 - [ ] Aşama 10 — Açılışta başlatma, otomatik güncelleme, Microsoft Store

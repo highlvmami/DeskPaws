@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { app } from 'electron';
 import type { AppState } from '@core/ipc';
+import { DEFAULT_PREFS } from '@core/prefs';
 
 /** Tiny observable app-level state living in the main process. */
 class AppStateStore extends EventEmitter {
@@ -13,6 +14,7 @@ class AppStateStore extends EventEmitter {
     autoUpdate: true,
     update: null,
     animals: [],
+    prefs: DEFAULT_PREFS,
   };
 
   get(): AppState {

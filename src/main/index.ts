@@ -7,7 +7,8 @@ import { readSettings, writeSettings } from './settings';
 import { canSelfUpdate, checkForUpdate, installUpdate, scheduleUpdateChecks } from './updater';
 import { t } from './i18n';
 import { startWin32Service } from './win32/service';
-import { careTick, loadAnimals } from './animals';
+import { careAction, careTick, loadAnimals } from './animals';
+import { loadPrefs } from './prefs';
 import { registerIpc } from './ipc';
 import { createTray, destroyTray, trayNotice } from './tray';
 import {
@@ -71,6 +72,12 @@ async function start(): Promise<void> {
 
   const saved = readSettings();
   appState.update({ petSize: saved.petSize, autoUpdate: saved.autoUpdate });
+  loadPrefs((action) => {
+    log.debug(`Shortcut: ${action}`);
+    if (action === 'toggle-pause') setPaused(!appState.get().paused);
+    else if (action === 'toggle-control') toggleControlWindow();
+    else for (const a of appState.get().animals) careAction(a.id, 'feed');
+  });
   const runUpdate = async (): Promise<void> => {
     try {
       if (await installUpdate()) {

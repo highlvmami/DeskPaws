@@ -1,0 +1,76 @@
+import { z } from 'zod';
+
+/**
+ * Every user preference that is not about one animal. Persisted in settings.json, mirrored in
+ * AppState so all windows see the same values. Each field falls back to its default when the
+ * file holds something unexpected, so a damaged file never loses the other settings.
+ */
+export const ACTIVITY = ['calm', 'normal', 'lively'] as const;
+export const THEMES = ['dark', 'light', 'system'] as const;
+
+const fields = {
+  language: z.enum(['tr', 'en']),
+  theme: z.enum(THEMES),
+  /** Start DeskPaws when Windows starts (hidden, in the tray). */
+  startWithWindows: z.boolean(),
+  /** How busy the animals are: calm ones sit and nap more. */
+  activity: z.enum(ACTIVITY),
+  /** Speech bubbles (hungry, tired…). */
+  bubbles: z.boolean(),
+  /** Animals play with / chase each other. */
+  social: z.boolean(),
+  /** Animals climb on desktop icons and window edges. */
+  climb: z.boolean(),
+  /** Needs drop over time. Off = relaxed mode, nobody gets hungry. */
+  careDecay: z.boolean(),
+  /** Global keyboard shortcuts (see SHORTCUTS). */
+  shortcuts: z.boolean(),
+};
+
+const DEFAULTS = {
+  language: 'tr',
+  theme: 'dark',
+  startWithWindows: true,
+  activity: 'normal',
+  bubbles: true,
+  social: true,
+  climb: true,
+  careDecay: true,
+  shortcuts: true,
+} as const;
+
+/** Partial update sent from the settings tab. */
+export const prefsPatchSchema = z.object(fields).partial();
+export type Prefs = { -readonly [K in keyof typeof fields]: z.infer<(typeof fields)[K]> };
+export const DEFAULT_PREFS: Prefs = { ...DEFAULTS };
+
+/** Reads stored prefs; any missing or broken field falls back to its default. */
+export function parsePrefs(raw: unknown): Prefs {
+  const src = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const out = { ...DEFAULTS } as Record<string, unknown>;
+  for (const [k, schema] of Object.entries(fields)) {
+    const r = schema.safeParse(src[k]);
+    if (r.success) out[k] = r.data;
+  }
+  return out as Prefs;
+}
+
+export const SHORTCUTS = {
+  'toggle-pause': 'CommandOrControl+Alt+P',
+  'toggle-control': 'CommandOrControl+Alt+D',
+  'feed-all': 'CommandOrControl+Alt+F',
+} as const;
+export type ShortcutAction = keyof typeof SHORTCUTS;
+
+/** Idle-behaviour multipliers per activity level (applied to the pack's own weights). */
+export function activityWeights(
+  base: Partial<Record<string, number>>,
+  level: Prefs['activity'],
+): Partial<Record<string, number>> {
+  if (level === 'normal') return base;
+  const busy = new Set(['walk', 'run', 'jump', 'pounce']);
+  const k = level === 'calm' ? { busy: 0.4, rest: 2 } : { busy: 2, rest: 0.5 };
+  return Object.fromEntries(
+    Object.entries(base).map(([m, w]) => [m, (w ?? 0) * (busy.has(m) ? k.busy : k.rest)]),
+  );
+}

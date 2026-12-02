@@ -17,6 +17,8 @@ export const SURFACES = {
       'animals:remove',
       'animals:customize',
       'care:act',
+      'settings:set',
+      'settings:reset',
       'packs:list',
       'log:history',
       'log:clear',

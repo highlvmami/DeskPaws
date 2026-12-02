@@ -631,3 +631,25 @@ select,
   color: var(--text);
   border: var(--px) solid var(--line);
 }
+.settings .hint {
+  margin: -6px 0 0;
+}
+.settings {
+  overflow-y: auto;
+  min-height: 0;
+}
+.shortcuts {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+kbd {
+  font: 11px var(--font-mono);
+  border: var(--px) solid var(--line);
+  background: var(--panel-2);
+  padding: 0 4px;
+  margin-right: 6px;
+}

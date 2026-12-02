@@ -84,7 +84,17 @@ export const useUi = create<UiStore>((set) => ({
     search: '',
   },
 
-  setApp: (app) => set({ app }),
+  setApp: (app) =>
+    set({
+      app,
+      language: app.prefs.language,
+      theme:
+        app.prefs.theme === 'system'
+          ? window.matchMedia?.('(prefers-color-scheme: light)').matches
+            ? 'light'
+            : 'dark'
+          : app.prefs.theme,
+    }),
   setPacks: (packs) => set({ packs }),
   setDisplays: (displays) => set({ displays }),
   setTab: (tab) => set({ tab }),

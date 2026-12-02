@@ -35,6 +35,7 @@ import {
 import { appState } from './state';
 import { isDockWebContents } from './windows/dock';
 import { loadPacks } from './packs';
+import { resetPrefs, setPrefs } from './prefs';
 import { addAnimal, careAction, customizeAnimal, removeAnimal } from './animals';
 import { checkForUpdate, lastCheckOk } from './updater';
 import { currentPlatforms } from './win32/service';
@@ -125,6 +126,14 @@ export function registerIpc(deps: IpcDeps): void {
   });
   handle('animals:customize', ({ id, ...change }) => {
     customizeAnimal(id, change);
+    return appState.get();
+  });
+  handle('settings:set', (patch) => {
+    setPrefs(patch);
+    return appState.get();
+  });
+  handle('settings:reset', () => {
+    resetPrefs();
     return appState.get();
   });
   handle('care:act', ({ id, action }) => {

@@ -51,12 +51,16 @@ function button(action: DockAction): {
 const home = button('toggle-control');
 const pause = button('toggle-pause');
 const settings = button('open-settings');
-home.set('paw', i18n.t('dock.control'));
-settings.set('gear', i18n.t('dock.settings'));
-
-function render(paused: boolean): void {
+let lang = '';
+function render(paused: boolean, language = lang): void {
+  if (language && language !== lang) {
+    lang = language;
+    void i18n.changeLanguage(language);
+  }
+  home.set('paw', i18n.t('dock.control'));
+  settings.set('gear', i18n.t('dock.settings'));
   pause.set(paused ? 'play' : 'pause', paused ? i18n.t('tray.resume') : i18n.t('tray.pause'));
 }
 
-void bridge.invoke('app:get-state').then((s) => render(s.paused));
-bridge.on('app:state', (s) => render(s.paused));
+void bridge.invoke('app:get-state').then((s) => render(s.paused, s.prefs.language));
+bridge.on('app:state', (s) => render(s.paused, s.prefs.language));

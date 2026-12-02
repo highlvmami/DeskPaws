@@ -22,6 +22,7 @@ import {
 import { PET_SCALE, type AnimalPack, type PetSize } from '@core/pack';
 import { accessoryPos, ACCESSORY_ART, headAnchors, type HeadAnchor } from '@core/accessories';
 import { FULL_NEEDS, moodOf } from '@core/care';
+import { activityWeights, DEFAULT_PREFS, type Prefs } from '@core/prefs';
 import { accessories, bakeCareArt, drawBubble, icons, moodIcon, type BubbleIcon } from './care';
 import { frameIdFor } from '@core/packArt';
 import { bakePack } from './art';
@@ -70,10 +71,12 @@ let samples: PointerSample[] = [];
 
 /** Icon tops and window edges on this monitor (from the Win32 worker via main). */
 let surfaces: Platform[] = [];
+let prefs: Prefs = DEFAULT_PREFS;
 
 function rebuildWorld(): void {
   world = computeWorldBounds(display);
-  const next = [groundPlatform(world), ...surfaces.filter((p) => p.y < world.groundY - 4)];
+  const climbable = prefs.climb ? surfaces : [];
+  const next = [groundPlatform(world), ...climbable.filter((p) => p.y < world.groundY - 4)];
   // A dragged window carries the animals standing on it.
   for (const a of actors) {
     const b = a.pet.body;
@@ -101,7 +104,7 @@ function update(dt: number): void {
   particles.update(dt);
   animTime += dt;
   socialTimer -= dt;
-  if (socialTimer <= 0 && actors.length > 1) {
+  if (socialTimer <= 0 && actors.length > 1 && prefs.social) {
     socialTimer = 0.5;
     for (const ev of socialTick(
       actors.map((a) => ({ id: a.spec.id, species: a.spec.species, pet: a.pet })),
@@ -142,7 +145,7 @@ function careStep(a: Actor, dt: number): void {
     return;
   }
   const icon = moodIcon(mood, a.spec.species);
-  if (icon && p.mode !== 'sleep') say(a, icon);
+  if (icon && p.mode !== 'sleep' && prefs.bubbles) say(a, icon);
 }
 
 /** Reacts to care given from the control window (needs went up since the last state). */
@@ -343,7 +346,7 @@ function syncActors(specs: AnimalSpec[]): Promise<void> {
         m.hitbox.width * scale,
         m.tuning,
         m.hitbox.height * scale,
-        m.behaviour.idle,
+        activityWeights(m.behaviour.idle, prefs.activity),
       );
       const frames = await bakePack(pack, spec.variant, spec.color);
       actors.push({
@@ -361,6 +364,15 @@ function syncActors(specs: AnimalSpec[]): Promise<void> {
     }
   });
   return syncing;
+}
+
+function applyPrefs(next: Prefs): void {
+  const old = prefs;
+  prefs = next;
+  if (old.activity !== next.activity)
+    for (const a of actors)
+      a.pet.idle = activityWeights(a.pack.manifest.behaviour.idle, next.activity);
+  if (old.climb !== next.climb && world) rebuildWorld();
 }
 
 function applySize(size: PetSize): void {
@@ -501,7 +513,9 @@ async function boot(): Promise<void> {
   });
   surfaces = await bridge.invoke('world:get-platforms');
   rebuildWorld();
+  applyPrefs(s0.prefs);
   bridge.on('app:state', (s: AppState) => {
+    applyPrefs(s.prefs);
     if (s.paused !== paused) applyPaused(s.paused);
     applySize(s.petSize);
     void syncActors(s.animals);

@@ -15,6 +15,7 @@ import { PET_SIZES, type AnimalPack } from './pack';
 import type { Platform } from '@world/platforms';
 import { CARE_ACTIONS } from './care';
 import { ACCESSORIES } from './accessories';
+import { prefsPatchSchema, type Prefs } from './prefs';
 
 const need = z.number().min(0).max(100);
 export const needsSchema = z.object({ hunger: need, happiness: need, energy: need });
@@ -47,7 +48,7 @@ export const appStateSchema = z.object({
   update: z.string().nullable(),
   animals: z.array(animalSpecSchema).max(MAX_ANIMALS),
 });
-export type AppState = z.infer<typeof appStateSchema>;
+export type AppState = z.infer<typeof appStateSchema> & { prefs: Prefs };
 
 /** Minimal per-entity snapshot an overlay reports for the control window's live list. */
 export const entitySnapshotSchema = z.object({
@@ -107,6 +108,8 @@ export const invokeChannels = {
     req: z.object({ id: animalSpecSchema.shape.id, action: z.enum(CARE_ACTIONS) }),
     res: {} as AppState,
   },
+  'settings:set': { req: prefsPatchSchema, res: {} as AppState },
+  'settings:reset': { req: none, res: {} as AppState },
   'packs:list': { req: none, res: [] as AnimalPack[] },
   'overlay:get-display': { req: none, res: {} as OverlayDisplay },
   'world:get-entities': { req: none, res: [] as DisplayEntities[] },
