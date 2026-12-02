@@ -21,6 +21,10 @@ export const appStateSchema = z.object({
   platform: z.string(),
   /** Classic or mini animals. */
   petSize: z.enum(PET_SIZES),
+  /** Check GitHub for new versions at start and daily. */
+  autoUpdate: z.boolean(),
+  /** Newer version available on GitHub, if any. */
+  update: z.string().nullable(),
 });
 export type AppState = z.infer<typeof appStateSchema>;
 
@@ -59,6 +63,9 @@ export const invokeChannels = {
     res: undefined as void,
   },
   'app:set-pet-size': { req: z.object({ size: z.enum(PET_SIZES) }), res: {} as AppState },
+  'app:set-auto-update': { req: z.object({ enabled: z.boolean() }), res: {} as AppState },
+  'update:check': { req: none, res: {} as { ok: boolean; version: string | null } },
+  'update:install': { req: none, res: undefined as void },
   'packs:list': { req: none, res: [] as AnimalPack[] },
   'overlay:get-display': { req: none, res: {} as OverlayDisplay },
   'world:get-entities': { req: none, res: [] as DisplayEntities[] },

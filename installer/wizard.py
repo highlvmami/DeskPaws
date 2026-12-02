@@ -554,12 +554,14 @@ class Wizard:
         self.btn_back.configure(state="normal")
 
 
-def main() -> int:
+def main(target: Path | None = None) -> int:
     root = tk.Tk()
     if core.frozen():
         icon = Path(getattr(sys, "_MEIPASS", ".")) / "icon.ico"
         if icon.exists() and os.name == "nt":
             root.iconbitmap(default=str(icon))
-    Wizard(root)
+    wizard = Wizard(root)
+    if target:
+        wizard.target.set(str(target))
     root.mainloop()
     return 0

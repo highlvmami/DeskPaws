@@ -35,6 +35,7 @@ import {
 import { appState } from './state';
 import { isDockWebContents } from './windows/dock';
 import { loadPacks } from './packs';
+import { checkForUpdate, lastCheckOk } from './updater';
 import type { PetSize } from '@core/pack';
 
 const log = createLogger('ipc');
@@ -94,6 +95,8 @@ function on<C extends SendChannel>(
 export interface IpcDeps {
   setPaused(paused: boolean): void;
   setPetSize(size: PetSize): void;
+  setAutoUpdate(enabled: boolean): void;
+  installUpdate(): Promise<void>;
   dockAction(action: DockAction): void;
 }
 
@@ -109,6 +112,15 @@ export function registerIpc(deps: IpcDeps): void {
     return appState.get();
   });
   handle('packs:list', () => loadPacks());
+  handle('app:set-auto-update', ({ enabled }) => {
+    deps.setAutoUpdate(enabled);
+    return appState.get();
+  });
+  handle('update:check', async () => {
+    const version = await checkForUpdate(true);
+    return { ok: lastCheckOk(), version };
+  });
+  handle('update:install', () => deps.installUpdate());
 
   handle('log:history', () => logHub.history());
   handle('log:clear', () => {

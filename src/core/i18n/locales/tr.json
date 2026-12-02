@@ -14,14 +14,16 @@
     "addAnimal": "Hayvan Ekle",
     "checkUpdates": "Güncellemeleri Denetle",
     "quit": "Çıkış",
-    "comingSoon": "(yakında)"
+    "comingSoon": "(yakında)",
+    "updateTo": "Güncelle: v{{version}}"
   },
   "header": {
     "pauseAll": "Hepsini Duraklat",
     "resumeAll": "Devam",
     "focus": "Odak Modu",
     "online": "Yerel",
-    "paused": "Duraklatıldı"
+    "paused": "Duraklatıldı",
+    "update": "v{{version}} hazır, güncelle"
   },
   "animals": {
     "title": "Aktif Hayvanlar",
@@ -68,7 +70,12 @@
     "size": "Hayvan boyutu",
     "sizeClassic": "Klasik",
     "sizeMini": "Minyon",
-    "animals": "Hayvanlar"
+    "animals": "Hayvanlar",
+    "updates": "Güncellemeler",
+    "checkUpdates": "Açılışta otomatik güncelle",
+    "checkNow": "Şimdi denetle",
+    "upToDate": "En güncel sürümü kullanıyorsun",
+    "checkFailed": "Denetlenemedi, internet bağlantını kontrol et"
   },
   "logs": {
     "search": "Loglarda ara…",
@@ -101,5 +108,8 @@
   "dock": {
     "control": "Kontrol paneli",
     "settings": "Ayarlar"
+  },
+  "notify": {
+    "update": "Yeni sürüm hazır: v{{version}}. Güncellemek için tıkla."
   }
 }

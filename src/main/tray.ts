@@ -10,6 +10,8 @@ let tray: Tray | null = null;
 
 export interface TrayActions {
   setPaused(paused: boolean): void;
+  installUpdate(): void;
+  checkUpdates(): void;
   quit(): void;
 }
 
@@ -33,7 +35,9 @@ export function createTray(actions: TrayActions): Tray {
       // Placeholders keep the final menu shape; wired up in later stages.
       { label: t('tray.focusStart') + soon, enabled: false },
       { label: t('tray.addAnimal') + soon, enabled: false },
-      { label: t('tray.checkUpdates') + soon, enabled: false },
+      s.update
+        ? { label: t('tray.updateTo', { version: s.update }), click: () => actions.installUpdate() }
+        : { label: t('tray.checkUpdates'), click: () => actions.checkUpdates() },
       { type: 'separator' },
       { label: t('tray.quit'), click: () => actions.quit() },
     ];
@@ -45,6 +49,17 @@ export function createTray(actions: TrayActions): Tray {
   appState.onChange(rebuild);
   log.debug('Tray ready');
   return tray;
+}
+
+/**
+ * Small notice from the tray icon. Windows balloons work without a Start-menu AppUserModelID
+ * (which toast notifications of unpackaged apps would need); clicking it runs `onClick`.
+ */
+export function trayNotice(body: string, onClick: () => void): void {
+  if (!tray) return;
+  tray.removeAllListeners('balloon-click');
+  tray.once('balloon-click', onClick);
+  tray.displayBalloon({ title: 'DeskPaws', content: body, iconType: 'info', noSound: true });
 }
 
 export function destroyTray(): void {

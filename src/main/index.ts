@@ -4,8 +4,10 @@ import { createLogger, logHub } from './logger';
 import { errorDetail } from '@core/log';
 import { appState } from './state';
 import { readSettings, writeSettings } from './settings';
+import { canSelfUpdate, checkForUpdate, installUpdate, scheduleUpdateChecks } from './updater';
+import { t } from './i18n';
 import { registerIpc } from './ipc';
-import { createTray, destroyTray } from './tray';
+import { createTray, destroyTray, trayNotice } from './tray';
 import {
   createControlWindow,
   getControlWindow,
@@ -65,7 +67,30 @@ async function start(): Promise<void> {
     log.info(paused ? 'Animals paused' : 'Animals resumed');
   };
 
-  appState.update({ petSize: readSettings().petSize });
+  const saved = readSettings();
+  appState.update({ petSize: saved.petSize, autoUpdate: saved.autoUpdate });
+  const runUpdate = async (): Promise<void> => {
+    try {
+      if (await installUpdate()) {
+        markQuitting();
+        app.quit();
+      }
+    } catch (e) {
+      log.error('Update failed', e instanceof Error ? e.message : String(e));
+    }
+  };
+  // At start (and daily): update silently when allowed, otherwise tell the user.
+  scheduleUpdateChecks((version) => {
+    if (appState.get().autoUpdate && canSelfUpdate()) {
+      log.info(`Auto-updating to v${version}`);
+      void runUpdate();
+      return;
+    }
+    trayNotice(t('notify.update', { version }), () => {
+      showControlWindow();
+      getControlWindow()?.webContents.send('ui:navigate', { tab: 'settings' });
+    });
+  });
 
   registerIpc({
     setPaused,
@@ -74,6 +99,11 @@ async function start(): Promise<void> {
       writeSettings({ ...readSettings(), petSize });
       log.info(`Animal size: ${petSize}`);
     },
+    setAutoUpdate: (autoUpdate) => {
+      appState.update({ autoUpdate });
+      writeSettings({ ...readSettings(), autoUpdate });
+    },
+    installUpdate: runUpdate,
     dockAction: (action) => {
       log.debug(`Dock: ${action}`);
       if (action === 'toggle-control') toggleControlWindow();
@@ -102,6 +132,8 @@ async function start(): Promise<void> {
 
   createTray({
     setPaused,
+    installUpdate: () => void runUpdate(),
+    checkUpdates: () => void checkForUpdate(true),
     quit: () => {
       markQuitting();
       app.quit();

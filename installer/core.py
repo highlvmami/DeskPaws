@@ -387,3 +387,26 @@ def install(release: ReleaseInfo, target: Path, work: Path, on_progress=None, on
 
 def frozen() -> bool:
     return bool(getattr(sys, "frozen", False))
+
+
+def previous_options(target: Path) -> dict:
+    """Önceki kurulumun seçimleri (kısayollar, açılışta başlatma); güncellemede korunur."""
+    try:
+        data = json.loads((target / MANIFEST).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    links = shortcut_paths()
+    saved = [str(s).lower() for s in data.get("shortcuts", [])]
+    had = lambda key: str(links[key]).lower() in saved or links[key].exists()  # noqa: E731
+    return {"desktop": had("desktop"), "start": had("start"),
+            "autostart": bool(data.get("autostart", True))}
+
+
+def wait_app_closed(seconds: float = 15.0) -> None:
+    """Uygulama kendini kapatırken bekler; kapanmazsa zorla kapatır."""
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        if not app_running():
+            return
+        time.sleep(0.5)
+    close_app()

@@ -18,6 +18,11 @@ export function Header() {
         </div>
       </div>
       <div className="header-actions">
+        {app?.update && (
+          <button className="btn btn-primary" onClick={() => void bridge.invoke('update:install')}>
+            ⬆ {t('header.update', { version: app.update })}
+          </button>
+        )}
         <span className={`badge ${paused ? 'badge-warn' : 'badge-ok'}`} role="status">
           ● {paused ? t('header.paused') : t('header.online')}
         </span>

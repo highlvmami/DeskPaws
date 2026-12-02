@@ -14,14 +14,16 @@
     "addAnimal": "Add Animal",
     "checkUpdates": "Check for Updates",
     "quit": "Quit",
-    "comingSoon": "(coming soon)"
+    "comingSoon": "(coming soon)",
+    "updateTo": "Update to v{{version}}"
   },
   "header": {
     "pauseAll": "Pause All",
     "resumeAll": "Resume",
     "focus": "Focus Mode",
     "online": "Local",
-    "paused": "Paused"
+    "paused": "Paused",
+    "update": "v{{version}} is ready, update"
   },
   "animals": {
     "title": "Active Animals",
@@ -68,7 +70,12 @@
     "size": "Animal size",
     "sizeClassic": "Classic",
     "sizeMini": "Mini",
-    "animals": "Animals"
+    "animals": "Animals",
+    "updates": "Updates",
+    "checkUpdates": "Update automatically at start",
+    "checkNow": "Check now",
+    "upToDate": "You are on the latest version",
+    "checkFailed": "Could not check, please check your connection"
   },
   "logs": {
     "search": "Search logs…",
@@ -101,5 +108,8 @@
   "dock": {
     "control": "Control panel",
     "settings": "Settings"
+  },
+  "notify": {
+    "update": "A new version is ready: v{{version}}. Click to update."
   }
 }
