@@ -17,6 +17,17 @@ jobs:
       - run: npm install -g npm@11
       - run: npm ci
       - run: npm test
+      # A published GitHub release needs its tag. When started by hand (not by a tag push),
+      # create v<package.json version> first. Tags pushed with GITHUB_TOKEN do not re-trigger.
+      - name: Ensure version tag exists
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        shell: bash
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$V" >/dev/null; then
+            git tag "$V"
+            git push origin "refs/tags/$V"
+          fi
       # Builds the NSIS installer + portable exe and uploads them (and latest.yml) to the
       # GitHub Release for this tag. Signing is used automatically if CSC_LINK is set.
       - run: npm run release
