@@ -8,3 +8,8 @@ release/
 !.env.example
 coverage/
 .DS_Store
+.pyi-build/
+__pycache__/
+*.pyc
+DeskPaws-windows.tar.xz
+.pytest_cache/

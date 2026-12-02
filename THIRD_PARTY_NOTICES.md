@@ -19,3 +19,8 @@ data inside this repository. The following libraries are bundled or used to buil
 
 This list is updated whenever a dependency is added (later stages add koffi, better-sqlite3,
 electron-store, electron-updater, @supabase/supabase-js).
+
+## Kurulum sihirbazı (DeskPaws-Setup.exe)
+
+- **Python 3.12** ve **Tcl/Tk (tkinter)**: PSF License / Tcl-Tk License. https://www.python.org/
+- **PyInstaller**: GPL 2.0 with bootloader exception (paketlenen programa GPL yükümlülüğü getirmez). https://pyinstaller.org/

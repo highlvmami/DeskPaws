@@ -28,12 +28,37 @@ jobs:
             git tag "$V"
             git push origin "refs/tags/$V"
           fi
-      # Build the NSIS installer + portable exe (signed automatically if CSC_LINK is set).
+      # Build the app folder (win-unpacked) + portable exe (signed if CSC_LINK is set).
       - run: npm run build:app
-      - run: npx electron-builder --win nsis-web portable --publish never
+      - run: npx electron-builder --win dir portable --publish never
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+      # Setup wizard (Python + tkinter, one small exe) that downloads DeskPaws-windows.tar.xz.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Installer tests
+        run: |
+          python -m pip install -r installer/requirements.txt
+          python -m pytest -q installer/tests
+      - name: Pack app (tar.xz)
+        shell: bash
+        run: |
+          V="$(node -p "require('./package.json').version")"
+          python -m installer.package "release/$V/win-unpacked" DeskPaws-windows.tar.xz
+      - name: Build setup wizard
+        run: pyinstaller Setup.spec --noconfirm --workpath .pyi-build
+      - name: Try the setup wizard (installs the tar.xz into a folder with Turkish characters)
+        shell: pwsh
+        run: |
+          $hedef = Join-Path $env:RUNNER_TEMP "Kurulum Oruçoğlu\DeskPaws"
+          $sonuc = Join-Path $env:RUNNER_TEMP "kurulum-sonuc.txt"
+          $p = Start-Process dist/DeskPaws-Setup.exe -ArgumentList "--self-test",(Resolve-Path DeskPaws-windows.tar.xz).Path,"`"$hedef`"","`"$sonuc`"" -PassThru -Wait
+          Get-Content $sonuc
+          if ($p.ExitCode -ne 0) { throw "Setup wizard self-test failed" }
+          if (-not (Test-Path (Join-Path $hedef "DeskPaws.exe"))) { throw "DeskPaws.exe missing" }
+          Get-Item dist/DeskPaws-Setup.exe, DeskPaws-windows.tar.xz | Format-Table Name, Length
       # Upload everything in one step (avoids two targets racing to create the release).
       - name: Publish GitHub release
         shell: bash
@@ -41,9 +66,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           V="v$(node -p "require('./package.json').version")"
-          DIR="release/${V#v}"
           shopt -s nullglob
-          FILES=("$DIR"/*.exe "$DIR"/nsis-web/*.exe "$DIR"/nsis-web/*.7z "$DIR"/nsis-web/*.yml)
+          FILES=(dist/DeskPaws-Setup.exe DeskPaws-windows.tar.xz "release/${V#v}"/DeskPaws-Portable.exe)
           printf '%s\n' "${FILES[@]}"
           if gh release view "$V" >/dev/null 2>&1; then
             gh release upload "$V" "${FILES[@]}" --clobber

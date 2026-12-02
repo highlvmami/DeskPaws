@@ -1,0 +1,389 @@
+"""Kurulum sihirbazının arayüzden bağımsız işleri.
+
+GitHub'daki son DeskPaws sürümünü bulur, Windows paketini indirir, SHA-256 ile doğrular,
+dosyaları tek tek kurulum klasörüne açar (her dosya için geri çağırım yapılır, sihirbaz
+bunları canlı listeler), kısayolları, açılışta başlatma girdisini ve Windows "Uygulamalar"
+kaydını oluşturur. Yönetici izni gerekmez: her şey kullanıcının kendi klasörüne/kaydına yazılır.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+from dataclasses import asdict, dataclass, field
+from pathlib import Path, PurePosixPath
+
+from installer import package as pkg
+
+REPOSITORY = "highlvmami/DeskPaws"
+API = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
+APP_NAME = pkg.APP_NAME
+EXE_NAME = pkg.EXE_NAME
+MANIFEST = "kurulum.json"
+UNINSTALLER = "Kaldir.cmd"
+HEADERS = {"User-Agent": "DeskPaws-setup", "Accept": "application/vnd.github+json"}
+UNINSTALL_KEY = rf"Software\Microsoft\Windows\CurrentVersion\Uninstall\{APP_NAME}"
+RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+
+KINDS = [  # (uzantılar, tür adı) - ilk eşleşen kazanır
+    ({".exe"}, "Uygulama"),
+    ({".dll", ".node"}, "Kütüphane"),
+    ({".asar"}, "Uygulama paketi"),
+    ({".pak"}, "Arayüz kaynağı"),
+    ({".bin", ".dat"}, "Çalışma verisi"),
+    ({".json", ".yml", ".yaml", ".txt", ".html"}, "Veri / lisans"),
+    ({".png", ".ico", ".svg"}, "Görsel"),
+]
+
+Cancelled = pkg.Cancelled
+
+
+@dataclass
+class ReleaseInfo:
+    version: str
+    url: str
+    size: int
+    published: str = ""
+    notes: str = ""
+    sha256: str = ""
+
+
+@dataclass
+class FileEntry:
+    path: str
+    size: int
+    compressed: int
+    kind: str
+
+    @property
+    def folder(self) -> str:
+        parent = str(PurePosixPath(self.path).parent)
+        return "" if parent == "." else parent
+
+    @property
+    def name(self) -> str:
+        return PurePosixPath(self.path).name
+
+
+@dataclass
+class InstallReport:
+    version: str
+    target: str
+    files: list[FileEntry] = field(default_factory=list)
+    downloaded: int = 0
+    download_seconds: float = 0.0
+    extract_seconds: float = 0.0
+    shortcuts: list[str] = field(default_factory=list)
+    autostart: bool = False
+
+    @property
+    def total_size(self) -> int:
+        return sum(f.size for f in self.files)
+
+    def by_kind(self) -> list[tuple[str, int, int]]:
+        """(tür, dosya sayısı, toplam boyut), boyuta göre büyükten küçüğe."""
+        groups: dict[str, list[int]] = {}
+        for f in self.files:
+            g = groups.setdefault(f.kind, [0, 0])
+            g[0] += 1
+            g[1] += f.size
+        return sorted(((k, c, s) for k, (c, s) in groups.items()), key=lambda r: -r[2])
+
+    def to_json(self) -> str:
+        data = {"version": self.version, "target": self.target,
+                "installed_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                "file_count": len(self.files), "total_size": self.total_size,
+                "downloaded": self.downloaded, "shortcuts": self.shortcuts,
+                "autostart": self.autostart, "files": [asdict(f) for f in self.files]}
+        return json.dumps(data, ensure_ascii=False, indent=1)
+
+
+# --------------------------------------------------------------------------- yardımcılar
+def human_size(n: float) -> str:
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1024 or unit == "GB":
+            return f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}"
+        n /= 1024
+    return f"{n:.1f} GB"
+
+
+def human_time(seconds: float) -> str:
+    seconds = max(0, int(seconds))
+    if seconds < 60:
+        return f"{seconds} sn"
+    return f"{seconds // 60} dk {seconds % 60:02d} sn"
+
+
+def file_kind(path: str) -> str:
+    suffix = PurePosixPath(path).suffix.lower()
+    for suffixes, name in KINDS:
+        if suffix in suffixes:
+            return name
+    return "Diğer"
+
+
+def default_target() -> Path:
+    base = os.environ.get("LOCALAPPDATA")
+    if base:
+        return Path(base) / "Programs" / APP_NAME
+    return Path.home() / "AppData" / "Local" / "Programs" / APP_NAME
+
+
+def free_space(path: Path) -> int:
+    probe = path
+    while not probe.exists() and probe.parent != probe:
+        probe = probe.parent
+    try:
+        return shutil.disk_usage(probe).free
+    except OSError:
+        return 0
+
+
+def installed_version(target: Path) -> str | None:
+    try:
+        return json.loads((target / MANIFEST).read_text(encoding="utf-8")).get("version")
+    except (OSError, ValueError):
+        return None
+
+
+# --------------------------------------------------------------------------- sürüm ve indirme
+def latest_release(timeout: float = 10.0) -> ReleaseInfo:
+    request = urllib.request.Request(API, headers=HEADERS)
+    with urllib.request.urlopen(request, timeout=timeout) as resp:
+        data = json.load(resp)
+    return parse_release(data)
+
+
+def parse_release(data: dict) -> ReleaseInfo:
+    asset = pkg.pick_asset(data.get("assets", []))
+    if asset is None:
+        raise RuntimeError("Son sürümde Windows paketi bulunamadı.")
+    return ReleaseInfo(version=str(data.get("tag_name", "")).lstrip("vV"), url=asset.url,
+                       size=asset.size, published=str(data.get("published_at", ""))[:10],
+                       notes=data.get("body") or "", sha256=asset.sha256)
+
+
+def download(url: str, target: Path, on_progress=None,
+             cancel: threading.Event | None = None, expected: int = 0) -> int:
+    """İndirir; ``on_progress(indirilen, toplam, hız_B/sn)``. İndirilen bayt sayısını döndürür."""
+    request = urllib.request.Request(url, headers={"User-Agent": HEADERS["User-Agent"]})
+    started = time.monotonic()
+    done = 0
+    with urllib.request.urlopen(request, timeout=30) as resp, open(target, "wb") as fh:
+        total = int(resp.headers.get("Content-Length") or 0) or expected
+        last = 0.0
+        while chunk := resp.read(1 << 17):
+            if cancel is not None and cancel.is_set():
+                raise Cancelled()
+            fh.write(chunk)
+            done += len(chunk)
+            now = time.monotonic()
+            if on_progress and (now - last > 0.1 or done == total):
+                last = now
+                on_progress(done, total, done / max(now - started, 1e-6))
+    if total and done != total:
+        raise RuntimeError(f"İndirme yarım kaldı ({human_size(done)} / {human_size(total)}).")
+    if on_progress:
+        on_progress(done, total or done, done / max(time.monotonic() - started, 1e-6))
+    return done
+
+
+def extract(archive: Path, target: Path, on_file=None,
+            cancel: threading.Event | None = None) -> list[FileEntry]:
+    """Paketi dosya dosya açar; her dosyada ``on_file(entry, i, n)``."""
+    entries: list[FileEntry] = []
+
+    def each(member: pkg.Member, i: int, n: int) -> None:
+        entry = FileEntry(member.path, member.size, member.compressed, file_kind(member.path))
+        entries.append(entry)
+        if on_file:
+            on_file(entry, i, n)
+
+    pkg.extract(archive, target, each, cancel)
+    return entries
+
+
+# --------------------------------------------------------------------------- Windows entegrasyonu
+def _no_window() -> int:
+    return getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+def _ps_quote(text: str) -> str:
+    return "'" + text.replace("'", "''") + "'"
+
+
+def create_shortcut(link: Path, target: Path, workdir: Path) -> bool:
+    if os.name != "nt":
+        return False
+    link.parent.mkdir(parents=True, exist_ok=True)
+    script = (f"$s=(New-Object -ComObject WScript.Shell).CreateShortcut({_ps_quote(str(link))});"
+              f"$s.TargetPath={_ps_quote(str(target))};"
+              f"$s.WorkingDirectory={_ps_quote(str(workdir))};"
+              f"$s.IconLocation={_ps_quote(str(target))};$s.Save()")
+    result = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+                            capture_output=True, creationflags=_no_window())
+    return result.returncode == 0 and link.exists()
+
+
+def shortcut_paths() -> dict[str, Path]:
+    home = Path.home()
+    appdata = Path(os.environ.get("APPDATA", home / "AppData" / "Roaming"))
+    desktop = home / "Desktop"
+    if os.name == "nt":
+        try:  # OneDrive'a taşınmış masaüstü
+            out = subprocess.run(["powershell", "-NoProfile", "-Command",
+                                  "[Environment]::GetFolderPath('Desktop')"],
+                                 capture_output=True, text=True, creationflags=_no_window())
+            if out.returncode == 0 and out.stdout.strip():
+                desktop = Path(out.stdout.strip())
+        except OSError:
+            pass
+    start = appdata / "Microsoft" / "Windows" / "Start Menu" / "Programs"
+    return {"desktop": desktop / f"{APP_NAME}.lnk", "start": start / f"{APP_NAME}.lnk"}
+
+
+def autostart_command(target: Path) -> str:
+    """Windows açılışında tepsiye gizli başlatma komutu."""
+    return f'"{target / EXE_NAME}" --hidden'
+
+
+def set_autostart(target: Path, enabled: bool) -> bool:
+    if os.name != "nt":
+        return False
+    import winreg
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
+        if enabled:
+            winreg.SetValueEx(k, APP_NAME, 0, winreg.REG_SZ, autostart_command(target))
+        else:
+            try:
+                winreg.DeleteValue(k, APP_NAME)
+            except FileNotFoundError:
+                pass
+    return enabled
+
+
+def uninstall_script(target: Path, shortcuts: list[str]) -> str:
+    """Kaldırma betiği: uygulamayı kapatır, kısayolları ve kayıtları siler, klasörü kaldırır.
+    Hayvanlarınız ve ayarlarınız (%APPDATA%\\DeskPaws) silinmez."""
+    lines = ["@echo off", "chcp 65001 >nul",
+             f"taskkill /IM {EXE_NAME} >nul 2>&1",
+             "timeout /t 2 >nul",
+             f"taskkill /F /IM {EXE_NAME} >nul 2>&1"]
+    lines += [f'del /q "{s}" 2>nul' for s in shortcuts]
+    lines += [rf'reg delete "HKCU\{RUN_KEY}" /v {APP_NAME} /f >nul 2>&1',
+              rf'reg delete "HKCU\{UNINSTALL_KEY}" /f >nul 2>&1',
+              "echo DeskPaws kaldırıldı. Görüşmek üzere!",
+              f'cd /d "%TEMP%" & start "" /b cmd /c "timeout /t 1 >nul & rmdir /s /q "{target}""']
+    return "\r\n".join(lines) + "\r\n"
+
+
+def register_uninstall(target: Path, version: str, size: int) -> None:
+    if os.name != "nt":
+        return
+    import winreg
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, UNINSTALL_KEY) as k:
+        values = {"DisplayName": APP_NAME, "DisplayVersion": version,
+                  "Publisher": REPOSITORY.split("/")[0],
+                  "DisplayIcon": str(target / EXE_NAME), "InstallLocation": str(target),
+                  "UninstallString": f'cmd /c "{target / UNINSTALLER}"',
+                  "URLInfoAbout": f"https://github.com/{REPOSITORY}"}
+        for name, value in values.items():
+            winreg.SetValueEx(k, name, 0, winreg.REG_SZ, value)
+        winreg.SetValueEx(k, "EstimatedSize", 0, winreg.REG_DWORD, size // 1024)
+        winreg.SetValueEx(k, "NoModify", 0, winreg.REG_DWORD, 1)
+        winreg.SetValueEx(k, "NoRepair", 0, winreg.REG_DWORD, 1)
+
+
+def app_running() -> bool:
+    if os.name != "nt":
+        return False
+    out = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {EXE_NAME}"], capture_output=True,
+                         text=True, creationflags=_no_window())
+    return EXE_NAME.lower() in out.stdout.lower()
+
+
+def close_app() -> None:
+    """Tepside çalışan DeskPaws'ı kapatır (güncelleme/yeniden kurulum için)."""
+    if os.name != "nt":
+        return
+    subprocess.run(["taskkill", "/F", "/IM", EXE_NAME], capture_output=True,
+                   creationflags=_no_window())
+    for _ in range(20):
+        if not app_running():
+            return
+        time.sleep(0.25)
+
+
+def launch(target: Path) -> None:
+    exe = target / EXE_NAME
+    flags = 0
+    if os.name == "nt":
+        flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+    subprocess.Popen([str(exe)], cwd=target, creationflags=flags, close_fds=True)
+
+
+def finalize(report: InstallReport, desktop: bool, start_menu: bool,
+             autostart: bool = False) -> None:
+    """Kısayolları, açılış girdisini, kaldırma betiğini, kaydı ve dosya listesini yazar."""
+    target = Path(report.target)
+    exe = target / EXE_NAME
+    links = shortcut_paths()
+    for wanted, key in ((desktop, "desktop"), (start_menu, "start")):
+        if wanted and create_shortcut(links[key], exe, target):
+            report.shortcuts.append(str(links[key]))
+    try:
+        report.autostart = set_autostart(target, autostart)
+    except OSError:
+        report.autostart = False
+    (target / UNINSTALLER).write_text(uninstall_script(target, report.shortcuts),
+                                      encoding="utf-8")
+    (target / MANIFEST).write_text(report.to_json(), encoding="utf-8")
+    try:
+        register_uninstall(target, report.version, report.total_size)
+    except OSError:
+        pass
+
+
+def _install_dir(target: Path) -> Path:
+    """Kurulum klasörünü doğrular: gerçek, mutlak yol ve sürücü kökü değil."""
+    real = Path(os.path.realpath(target))
+    if not real.is_absolute() or real.parent == real:
+        raise ValueError(f"Geçersiz kurulum klasörü: {real}")
+    return real
+
+
+def install(release: ReleaseInfo, target: Path, work: Path, on_progress=None, on_file=None,
+            on_phase=None, cancel: threading.Event | None = None) -> InstallReport:
+    """İndir + doğrula + aç. Kısayollar için ardından ``finalize`` çağrılır."""
+    report = InstallReport(release.version, str(target))
+    work.mkdir(parents=True, exist_ok=True)
+    archive = work / pkg.archive_name(release.url)
+    try:
+        if on_phase:
+            on_phase("download")
+        t0 = time.monotonic()
+        report.downloaded = download(release.url, archive, on_progress, cancel, release.size)
+        if on_phase:
+            on_phase("verify")
+        pkg.verify(archive, release.sha256)
+        report.download_seconds = time.monotonic() - t0
+        if on_phase:
+            on_phase("extract")
+        t0 = time.monotonic()
+        target = _install_dir(target)
+        report.target = str(target)
+        target.mkdir(parents=True, exist_ok=True)
+        report.files = extract(archive, target, on_file, cancel)
+        report.extract_seconds = time.monotonic() - t0
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    return report
+
+
+def frozen() -> bool:
+    return bool(getattr(sys, "frozen", False))
