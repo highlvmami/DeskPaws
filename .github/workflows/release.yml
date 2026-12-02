@@ -49,6 +49,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PYTHONIOENCODING: utf-8
         run: |
           V="$(node -p "require('./package.json').version")"
           DIR="release/$V/win-unpacked"

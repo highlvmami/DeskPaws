@@ -252,7 +252,7 @@ def split(app_dir: Path, out_dir: Path, reuse: Path | None = None) -> tuple[Path
     old = reuse / rt_out.name if reuse else None
     if old and old.is_file() and old.stat().st_size > 0:
         shutil.copyfile(old, rt_out)
-        print(f"{rt_out.name}: önceki sürümden kullanıldı")
+        print(f"{rt_out.name}: reused from the previous release")
     else:
         pack(app_dir, rt_out, select=lambda rel: not is_app_file(rel))
     return app_out, rt_out
