@@ -42,10 +42,11 @@ jobs:
         run: |
           V="v$(node -p "require('./package.json').version")"
           DIR="release/${V#v}"
-          ls -R "$DIR" | head -50
-          FILES=$(ls "$DIR"/*.exe "$DIR"/nsis-web/*.exe "$DIR"/nsis-web/*.7z "$DIR"/nsis-web/latest.yml "$DIR"/latest.yml 2>/dev/null)
+          shopt -s nullglob
+          FILES=("$DIR"/*.exe "$DIR"/nsis-web/*.exe "$DIR"/nsis-web/*.7z "$DIR"/nsis-web/*.yml)
+          printf '%s\n' "${FILES[@]}"
           if gh release view "$V" >/dev/null 2>&1; then
-            gh release upload "$V" $FILES --clobber
+            gh release upload "$V" "${FILES[@]}" --clobber
           else
-            gh release create "$V" $FILES --title "DeskPaws $V" --generate-notes
+            gh release create "$V" "${FILES[@]}" --title "DeskPaws $V" --generate-notes
           fi
