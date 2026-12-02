@@ -11,6 +11,7 @@
 import { z } from 'zod';
 import { logWriteSchema, type LogEntry } from './log';
 import { overlayDisplaySchema, type OverlayDisplay } from './geometry';
+import { PET_SIZES, type AnimalPack } from './pack';
 
 export const appStateSchema = z.object({
   paused: z.boolean(),
@@ -18,6 +19,8 @@ export const appStateSchema = z.object({
   controlVisible: z.boolean(),
   version: z.string(),
   platform: z.string(),
+  /** Classic or mini animals. */
+  petSize: z.enum(PET_SIZES),
 });
 export type AppState = z.infer<typeof appStateSchema>;
 
@@ -55,6 +58,8 @@ export const invokeChannels = {
     req: z.object({ text: z.string().max(5_000_000) }),
     res: undefined as void,
   },
+  'app:set-pet-size': { req: z.object({ size: z.enum(PET_SIZES) }), res: {} as AppState },
+  'packs:list': { req: none, res: [] as AnimalPack[] },
   'overlay:get-display': { req: none, res: {} as OverlayDisplay },
   'world:get-entities': { req: none, res: [] as DisplayEntities[] },
 } as const;

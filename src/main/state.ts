@@ -9,6 +9,7 @@ class AppStateStore extends EventEmitter {
     controlVisible: false,
     version: app.getVersion(),
     platform: process.platform,
+    petSize: 'classic',
   };
 
   get(): AppState {

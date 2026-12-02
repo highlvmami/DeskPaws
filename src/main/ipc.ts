@@ -34,6 +34,8 @@ import {
 } from './windows/overlays';
 import { appState } from './state';
 import { isDockWebContents } from './windows/dock';
+import { loadPacks } from './packs';
+import type { PetSize } from '@core/pack';
 
 const log = createLogger('ipc');
 
@@ -91,6 +93,7 @@ function on<C extends SendChannel>(
 
 export interface IpcDeps {
   setPaused(paused: boolean): void;
+  setPetSize(size: PetSize): void;
   dockAction(action: DockAction): void;
 }
 
@@ -100,6 +103,12 @@ export function registerIpc(deps: IpcDeps): void {
     deps.setPaused(paused);
     return appState.get();
   });
+
+  handle('app:set-pet-size', ({ size }) => {
+    deps.setPetSize(size);
+    return appState.get();
+  });
+  handle('packs:list', () => loadPacks());
 
   handle('log:history', () => logHub.history());
   handle('log:clear', () => {

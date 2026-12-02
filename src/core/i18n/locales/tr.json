@@ -38,10 +38,15 @@
       "fall": "Düşüyor",
       "land": "İniş yaptı",
       "dizzy": "Başı dönüyor",
-      "held": "Kucakta"
-    },
-    "placeholderName": "Kutucuk",
-    "placeholderKind": "Yer tutucu (Aşama 1)"
+      "held": "Kucakta",
+      "run": "Koşuyor",
+      "sit": "Oturuyor",
+      "sleep": "Uyuyor",
+      "groom": "Tımar ediyor",
+      "look": "Etrafa bakıyor",
+      "stretch": "Geriniyor",
+      "pounce": "Pusuda"
+    }
   },
   "tabs": {
     "settings": "Ayarlar",
@@ -59,7 +64,11 @@
     "theme": "Tema",
     "themeDark": "Koyu",
     "themeLight": "Açık",
-    "notYet": "Diğer ayarlar ve kalıcılık Aşama 7'de gelecek."
+    "notYet": "Diğer ayarlar ve kalıcılık Aşama 7'de gelecek.",
+    "size": "Hayvan boyutu",
+    "sizeClassic": "Klasik",
+    "sizeMini": "Minyon",
+    "animals": "Hayvanlar"
   },
   "logs": {
     "search": "Loglarda ara…",

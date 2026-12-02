@@ -313,6 +313,25 @@ h3 {
   align-items: center;
   gap: 12px;
 }
+.segmented {
+  display: inline-flex;
+  border: var(--px) solid var(--line);
+}
+.segmented button {
+  font: 13px var(--font-ui);
+  color: var(--text);
+  background: var(--bg);
+  border: 0;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.segmented button + button {
+  border-left: var(--px) solid var(--line);
+}
+.segmented button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
 select,
 .input {
   font: 13px var(--font-ui);

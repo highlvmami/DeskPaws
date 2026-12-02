@@ -1,13 +1,18 @@
-import type { PixelArt } from '@core/pixelArt';
-export { PLACEHOLDER_FRAMES, PLACEHOLDER_SIZE } from '@core/placeholderArt';
+import type { AnimalPack } from '@core/pack';
+import { frameArt } from '@core/packArt';
 import { rasterize } from '@core/pixelArt';
 
-/** Pre-renders frames once to bitmaps (the real atlas builder arrives in Stage 3). */
-export async function bakeFrames(frames: PixelArt[]): Promise<ImageBitmap[]> {
-  return Promise.all(
-    frames.map((f) => {
-      const { width, height, data } = rasterize(f);
+/** Pre-renders every frame of one pack variant to bitmaps once (the overlay's atlas). */
+export async function bakePack(
+  pack: AnimalPack,
+  variantId: string,
+): Promise<Map<string, ImageBitmap>> {
+  const ids = Object.keys(pack.sprites.frames);
+  const bitmaps = await Promise.all(
+    ids.map((id) => {
+      const { width, height, data } = rasterize(frameArt(pack, variantId, id));
       return createImageBitmap(new ImageData(new Uint8ClampedArray(data), width, height));
     }),
   );
+  return new Map(ids.map((id, i) => [id, bitmaps[i]!]));
 }

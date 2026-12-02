@@ -13,14 +13,30 @@ import {
 } from './physics';
 
 /**
- * Stage-2 pet controller: physics body + a small state machine. Pure and seedable so it can
- * be unit-tested; the overlay only feeds it input and draws the result. Stage 3 swaps the
- * hard-coded tuning for values from the animal pack manifest.
+ * Pet controller: physics body + a seedable state machine. Pure so it can be unit-tested;
+ * the overlay only feeds it input and draws the animation that matches `mode`.
+ * Tuning and behaviour weights come from the animal pack manifest.
  */
-export type PetMode = 'idle' | 'walk' | 'jump' | 'fall' | 'land' | 'dizzy' | 'held';
+export type PetMode =
+  | 'idle'
+  | 'walk'
+  | 'run'
+  | 'sit'
+  | 'sleep'
+  | 'groom'
+  | 'look'
+  | 'stretch'
+  | 'pounce'
+  | 'jump'
+  | 'fall'
+  | 'land'
+  | 'dizzy'
+  | 'held';
 
 export interface PetTuning {
   walkSpeed: number;
+  /** Speed of the occasional dash; defaults to 3x walk. */
+  runSpeed?: number;
   /** Maximum jump height in DIP. */
   jumpHeight: number;
   /** Cat-like animals right themselves in the air. */
@@ -29,51 +45,73 @@ export interface PetTuning {
 
 export const DEFAULT_TUNING: PetTuning = { walkSpeed: 42, jumpHeight: 90, landsOnFeet: false };
 
+/** What a standing, idle pet picks next (pack manifest `behaviour.idle`). */
+export type IdleWeights = Partial<Record<string, number>>;
+export const DEFAULT_IDLE: IdleWeights = { walk: 6, jump: 1, idle: 2 };
+
 export interface Pet {
   body: Body;
   mode: PetMode;
   facing: 1 | -1;
+  /** Seconds left in the current mode (for timed modes). */
   timer: number;
+  /** Seconds since the current mode started (drives the animation). */
+  modeTime: number;
   /** Squash amount for drawing: 0 = none, 1 = full squash. Decays over time. */
   squash: number;
   lastFall: FallClass | null;
   tuning: PetTuning;
+  idle: IdleWeights;
 }
 
 export type PetEvent =
   | { type: 'landed'; fall: FallClass; x: number; y: number }
   | { type: 'jumped' }
-  | { type: 'recovered' };
+  | { type: 'recovered' }
+  | { type: 'mode'; mode: PetMode };
 
 export function createPet(
   world: WorldBounds,
   rng: Rng,
-  size: number,
+  width: number,
   tuning = DEFAULT_TUNING,
+  height = width,
+  idle: IdleWeights = DEFAULT_IDLE,
 ): Pet {
-  const x = rng.range(world.left + size, world.right - size);
-  const body = createBody(x, world.groundY, size, size);
+  const x = rng.range(world.left + width, world.right - width);
+  const body = createBody(x, world.groundY, width, height);
   body.standingOn = null; // first frame snaps onto the floor
   return {
     body,
     mode: 'idle',
     facing: rng.chance(0.5) ? 1 : -1,
     timer: rng.range(0.5, 1.5),
+    modeTime: 0,
     squash: 0,
     lastFall: null,
     tuning,
+    idle,
   };
 }
 
+/** Changes the hitbox (e.g. classic ↔ mini size) keeping the feet where they are. */
+export function resizePet(p: Pet, width: number, height: number): void {
+  p.body.width = width;
+  p.body.height = height;
+}
+
 function setMode(p: Pet, mode: PetMode, timer: number): void {
+  if (p.mode !== mode) p.modeTime = 0;
   p.mode = mode;
   p.timer = timer;
 }
 
+const RESTING: readonly PetMode[] = ['idle', 'sit', 'sleep', 'groom', 'look', 'stretch'];
+
 /** Starts a jump straight up (or slightly forward) if standing. */
-export function jump(p: Pet, forward = 0): boolean {
+export function jump(p: Pet, forward = 0, height = p.tuning.jumpHeight): boolean {
   if (!p.body.standingOn || p.mode === 'held' || p.mode === 'dizzy') return false;
-  launch(p.body, forward * p.facing, jumpVelocity(p.tuning.jumpHeight));
+  launch(p.body, forward * p.facing, jumpVelocity(height));
   setMode(p, 'jump', 0);
   return true;
 }
@@ -101,6 +139,59 @@ export function release(p: Pet, vx: number, vy: number): void {
   setMode(p, 'fall', 0);
 }
 
+/**
+ * A click. Sleeping pets wake up with a stretch; others hop. Returns false when the pet
+ * cannot react right now (in the air, held).
+ */
+export function poke(p: Pet): boolean {
+  if (!p.body.standingOn) return false;
+  if (p.mode === 'sleep') {
+    setMode(p, 'stretch', 1.2);
+    return true;
+  }
+  return jump(p, 0, p.tuning.jumpHeight * 0.45);
+}
+
+function pickNext(p: Pet, rng: Rng): void {
+  const weights: Record<string, number> = {};
+  for (const [k, v] of Object.entries(p.idle)) if (v && v > 0) weights[k] = v;
+  // Sleeping/grooming happen from a sit, so a standing pet sits down first.
+  const next = Object.keys(weights).length ? rng.weighted(weights) : 'idle';
+  switch (next) {
+    case 'walk':
+      if (rng.chance(0.4)) p.facing = p.facing === 1 ? -1 : 1;
+      setMode(p, 'walk', rng.range(2, 6));
+      break;
+    case 'run':
+      if (rng.chance(0.5)) p.facing = p.facing === 1 ? -1 : 1;
+      setMode(p, 'run', rng.range(0.8, 2));
+      break;
+    case 'sit':
+      setMode(p, 'sit', rng.range(3, 8));
+      break;
+    case 'sleep':
+      setMode(p, 'sleep', rng.range(12, 30));
+      break;
+    case 'groom':
+      setMode(p, 'groom', rng.range(2, 4));
+      break;
+    case 'look':
+      setMode(p, 'look', 2);
+      break;
+    case 'stretch':
+      setMode(p, 'stretch', 1.2);
+      break;
+    case 'pounce':
+      setMode(p, 'pounce', 0.6);
+      break;
+    case 'jump':
+      jump(p, rng.range(0, 80));
+      break;
+    default:
+      setMode(p, 'idle', rng.range(1, 3));
+  }
+}
+
 export function stepPet(
   p: Pet,
   dt: number,
@@ -109,37 +200,53 @@ export function stepPet(
   rng: Rng,
 ): PetEvent[] {
   const out: PetEvent[] = [];
+  const before = p.mode;
   p.squash = Math.max(0, p.squash - dt * 6);
+  p.modeTime += dt;
   if (p.mode === 'held') return out;
 
   // Behaviour while standing
   if (p.body.standingOn) {
     p.timer -= dt;
-    if (p.mode === 'idle' && p.timer <= 0) {
-      const next = rng.weighted({ walk: 6, jump: 1, idle: 2 });
-      if (next === 'walk') {
-        if (rng.chance(0.4)) p.facing = p.facing === 1 ? -1 : 1;
-        setMode(p, 'walk', rng.range(2, 6));
-      } else if (next === 'jump') {
-        if (jump(p, rng.range(0, 80))) out.push({ type: 'jumped' });
-      } else setMode(p, 'idle', rng.range(1, 3));
-    } else if (p.mode === 'walk' && p.timer <= 0) {
-      setMode(p, 'idle', rng.range(1, 3));
-    } else if ((p.mode === 'land' || p.mode === 'dizzy') && p.timer <= 0) {
-      if (p.mode === 'dizzy') out.push({ type: 'recovered' });
-      setMode(p, 'idle', rng.range(0.5, 1.5));
+    if (p.timer <= 0) {
+      if (p.mode === 'idle') pickNext(p, rng);
+      else if (p.mode === 'pounce') {
+        launch(p.body, 240 * p.facing, jumpVelocity(p.tuning.jumpHeight * 0.35));
+        setMode(p, 'jump', 0);
+        out.push({ type: 'jumped' });
+      } else if (p.mode === 'sit') {
+        // From a sit: groom, look around, doze off or get up.
+        const n = rng.weighted({ groom: 2, look: 2, sleep: p.idle.sleep ? 2 : 0, up: 3 });
+        if (n === 'up') setMode(p, 'idle', rng.range(0.5, 1.5));
+        else if (n === 'sleep') setMode(p, 'sleep', rng.range(12, 30));
+        else setMode(p, n, n === 'look' ? 2 : rng.range(2, 4));
+      } else if (p.mode === 'groom' || p.mode === 'look') setMode(p, 'sit', rng.range(2, 5));
+      else if (p.mode === 'sleep') setMode(p, 'stretch', 1.2);
+      else {
+        if (p.mode === 'dizzy') out.push({ type: 'recovered' });
+        setMode(p, 'idle', rng.range(0.5, 1.5));
+      }
+      if (p.mode === 'jump') out.push({ type: 'jumped' });
     }
-    p.body.vx = p.mode === 'walk' ? p.tuning.walkSpeed * p.facing : 0;
+    if (p.body.standingOn) {
+      const speed =
+        p.mode === 'walk'
+          ? p.tuning.walkSpeed
+          : p.mode === 'run'
+            ? (p.tuning.runSpeed ?? p.tuning.walkSpeed * 3)
+            : 0;
+      if (p.mode !== 'jump') p.body.vx = speed * p.facing;
+    }
   }
 
   const events: PhysicsEvent[] = stepBody(p.body, dt, platforms, world);
 
   if (!p.body.standingOn && p.mode !== 'jump' && p.mode !== 'fall') setMode(p, 'fall', 0);
-  if (p.mode === 'jump' && p.body.vy > 0) p.mode = 'fall';
+  if (p.mode === 'jump' && p.body.vy > 0 && p.body.y - p.body.apexY > 40) setMode(p, 'fall', 0);
 
   for (const e of events) {
     if (e.type === 'wall') {
-      if (p.mode === 'walk') p.facing = e.side === 'left' ? 1 : -1;
+      if (p.mode === 'walk' || p.mode === 'run') p.facing = e.side === 'left' ? 1 : -1;
     } else {
       const fall = classifyFall(e.fallHeight, world.height);
       p.lastFall = fall;
@@ -157,7 +264,13 @@ export function stepPet(
       out.push({ type: 'landed', fall, x: p.body.x, y: p.body.y });
     }
   }
+  if (p.mode !== before) out.push({ type: 'mode', mode: p.mode });
   return out;
+}
+
+/** True while the pet is calm enough that a click should not startle it into a jump. */
+export function isResting(p: Pet): boolean {
+  return RESTING.includes(p.mode);
 }
 
 export function petHitbox(p: Pet): { x: number; y: number; width: number; height: number } {

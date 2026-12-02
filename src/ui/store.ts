@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { AppState, DisplayEntities } from '@core/ipc';
 import { LOG_LEVELS, type LogEntry, type LogLevel } from '@core/log';
 import type { Language } from '@core/i18n';
+import type { AnimalPack } from '@core/pack';
 
 export const UI_LOG_CAP = 5000;
 
@@ -28,6 +29,7 @@ interface LogFilters {
 
 interface UiStore {
   app: AppState | null;
+  packs: AnimalPack[];
   displays: DisplayEntities[];
   tab: TabId;
   theme: Theme;
@@ -42,6 +44,7 @@ interface UiStore {
   filters: LogFilters;
 
   setApp(s: AppState): void;
+  setPacks(p: AnimalPack[]): void;
   setDisplays(d: DisplayEntities[]): void;
   setTab(t: TabId): void;
   setTheme(t: Theme): void;
@@ -63,6 +66,7 @@ const cap = (a: LogEntry[]): LogEntry[] => (a.length > UI_LOG_CAP ? a.slice(-UI_
 
 export const useUi = create<UiStore>((set) => ({
   app: null,
+  packs: [],
   displays: [],
   tab: 'logs',
   theme: 'dark',
@@ -80,6 +84,7 @@ export const useUi = create<UiStore>((set) => ({
   },
 
   setApp: (app) => set({ app }),
+  setPacks: (packs) => set({ packs }),
   setDisplays: (displays) => set({ displays }),
   setTab: (tab) => set({ tab }),
   setTheme: (theme) => set({ theme }),

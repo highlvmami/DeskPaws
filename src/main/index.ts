@@ -3,6 +3,7 @@ import { configurePaths } from './paths';
 import { createLogger, logHub } from './logger';
 import { errorDetail } from '@core/log';
 import { appState } from './state';
+import { readSettings, writeSettings } from './settings';
 import { registerIpc } from './ipc';
 import { createTray, destroyTray } from './tray';
 import {
@@ -64,8 +65,15 @@ async function start(): Promise<void> {
     log.info(paused ? 'Animals paused' : 'Animals resumed');
   };
 
+  appState.update({ petSize: readSettings().petSize });
+
   registerIpc({
     setPaused,
+    setPetSize: (petSize) => {
+      appState.update({ petSize });
+      writeSettings({ ...readSettings(), petSize });
+      log.info(`Animal size: ${petSize}`);
+    },
     dockAction: (action) => {
       log.debug(`Dock: ${action}`);
       if (action === 'toggle-control') toggleControlWindow();

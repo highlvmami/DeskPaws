@@ -1,0 +1,128 @@
+{
+  "id": "cat",
+  "version": 1,
+  "name": { "tr": "Kedi", "en": "Cat" },
+  "sprites": "sprites.json",
+  "hitbox": { "width": 22, "height": 18 },
+  "tuning": { "walkSpeed": 38, "runSpeed": 130, "jumpHeight": 110, "landsOnFeet": true },
+  "behaviour": {
+    "idle": {
+      "walk": 5,
+      "run": 1,
+      "sit": 3,
+      "sleep": 1,
+      "groom": 1,
+      "look": 2,
+      "stretch": 1,
+      "jump": 1,
+      "pounce": 1
+    }
+  },
+  "variants": [
+    {
+      "id": "orange-tabby",
+      "name": { "tr": "Turuncu tekir", "en": "Orange tabby" },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#f2a04e",
+        "d": "#d4813a",
+        "l": "#fde6c8",
+        "s": "#c9682a",
+        "k": "#f2a04e",
+        "q": "#f2a04e",
+        "c": "#fde6c8",
+        "f": "#fde6c8",
+        "t": "#c9682a",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#ff8fa3",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "black",
+      "name": { "tr": "Siyah", "en": "Black" },
+      "palette": {
+        "o": "#141019",
+        "b": "#3a3346",
+        "d": "#2a2433",
+        "l": "#514862",
+        "s": "#3a3346",
+        "k": "#3a3346",
+        "q": "#3a3346",
+        "c": "#3a3346",
+        "f": "#3a3346",
+        "t": "#3a3346",
+        "e": "#f6d047",
+        "w": "#fff7cc",
+        "n": "#ff8fa3",
+        "i": "#8c5a73",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "tuxedo",
+      "name": { "tr": "Smokin", "en": "Tuxedo" },
+      "palette": {
+        "o": "#141019",
+        "b": "#2f2a3a",
+        "d": "#221e2b",
+        "l": "#f6f2ec",
+        "s": "#2f2a3a",
+        "k": "#2f2a3a",
+        "q": "#2f2a3a",
+        "c": "#f6f2ec",
+        "f": "#f6f2ec",
+        "t": "#f6f2ec",
+        "e": "#8fd16a",
+        "w": "#ffffff",
+        "n": "#ff8fa3",
+        "i": "#8c5a73",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "gray",
+      "name": { "tr": "Gri", "en": "Gray" },
+      "palette": {
+        "o": "#2a2733",
+        "b": "#a3a8b6",
+        "d": "#858a99",
+        "l": "#dfe2e8",
+        "s": "#8b90a0",
+        "k": "#a3a8b6",
+        "q": "#a3a8b6",
+        "c": "#dfe2e8",
+        "f": "#dfe2e8",
+        "t": "#8b90a0",
+        "e": "#3c8fd6",
+        "w": "#ffffff",
+        "n": "#ff8fa3",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "calico",
+      "name": { "tr": "Calico", "en": "Calico" },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#f7f1e6",
+        "d": "#ddd3c3",
+        "l": "#ffffff",
+        "s": "#f7f1e6",
+        "k": "#ec9440",
+        "q": "#3a3346",
+        "c": "#ffffff",
+        "f": "#ffffff",
+        "t": "#3a3346",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#ff8fa3",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    }
+  ]
+}

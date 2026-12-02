@@ -20,6 +20,19 @@ yanında uyukluyorlar. Onları sevip besleyebilir, isim verip süsleyebilirsin; 
   <br /><sub>Temsili masaüstü sahnesi: hayvanlar zeminde, pencere üstünde ve ikonların arasında. Sağ altta hızlı menü.</sub>
 </p>
 
+## 🐱 Tanış: kediler
+
+<p align="center">
+  <img src="docs/images/cats.png" alt="Beş renk kedi: turuncu tekir, siyah, smokin, gri, calico; uyurken, gerinirken, zıplarken, koşarken, düşerken ve kucakta" width="100%" />
+</p>
+
+İlk sakinimiz kedi, beş renkte geliyor: **turuncu tekir, siyah, smokin, gri ve calico**. Yürür, koşar,
+oturup etrafına bakar, yalanır, kıvrılıp uyur (üstünde küçük "z"ler uçuşur), uyanınca gerinir, pusuya
+yatıp atlar. Tutup kaldırınca ensesinden sallanır, yüksekten bıraksan bile dört ayağının üstüne düşer.
+Uyurken tıklarsan uyanır, değilse sevinçle zıplar.
+
+**Boyut:** Kontrol paneli → Ayarlar → Hayvanlar bölümünden **Klasik** ya da **Minyon** seçebilirsin.
+
 ## ✨ Neler yapıyor?
 
 - 🏠 **Masaüstünde yaşar.** Şeffaf bir katmanda gezer; hayvanın dışındaki her yer tıklanabilir kalır, masaüstün aynen çalışır.
@@ -73,7 +86,7 @@ Fareyle üstüne gelene kadar neredeyse şeffaftır.
 
 - [x] **Aşama 1 — İskelet:** şeffaf overlay, tray, tek instance, kontrol paneli, renkli loglar, hızlı menü, kurulum sihirbazı
 - [x] **Aşama 2 — Fizik ve dünya:** yerçekimi, zıplama, düşme, sürükle-bırak, fırlatma, gölge
-- [ ] Aşama 3 — Pack sistemi ve ilk gerçek hayvan: 🐱 kedi (5 renk, tüm animasyonlar)
+- [x] **Aşama 3 — Pack sistemi ve ilk gerçek hayvan:** 🐱 kedi (5 renk, 16 animasyon), klasik / minyon boyut
 - [ ] Aşama 4 — Masaüstü ikonları ve pencereler üzerinde gezinme
 - [ ] Aşama 5 — 🐍 yılan, 🐶 köpek, 🐦 kuş, 🐭 fare ve aralarındaki etkileşimler
 - [ ] Aşama 6 — Bakım: açlık/mutluluk/enerji, aksesuarlar, renk özelleştirme, konuşma balonları
@@ -82,8 +95,6 @@ Fareyle üstüne gelene kadar neredeyse şeffaftır.
 - [ ] Aşama 9 — 🐰 🦊 🐢 🐧 🐼 🐉 👻 🦎 ve mevsimsel hayvanlar, hava efektleri
 - [ ] Aşama 10 — Açılışta başlatma, otomatik güncelleme, Microsoft Store
 - [ ] Aşama 11–13 — Bulut yedek, başarımlar, mağaza, fotoğraf modu, galeri, web sitesi
-
-> Şu an ekranda dolaşan karakter, gerçek hayvanlar gelene kadar yer tutan sevimli **Kutucuk** 📦
 
 ## 🛠️ Geliştirme
 
@@ -97,16 +108,23 @@ npm run check      # typecheck + lint + test
 npm run build      # uygulama klasörü (win-unpacked) + portable exe → release/
 ```
 
-**Yeni sürüm yayınlamak:** `package.json` içindeki sürümü artır, sonra `git tag v0.1.0 && git push --tags`.
+**Yeni sürüm yayınlamak:** `package.json` içindeki sürümü artır, sonra `git tag v0.2.0 && git push --tags`.
 GitHub Actions kurulum ve portable exe'yi derleyip otomatik olarak Releases sayfasına koyar.
 
 Mimari ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## 🧩 Kendi hayvanını yap
 
-Her hayvan bir **paket** klasörüdür: `manifest.json` + `palettes.json` + `frames/*.json`. Kareler
-palet harfleriyle çizilmiş metin satırlarıdır (`"."` şeffaf). Kod yok, sadece veri. Ayrıntılı rehber
-Aşama 3 ile birlikte gelecek.
+Her hayvan `packs/<id>/` altında bir **paket** klasörüdür, kod yok, sadece veri:
+
+- `manifest.json`: ad (TR/EN), çarpışma kutusu, hızlar, zıplama yüksekliği, ayak üstüne düşme,
+  davranış ağırlıkları ve renk varyantları (her varyant bir palet).
+- `sprites.json`: 32×32 kareler (palet harfleriyle yazılmış satırlar, `"."` şeffaf) ve animasyonlar
+  (`idle`, `walk`, `run`, `sit`, `sleep`, `groom`, `look`, `jump`, `fall`, `land`, `climb`, `pounce`,
+  `stretch`, `dizzy`, `held`, `eat`). Sadece `idle`, `walk`, `fall` ve `held` zorunlu; eksikler benzerine düşer.
+
+Paketler açılışta doğrulanır; hatalı bir paket loglara yazılır ve atlanır. Kedinin kareleri
+`npm run gen:cat` ile [scripts/gen-cat.mjs](scripts/gen-cat.mjs) içinden üretilir.
 
 ## 🔒 Gizlilik
 

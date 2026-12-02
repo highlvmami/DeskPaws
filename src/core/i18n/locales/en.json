@@ -38,10 +38,15 @@
       "fall": "Falling",
       "land": "Landing",
       "dizzy": "Dizzy",
-      "held": "Held"
-    },
-    "placeholderName": "Boxy",
-    "placeholderKind": "Placeholder (Stage 1)"
+      "held": "Held",
+      "run": "Running",
+      "sit": "Sitting",
+      "sleep": "Sleeping",
+      "groom": "Grooming",
+      "look": "Looking around",
+      "stretch": "Stretching",
+      "pounce": "Stalking"
+    }
   },
   "tabs": {
     "settings": "Settings",
@@ -59,7 +64,11 @@
     "theme": "Theme",
     "themeDark": "Dark",
     "themeLight": "Light",
-    "notYet": "Other settings and persistence arrive in Stage 7."
+    "notYet": "Other settings and persistence arrive in Stage 7.",
+    "size": "Animal size",
+    "sizeClassic": "Classic",
+    "sizeMini": "Mini",
+    "animals": "Animals"
   },
   "logs": {
     "search": "Search logs…",

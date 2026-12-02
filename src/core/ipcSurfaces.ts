@@ -9,6 +9,8 @@ export const SURFACES = {
     invoke: [
       'app:get-state',
       'app:set-paused',
+      'app:set-pet-size',
+      'packs:list',
       'log:history',
       'log:clear',
       'log:export',
@@ -20,7 +22,7 @@ export const SURFACES = {
     events: ['log:entries', 'log:cleared', 'app:state', 'world:entities', 'ui:navigate'],
   },
   overlay: {
-    invoke: ['app:get-state', 'overlay:get-display'],
+    invoke: ['app:get-state', 'overlay:get-display', 'packs:list'],
     send: ['log:write', 'overlay:set-interactive', 'world:entities'],
     events: ['app:state', 'overlay:display'],
   },

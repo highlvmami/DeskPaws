@@ -4,14 +4,26 @@ import { createRng } from '@core/rng';
 import { computeWorldBounds, type WorldBounds } from '@world/ground';
 import { groundPlatform, platformBelow, type Platform } from '@world/platforms';
 import { releaseVelocity, type PointerSample } from '@world/physics';
-import { createPet, holdAt, jump, petHitbox, pickUp, release, stepPet, type Pet } from '@world/pet';
-import { bakeFrames, PLACEHOLDER_FRAMES, PLACEHOLDER_SIZE } from './art';
+import {
+  createPet,
+  holdAt,
+  petHitbox,
+  pickUp,
+  poke,
+  release,
+  resizePet,
+  stepPet,
+  type Pet,
+} from '@world/pet';
+import { PET_SCALE, type AnimalPack, type PetSize } from '@core/pack';
+import { frameIdFor } from '@core/packArt';
+import { bakePack } from './art';
 import { bridge, log } from './bridge';
 import { GameLoop } from './loop';
 import { Particles } from './particles';
 
-/** Logical sprite scale (2x/3x/4x setting arrives in Stage 7). */
-const SCALE = 3;
+/** Logical pixels per sprite pixel: classic 3, mini 2 (Settings → Animal size). */
+let scale = PET_SCALE.classic;
 
 const canvas = document.getElementById('world') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d', { alpha: true })!;
@@ -21,7 +33,9 @@ let world: WorldBounds;
 let platforms: Platform[] = [];
 let pet: Pet | null = null;
 let prev = { x: 0, y: 0 };
-let frames: ImageBitmap[] = [];
+let pack: AnimalPack | null = null;
+let variant = '';
+let frames = new Map<string, ImageBitmap>();
 let animTime = 0;
 let interactive = false;
 let paused = false;
@@ -85,51 +99,81 @@ function drawDizzyStars(cx: number, top: number, dpr: number, px: number): void 
   }
 }
 
+/** Little pixel "Z"s drifting up from a sleeping animal. */
+function drawZzz(cx: number, top: number, dpr: number, px: number): void {
+  const p = Math.max(1, Math.round(px * 0.67));
+  for (let i = 0; i < 3; i++) {
+    const t = (animTime * 0.45 + i / 3) % 1;
+    const s = (i === 1 ? 4 : 3) * p;
+    const x = Math.round(cx * dpr + (t * 10 + Math.sin(t * 6) * 3) * px);
+    const y = Math.round(top * dpr - t * 22 * px);
+    ctx.globalAlpha = t < 0.15 ? t / 0.15 : 1 - (t - 0.15) / 0.85;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x, y, s, p);
+    ctx.fillRect(x, y + s - p, s, p);
+    for (let k = 1; k < s / p - 1; k++) ctx.fillRect(x + s - p - k * p, y + k * p, p, p);
+  }
+  ctx.globalAlpha = 1;
+}
+
 function render(alpha: number): void {
   const dpr = window.devicePixelRatio || 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.imageSmoothingEnabled = false;
   // Integer device-pixel scale keeps pixels square at 125%/150%/175% DPI too.
-  const px = Math.max(1, Math.round(SCALE * dpr));
-  if (pet) {
-    const size = PLACEHOLDER_SIZE * px;
+  const px = Math.max(1, Math.round(scale * dpr));
+  if (pet && pack) {
+    const size = pack.sprites.size * px;
     const x = pet.mode === 'held' ? pet.body.x : prev.x + (pet.body.x - prev.x) * alpha;
     const y = pet.mode === 'held' ? pet.body.y : prev.y + (pet.body.y - prev.y) * alpha;
-    drawShadow(x, y, size, dpr, px);
+    if (pet.mode !== 'held') drawShadow(x, y, pet.body.width * dpr * 1.1, dpr, px);
 
-    // Squash & stretch: wider/shorter on landing, taller while falling fast.
-    const falling = pet.mode === 'fall' && pet.body.vy > 600;
-    const sq = pet.squash * 0.28;
-    const sx = 1 + sq - (falling ? 0.08 : 0);
-    const sy = 1 - sq + (falling ? 0.12 : 0);
-    const w = Math.round((size * sx) / px) * px;
-    const h = Math.round((size * sy) / px) * px;
+    // Light squash on hard landings (the land animation does the rest).
+    const sq = pet.squash * 0.12;
+    const w = Math.round((size * (1 + sq)) / px) * px;
+    const h = Math.round((size * (1 - sq)) / px) * px;
     const dx = Math.round(x * dpr - w / 2);
-    const dy = Math.round(y * dpr - h);
-    const frame =
-      pet.mode === 'walk' ? frames[Math.floor(animTime * 8) % frames.length]! : frames[0]!;
+    // The held sprite hangs from the scruff: its top sits at the cursor.
+    const dy =
+      pet.mode === 'held'
+        ? Math.round((y - pet.body.height * 0.75) * dpr - 4 * px)
+        : Math.round(y * dpr - h);
+    const frame = frames.get(frameIdFor(pack.sprites, pet.mode, pet.modeTime, pet.body.vy));
 
-    ctx.save();
-    if (pet.mode === 'held') {
-      // Dangling sway around the grab point.
-      const sway = Math.sin(animTime * 6) * 0.12;
-      ctx.translate(Math.round(x * dpr), Math.round((y - pet.body.height * 0.75) * dpr));
-      ctx.rotate(sway);
-      ctx.translate(-Math.round(x * dpr), -Math.round((y - pet.body.height * 0.75) * dpr));
+    if (frame) {
+      ctx.save();
+      if (pet.mode === 'held') {
+        // Dangling sway around the grab point.
+        const sway = Math.sin(animTime * 5) * 0.1;
+        const gx = Math.round(x * dpr);
+        ctx.translate(gx, dy);
+        ctx.rotate(sway);
+        ctx.translate(-gx, -dy);
+      }
+      if (pet.facing === -1) {
+        ctx.translate(dx + w, dy);
+        ctx.scale(-1, 1);
+        ctx.drawImage(frame, 0, 0, w, h);
+      } else ctx.drawImage(frame, dx, dy, w, h);
+      ctx.restore();
     }
-    if (pet.facing === -1) {
-      ctx.translate(dx + w, dy);
-      ctx.scale(-1, 1);
-      ctx.drawImage(frame, 0, 0, w, h);
-    } else ctx.drawImage(frame, dx, dy, w, h);
-    ctx.restore();
-    if (pet.mode === 'dizzy') drawDizzyStars(x, y - pet.body.height, dpr, px);
+    const headY = y - pet.body.height;
+    if (pet.mode === 'dizzy') drawDizzyStars(x, headY, dpr, px);
+    if (pet.mode === 'sleep') drawZzz(x + (pet.facing * pet.body.width) / 3, headY, dpr, px);
   }
   particles.draw(ctx, dpr, px);
 }
 
 const loop = new GameLoop(update, render);
+
+function applySize(size: PetSize): void {
+  const next = PET_SCALE[size];
+  if (next === scale) return;
+  scale = next;
+  if (pet && pack)
+    resizePet(pet, pack.manifest.hitbox.width * scale, pack.manifest.hitbox.height * scale);
+}
 
 function applyPaused(p: boolean): void {
   paused = p;
@@ -195,8 +239,8 @@ window.addEventListener('pointerup', (e) => {
     release(pet, v.vx, v.vy);
     log('debug', 'physics', `Thrown (${Math.round(Math.hypot(v.vx, v.vy))} DIP/s)`);
   } else {
-    // A simple click: a little hop and a heart (species reactions arrive with packs).
-    jump(pet, 0);
+    // A click: a sleeping cat wakes up and stretches, others do a happy hop. Always a heart.
+    poke(pet);
     particles.heart(pet.body.x, pet.body.y - pet.body.height - 6);
   }
   setInteractive(hitTest(e.clientX, e.clientY));
@@ -215,9 +259,9 @@ setInterval(() => {
   bridge.send('world:entities', {
     entities: [
       {
-        id: `placeholder-${display.displayId}`,
-        kind: 'placeholder',
-        name: 'placeholder',
+        id: `${pack?.manifest.id ?? 'pet'}-${display.displayId}`,
+        kind: pack?.manifest.id ?? 'pet',
+        name: variant,
         state: paused ? 'paused' : pet.mode,
         x: Math.round(pet.body.x),
         y: Math.round(pet.body.y),
@@ -237,12 +281,27 @@ async function boot(): Promise<void> {
   display = await bridge.invoke('overlay:get-display');
   rebuildWorld();
   resize();
-  frames = await bakeFrames(PLACEHOLDER_FRAMES);
-  // Only the primary monitor gets the placeholder for now.
-  if (display.primary) {
-    pet = createPet(world, rng, PLACEHOLDER_SIZE * SCALE);
+  const s0 = await bridge.invoke('app:get-state');
+  scale = PET_SCALE[s0.petSize];
+  const packs = await bridge.invoke('packs:list');
+  pack = packs.find((p) => p.manifest.id === 'cat') ?? packs[0] ?? null;
+  // Only the primary monitor gets an animal for now (adding/choosing animals: Stage 5).
+  if (display.primary && pack) {
+    const vs = pack.manifest.variants;
+    variant = vs[Math.floor(rng.next() * vs.length)]!.id;
+    frames = await bakePack(pack, variant);
+    const m = pack.manifest;
+    pet = createPet(
+      world,
+      rng,
+      m.hitbox.width * scale,
+      m.tuning,
+      m.hitbox.height * scale,
+      m.behaviour.idle,
+    );
     prev = { x: pet.body.x, y: pet.body.y };
-  }
+    log('success', 'world', `A ${m.id} (${variant}) arrived`, `size: ${s0.petSize}`);
+  } else if (display.primary) log('error', 'world', 'No animal pack could be loaded');
 
   bridge.on('overlay:display', (d) => {
     display = d;
@@ -252,6 +311,7 @@ async function boot(): Promise<void> {
   });
   bridge.on('app:state', (s: AppState) => {
     if (s.paused !== paused) applyPaused(s.paused);
+    applySize(s.petSize);
   });
   window.addEventListener('resize', resize);
 

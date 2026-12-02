@@ -28,6 +28,7 @@ export function App() {
     };
     void bridge.invoke('app:get-state').then(s.setApp);
     void bridge.invoke('world:get-entities').then(s.setDisplays);
+    void bridge.invoke('packs:list').then(s.setPacks);
     refreshLogs();
 
     let wasVisible = false;
