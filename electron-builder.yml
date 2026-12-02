@@ -55,9 +55,9 @@ nsisWeb:
   multiLanguageInstaller: true
   installerLanguages: [tr_TR, en_US]
   language: '1055'
-  artifactName: ${productName}-Setup-${version}.${ext}
+  artifactName: ${productName}-Setup.${ext}
 portable:
-  artifactName: ${productName}-Portable-${version}.${ext}
+  artifactName: ${productName}-Portable.${ext}
 appx:
   # Placeholders — replace with values from Partner Center (README → Microsoft Store).
   identityName: DeskPaws.Placeholder

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/highlvmami/DeskPaws/releases/latest"><b>⬇️ Windows için indir</b></a>
+  <a href="https://github.com/highlvmami/DeskPaws/releases/latest/download/DeskPaws-Setup.exe"><b>⬇️ Kurulum sihirbazını indir (Windows, &lt;1 MB)</b></a>
   &nbsp;·&nbsp; <a href="#-neler-yapıyor">Özellikler</a>
   &nbsp;·&nbsp; <a href="#-yol-haritası">Yol haritası</a>
   &nbsp;·&nbsp; <a href="PRIVACY.md">Gizlilik</a>
@@ -53,11 +53,11 @@ Fareyle üstüne gelene kadar neredeyse şeffaftır.
 
 ## ⬇️ Kurulum
 
-1. [Releases](https://github.com/highlvmami/DeskPaws/releases/latest) sayfasından minicik **`DeskPaws-Setup-x.y.z.exe`** dosyasını indir (1 MB'ın altında).
+1. **[⬇️ DeskPaws-Setup.exe](https://github.com/highlvmami/DeskPaws/releases/latest/download/DeskPaws-Setup.exe)** kurulum sihirbazını indir (1 MB'ın altında).
 2. Çift tıkla; kurulum sihirbazı (Türkçe / English) klasör ve kısayol seçmeni ister, uygulamanın kendisini kurulum sırasında internetten indirir.
 3. Kurulum bitince DeskPaws açılır, simgesi saatin yanındaki tepside görünür.
 
-İnternetsiz kurulum ya da kurmadan denemek istersen **`DeskPaws-Portable-x.y.z.exe`** dosyasını indirip doğrudan çalıştırabilirsin; ayarlar exe'nin yanındaki `data/` klasöründe tutulur.
+İnternetsiz kurulum ya da kurmadan denemek istersen **[DeskPaws-Portable.exe](https://github.com/highlvmami/DeskPaws/releases/latest/download/DeskPaws-Portable.exe)** dosyasını indirip doğrudan çalıştırabilirsin; ayarlar exe'nin yanındaki `data/` klasöründe tutulur. Tüm sürümler: [Releases](https://github.com/highlvmami/DeskPaws/releases).
 
 > [!NOTE]
 > Sürümler henüz dijital olarak imzalı değil. Windows ilk açılışta **"Windows bilgisayarınızı korudu"** diyebilir:
