@@ -55,3 +55,11 @@ def test_runtime_change_downloads_both(tmp_path: Path) -> None:
     target = tmp_path / "DeskPaws"
     core.finalize(core.install(_release(v1, "1"), target, tmp_path / "w"), False, False, False)
     assert [k for k, _ in core.plan(_release(v2, "2"), target)] == ["runtime", "app"]
+
+
+def test_split_reuses_previous_runtime(tmp_path: Path) -> None:
+    app = _fake_app(tmp_path / "app", b"v1")
+    _, first_rt = pkg.split(app, tmp_path / "a")
+    first_rt.write_bytes(b"marker")  # proves the file was copied, not recompressed
+    _, rt = pkg.split(app, tmp_path / "b", reuse=tmp_path / "a")
+    assert rt.read_bytes() == b"marker"

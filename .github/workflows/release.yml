@@ -42,12 +42,23 @@ jobs:
         run: |
           python -m pip install -r installer/requirements.txt
           python -m pytest -q installer/tests
+      # The Electron runtime part rarely changes: when the previous release has one with the same
+      # id it is downloaded instead of recompressed. The full package (only for old wizards) is
+      # packed in parallel.
       - name: Pack app (tar.xz)
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           V="$(node -p "require('./package.json').version")"
-          python -m installer.package "release/$V/win-unpacked" DeskPaws-windows.tar.xz
-          python -m installer.package split "release/$V/win-unpacked" parts
+          DIR="release/$V/win-unpacked"
+          RID="$(python -m installer.package runtime-id "$DIR")"
+          mkdir -p prev
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern "DeskPaws-runtime-$RID.tar.xz" --dir prev || echo "Runtime $RID is new"
+          python -m installer.package "$DIR" DeskPaws-windows.tar.xz &
+          FULL=$!
+          python -m installer.package split "$DIR" parts prev
+          wait $FULL
       - name: Build setup wizard
         run: pyinstaller Setup.spec --noconfirm --workpath .pyi-build
       - name: Try the setup wizard (installs the tar.xz into a folder with Turkish characters)

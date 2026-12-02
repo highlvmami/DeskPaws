@@ -239,14 +239,22 @@ def runtime_id(app_dir: Path) -> str:
     return h.hexdigest()[:12]
 
 
-def split(app_dir: Path, out_dir: Path) -> tuple[Path, Path]:
-    """Uygulama ve çalışma ortamı paketlerini ``out_dir`` içine yazar."""
+def split(app_dir: Path, out_dir: Path, reuse: Path | None = None) -> tuple[Path, Path]:
+    """Uygulama ve çalışma ortamı paketlerini ``out_dir`` içine yazar.
+
+    ``reuse`` klasöründe aynı kimlikli çalışma ortamı paketi varsa (önceki sürümden indirilmiş)
+    yeniden sıkıştırılmaz, kopyalanır: derlemenin en uzun adımı atlanır."""
     out_dir.mkdir(parents=True, exist_ok=True)
     rid = runtime_id(app_dir)
     app_out = out_dir / APP_PART
     rt_out = out_dir / f"{RUNTIME_PREFIX}{rid}.tar.xz"
     pack(app_dir, app_out, select=is_app_file)
-    pack(app_dir, rt_out, select=lambda rel: not is_app_file(rel))
+    old = reuse / rt_out.name if reuse else None
+    if old and old.is_file() and old.stat().st_size > 0:
+        shutil.copyfile(old, rt_out)
+        print(f"{rt_out.name}: önceki sürümden kullanıldı")
+    else:
+        pack(app_dir, rt_out, select=lambda rel: not is_app_file(rel))
     return app_out, rt_out
 
 
@@ -258,9 +266,13 @@ def _report(dst: Path, result: dict) -> None:
 if __name__ == "__main__":
     import sys
 
-    if sys.argv[1] == "split":
-        for part in split(Path(sys.argv[2]), Path(sys.argv[3])):
+    if sys.argv[1] == "runtime-id":
+        print(runtime_id(Path(sys.argv[2])))
+    elif sys.argv[1] == "split":
+        reuse = Path(sys.argv[4]) if len(sys.argv) > 4 else None
+        for part in split(Path(sys.argv[2]), Path(sys.argv[3]), reuse):
             print(f"{part}: {part.stat().st_size / 1e6:.1f} MB")
     else:
         src, dst = Path(sys.argv[1]), Path(sys.argv[2])
-        _report(dst, pack(src, dst, preset=6))
+        # Tam paket yalnızca eski sihirbazlar içindir: hızlı ayarla sıkıştırılır.
+        _report(dst, pack(src, dst, preset=3))
