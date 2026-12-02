@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { logWriteSchema, type LogEntry } from './log';
 import { overlayDisplaySchema, type OverlayDisplay } from './geometry';
 import { PET_SIZES, type AnimalPack } from './pack';
+import type { Platform } from '@world/platforms';
 
 export const appStateSchema = z.object({
   paused: z.boolean(),
@@ -69,6 +70,7 @@ export const invokeChannels = {
   'packs:list': { req: none, res: [] as AnimalPack[] },
   'overlay:get-display': { req: none, res: {} as OverlayDisplay },
   'world:get-entities': { req: none, res: [] as DisplayEntities[] },
+  'world:get-platforms': { req: none, res: [] as Platform[] },
 } as const;
 
 export const DOCK_ACTIONS = ['toggle-control', 'toggle-pause', 'open-settings'] as const;
@@ -87,6 +89,8 @@ export interface EventPayloads {
   'app:state': AppState;
   'overlay:display': OverlayDisplay;
   'world:entities': DisplayEntities[];
+  /** Walkable surfaces (icons, window tops) on this overlay's monitor, local DIP. */
+  'world:platforms': Platform[];
   /** Asks the control window to switch to a tab (e.g. from the quick dock). */
   'ui:navigate': { tab: string };
 }

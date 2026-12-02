@@ -34,7 +34,10 @@ export default defineConfig({
     resolve: { alias },
     build: {
       rollupOptions: {
-        input: { index: resolve(root, 'src/main/index.ts') },
+        input: {
+          index: resolve(root, 'src/main/index.ts'),
+          win32: resolve(root, 'src/main/win32/worker.ts'),
+        },
       },
     },
   },

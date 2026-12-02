@@ -19,6 +19,9 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build:app
+      # The Win32 worker (koffi) can only run on Windows: scan the runner's desktop once.
+      - name: Win32 worker smoke test
+        run: node out/main/win32.js --once
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

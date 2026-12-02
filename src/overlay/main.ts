@@ -2,7 +2,8 @@ import type { OverlayDisplay } from '@core/geometry';
 import type { AppState } from '@core/ipc';
 import { createRng } from '@core/rng';
 import { computeWorldBounds, type WorldBounds } from '@world/ground';
-import { groundPlatform, platformBelow, type Platform } from '@world/platforms';
+import { GROUND_ID, groundPlatform, platformBelow, type Platform } from '@world/platforms';
+import { platformShift } from '@world/surfaces';
 import { releaseVelocity, type PointerSample } from '@world/physics';
 import {
   createPet,
@@ -47,10 +48,22 @@ let dragging = false;
 let dragMoved = false;
 let samples: PointerSample[] = [];
 
+/** Icon tops and window edges on this monitor (from the Win32 worker via main). */
+let surfaces: Platform[] = [];
+
 function rebuildWorld(): void {
   world = computeWorldBounds(display);
-  // Stage 4 adds desktop icons and window tops here.
-  platforms = [groundPlatform(world)];
+  const next = [groundPlatform(world), ...surfaces.filter((p) => p.y < world.groundY - 4)];
+  // A dragged window carries the animal standing on it.
+  if (pet?.body.standingOn && pet.body.standingOn !== GROUND_ID) {
+    const shift = platformShift(platforms, next, pet.body.standingOn, pet.body.x);
+    if (shift) {
+      pet.body.x += shift.dx;
+      prev.x += shift.dx;
+      pet.body.standingOn = shift.id;
+    }
+  }
+  platforms = next;
 }
 
 function resize(): void {
@@ -309,6 +322,12 @@ async function boot(): Promise<void> {
     resize();
     log('info', 'world', `World bounds updated (display ${d.displayId})`, JSON.stringify(world));
   });
+  bridge.on('world:platforms', (list) => {
+    surfaces = list;
+    rebuildWorld();
+  });
+  surfaces = await bridge.invoke('world:get-platforms');
+  rebuildWorld();
   bridge.on('app:state', (s: AppState) => {
     if (s.paused !== paused) applyPaused(s.paused);
     applySize(s.petSize);

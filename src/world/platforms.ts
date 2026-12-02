@@ -2,7 +2,7 @@ import type { WorldBounds } from './ground';
 
 /**
  * A walkable surface: a horizontal one-way segment (you can only land on it from above).
- * Stage 2 only has the floor; desktop icons and window tops (Stage 4) use the same type.
+ * The floor, desktop icon tops and visible window top edges all use this type.
  */
 export interface Platform {
   id: string;
@@ -10,6 +10,10 @@ export interface Platform {
   x1: number;
   x2: number;
   y: number;
+  /** Window handle / icon index the segment belongs to (one window can give several). */
+  owner?: string;
+  /** Left edge of the owner, to carry a standing animal along when a window is dragged. */
+  ox?: number;
 }
 
 export const GROUND_ID = 'ground';

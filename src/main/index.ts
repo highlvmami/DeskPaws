@@ -6,6 +6,7 @@ import { appState } from './state';
 import { readSettings, writeSettings } from './settings';
 import { canSelfUpdate, checkForUpdate, installUpdate, scheduleUpdateChecks } from './updater';
 import { t } from './i18n';
+import { startWin32Service } from './win32/service';
 import { registerIpc } from './ipc';
 import { createTray, destroyTray, trayNotice } from './tray';
 import {
@@ -140,6 +141,7 @@ async function start(): Promise<void> {
     },
   });
   createAllOverlays();
+  startWin32Service();
   createDock();
   createControlWindow(!startHidden);
   log.success('Ready');

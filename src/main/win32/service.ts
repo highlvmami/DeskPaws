@@ -1,0 +1,87 @@
+import { app, screen, utilityProcess, type UtilityProcess } from 'electron';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { Platform } from '@world/platforms';
+import { surfacesToPlatforms, toLocal, type Rect, type Surfaces } from '@world/surfaces';
+import { createLogger } from '../logger';
+import { sendPerOverlay } from '../windows/overlays';
+
+/**
+ * Starts the Win32 worker (utilityProcess), restarts it if it dies, converts what it sees to
+ * DIP platforms and hands every overlay the platforms on its monitor. Off Windows (or when the
+ * worker keeps crashing) animals simply use the floor.
+ */
+const log = createLogger('win32');
+let child: UtilityProcess | null = null;
+let platforms: Platform[] = [];
+let crashes: number[] = [];
+let stopped = false;
+
+const toDip = (r: Rect): Rect =>
+  process.platform === 'win32' ? screen.screenToDipRect(null, r) : r;
+
+function publish(): void {
+  sendPerOverlay('world:platforms', (d) => toLocal(platforms, d.bounds));
+}
+
+export function currentPlatforms(): Platform[] {
+  return platforms;
+}
+
+function onSurfaces(s: Surfaces): void {
+  const conv: Surfaces = {
+    windows: s.windows.map((w) => ({ id: w.id, rect: toDip(w.rect) })),
+    icons: s.icons.map((i) => ({ id: i.id, rect: toDip(i.rect) })),
+  };
+  // Window tops at the very top of a monitor (maximized windows) leave no headroom: skip.
+  const tops = screen.getAllDisplays().map((d) => d.workArea.y + 48);
+  platforms = surfacesToPlatforms(conv).filter(
+    (p) => p.kind === 'icon' || !tops.some((t, i) => p.y < t && sameDisplay(p, i)),
+  );
+  publish();
+}
+
+function sameDisplay(p: Platform, index: number): boolean {
+  const d = screen.getAllDisplays()[index]!;
+  return p.x2 > d.bounds.x && p.x1 < d.bounds.x + d.bounds.width;
+}
+
+function start(): void {
+  if (stopped) return;
+  const file = join(fileURLToPath(new URL('.', import.meta.url)), 'win32.js');
+  child = utilityProcess.fork(file, [], { serviceName: 'DeskPaws Win32', stdio: 'ignore' });
+  child.postMessage({ type: 'hello', ownPid: process.pid });
+  child.on('message', (m: { type: string } & Record<string, unknown>) => {
+    if (m.type === 'surfaces') onSurfaces(m as unknown as Surfaces);
+    else if (m.type === 'log') {
+      const level = m.level === 'error' ? 'error' : m.level === 'warn' ? 'warn' : 'info';
+      log[level](String(m.message), m.detail as string | undefined);
+    }
+  });
+  child.on('exit', (code) => {
+    child = null;
+    if (stopped) return;
+    const now = Date.now();
+    crashes = [...crashes.filter((t) => now - t < 60_000), now];
+    platforms = [];
+    publish();
+    if (crashes.length > 5) {
+      log.error('Win32 worker keeps crashing; animals stay on the floor', `exit code ${code}`);
+      return;
+    }
+    log.warn(`Win32 worker exited (code ${code}), restarting`);
+    setTimeout(start, 1000 * crashes.length);
+  });
+}
+
+export function startWin32Service(): void {
+  if (process.platform !== 'win32') {
+    log.info('Not on Windows: desktop icons and windows are not platforms here');
+    return;
+  }
+  start();
+  app.on('will-quit', () => {
+    stopped = true;
+    child?.kill();
+  });
+}

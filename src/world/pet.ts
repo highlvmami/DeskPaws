@@ -2,6 +2,8 @@ import type { Rng } from '@core/rng';
 import type { WorldBounds } from './ground';
 import type { Platform } from './platforms';
 import {
+  AIR_DRAG,
+  GRAVITY,
   classifyFall,
   createBody,
   jumpVelocity,
@@ -152,7 +154,50 @@ export function poke(p: Pet): boolean {
   return jump(p, 0, p.tuning.jumpHeight * 0.45);
 }
 
-function pickNext(p: Pet, rng: Rng): void {
+/**
+ * A platform above that the animal can reach with one jump (icon tops, window edges), and the
+ * launch velocity that lands it there. Null when nothing is in reach.
+ */
+export function jumpTarget(
+  p: Pet,
+  platforms: readonly Platform[],
+  rng: Rng,
+): { platform: Platform; vx: number; vy: number } | null {
+  const b = p.body;
+  const maxUp = p.tuning.jumpHeight * 0.95;
+  const options: { platform: Platform; tx: number }[] = [];
+  for (const q of platforms) {
+    const up = b.y - q.y;
+    if (q.id === b.standingOn || up < 16 || up > maxUp) continue;
+    const margin = Math.min(b.width * 0.5, (q.x2 - q.x1) / 2);
+    const tx = Math.min(Math.max(b.x, q.x1 + margin), q.x2 - margin);
+    if (Math.abs(tx - b.x) > 320) continue;
+    options.push({ platform: q, tx });
+  }
+  if (!options.length) return null;
+  const pick = options[Math.floor(rng.next() * options.length)]!;
+  const clearance = 18;
+  const h = b.y - pick.platform.y + clearance;
+  const vy = -Math.sqrt(2 * GRAVITY * h);
+  const t = -vy / GRAVITY + Math.sqrt((2 * clearance) / GRAVITY);
+  // Undo the light air drag so the arc ends where we aimed.
+  const drag = (1 - Math.pow(AIR_DRAG, t)) / (-Math.log(AIR_DRAG) * t);
+  const vx = (pick.tx - b.x) / t / drag;
+  return { platform: pick.platform, vx, vy };
+}
+
+/** Jumps onto a reachable platform; false if none is in reach. */
+export function jumpUp(p: Pet, platforms: readonly Platform[], rng: Rng): boolean {
+  if (!p.body.standingOn || p.mode === 'held' || p.mode === 'dizzy') return false;
+  const t = jumpTarget(p, platforms, rng);
+  if (!t) return false;
+  if (Math.abs(t.vx) > 5) p.facing = t.vx > 0 ? 1 : -1;
+  launch(p.body, t.vx, t.vy);
+  setMode(p, 'jump', 0);
+  return true;
+}
+
+function pickNext(p: Pet, rng: Rng, platforms: readonly Platform[] = []): void {
   const weights: Record<string, number> = {};
   for (const [k, v] of Object.entries(p.idle)) if (v && v > 0) weights[k] = v;
   // Sleeping/grooming happen from a sit, so a standing pet sits down first.
@@ -185,7 +230,8 @@ function pickNext(p: Pet, rng: Rng): void {
       setMode(p, 'pounce', 0.6);
       break;
     case 'jump':
-      jump(p, rng.range(0, 80));
+      // Prefer hopping up onto an icon or a window; otherwise a playful jump in place.
+      if (!jumpUp(p, platforms, rng)) jump(p, rng.range(0, 80));
       break;
     default:
       setMode(p, 'idle', rng.range(1, 3));
@@ -209,7 +255,7 @@ export function stepPet(
   if (p.body.standingOn) {
     p.timer -= dt;
     if (p.timer <= 0) {
-      if (p.mode === 'idle') pickNext(p, rng);
+      if (p.mode === 'idle') pickNext(p, rng, platforms);
       else if (p.mode === 'pounce') {
         launch(p.body, 240 * p.facing, jumpVelocity(p.tuning.jumpHeight * 0.35));
         setMode(p, 'jump', 0);

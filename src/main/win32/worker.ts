@@ -1,0 +1,264 @@
+/**
+ * Win32 worker (runs in an Electron utilityProcess, never in the main process): watches the
+ * desktop and reports what animals can stand on:
+ *   - visible top-level windows, top-most first (EnumWindows order), with their frame rects
+ *   - desktop icon rects (read from explorer's SysListView32 via a remote buffer)
+ * Coordinates are physical screen pixels; the main process converts them to DIP.
+ * If anything here crashes, only this process dies and the main process restarts it.
+ * Nothing about window titles or file names is kept or sent: only rectangles.
+ */
+import koffi from 'koffi';
+
+type Rect = { x: number; y: number; width: number; height: number };
+type Out =
+  | { type: 'surfaces'; windows: { id: string; rect: Rect }[]; icons: { id: string; rect: Rect }[] }
+  | { type: 'log'; level: 'info' | 'warn' | 'error'; message: string; detail?: string };
+
+type Port = { postMessage(m: Out): void; on(e: string, f: (m: { data: unknown }) => void): void };
+/** `--once` (plain node, used by CI): scan once, print the result as JSON and exit. */
+const ONCE = process.argv.includes('--once');
+const port: Port =
+  (process as unknown as { parentPort?: Port }).parentPort ??
+  ({
+    postMessage: (m: Out) => process.stdout.write(`${JSON.stringify(m)}\n`),
+    on: () => undefined,
+  } as Port);
+const send = (m: Out): void => port.postMessage(m);
+const log = (level: 'info' | 'warn' | 'error', message: string, detail?: string): void =>
+  send({ type: 'log', level, message, detail });
+
+const user32 = koffi.load('user32.dll');
+const kernel32 = koffi.load('kernel32.dll');
+const dwmapi = koffi.load('dwmapi.dll');
+
+// Named types used by the declarations below (registered by name in koffi).
+koffi.pointer('HWND', koffi.opaque());
+koffi.pointer('HANDLE', koffi.opaque());
+koffi.proto('bool __stdcall EnumWindowsProc(HWND hwnd, intptr_t lParam)');
+
+const EnumWindows = user32.func('bool __stdcall EnumWindows(EnumWindowsProc *cb, intptr_t lParam)');
+const IsWindowVisible = user32.func('bool __stdcall IsWindowVisible(HWND hwnd)');
+const IsIconic = user32.func('bool __stdcall IsIconic(HWND hwnd)');
+const GetWindowLongPtrW = user32.func('intptr_t __stdcall GetWindowLongPtrW(HWND hwnd, int index)');
+const GetWindowTextLengthW = user32.func('int __stdcall GetWindowTextLengthW(HWND hwnd)');
+const GetClassNameW = user32.func(
+  'int __stdcall GetClassNameW(HWND hwnd, _Out_ uint8_t *buf, int max)',
+);
+const GetWindowThreadProcessId = user32.func(
+  'uint32_t __stdcall GetWindowThreadProcessId(HWND hwnd, _Out_ uint32_t *pid)',
+);
+const GetWindowRect = user32.func('bool __stdcall GetWindowRect(HWND hwnd, _Out_ uint8_t *rect)');
+const FindWindowW = user32.func('HWND __stdcall FindWindowW(str16 cls, str16 name)');
+const FindWindowExW = user32.func(
+  'HWND __stdcall FindWindowExW(HWND parent, HWND after, str16 cls, str16 name)',
+);
+const SendMessageW = user32.func(
+  'intptr_t __stdcall SendMessageW(HWND hwnd, uint32_t msg, uintptr_t wParam, intptr_t lParam)',
+);
+const ClientToScreen = user32.func('bool __stdcall ClientToScreen(HWND hwnd, _Inout_ uint8_t *pt)');
+const GetWindow = user32.func('HWND __stdcall GetWindow(HWND hwnd, uint32_t cmd)');
+
+const OpenProcess = kernel32.func(
+  'HANDLE __stdcall OpenProcess(uint32_t access, bool inherit, uint32_t pid)',
+);
+const CloseHandle = kernel32.func('bool __stdcall CloseHandle(HANDLE h)');
+const VirtualAllocEx = kernel32.func(
+  'void * __stdcall VirtualAllocEx(HANDLE h, void *addr, size_t size, uint32_t type, uint32_t protect)',
+);
+const VirtualFreeEx = kernel32.func(
+  'bool __stdcall VirtualFreeEx(HANDLE h, void *addr, size_t size, uint32_t type)',
+);
+const WriteProcessMemory = kernel32.func(
+  'bool __stdcall WriteProcessMemory(HANDLE h, void *addr, uint8_t *buf, size_t size, void *written)',
+);
+const ReadProcessMemory = kernel32.func(
+  'bool __stdcall ReadProcessMemory(HANDLE h, void *addr, _Out_ uint8_t *buf, size_t size, void *read)',
+);
+const DwmGetWindowAttribute = dwmapi.func(
+  'long __stdcall DwmGetWindowAttribute(HWND hwnd, uint32_t attr, _Out_ uint8_t *pv, uint32_t cb)',
+);
+
+const GWL_EXSTYLE = -20;
+const WS_EX_TOOLWINDOW = 0x80n;
+const WS_EX_APPWINDOW = 0x40000n;
+const WS_EX_NOACTIVATE = 0x8000000n;
+const GW_OWNER = 4;
+const DWMWA_EXTENDED_FRAME_BOUNDS = 9;
+const DWMWA_CLOAKED = 14;
+const LVM_GETITEMCOUNT = 0x1004;
+const LVM_GETITEMRECT = 0x100e;
+const LVIR_ICON = 1;
+const PROCESS_ACCESS = 0x0008 | 0x0010 | 0x0020 | 0x0400;
+const MEM_COMMIT_RESERVE = 0x3000;
+const MEM_RELEASE = 0x8000;
+const PAGE_READWRITE = 0x04;
+
+const SKIP_CLASSES = new Set([
+  'Progman',
+  'WorkerW',
+  'Shell_TrayWnd',
+  'Shell_SecondaryTrayWnd',
+  'Windows.UI.Core.CoreWindow',
+  'NotifyIconOverflowWindow',
+  'TopLevelWindowForOverflowXamlIsland',
+  'XamlExplorerHostIslandWindow',
+]);
+
+/** Our own windows (overlays, dock, control) belong to the main process. */
+let ownPid = process.ppid;
+
+const idOf = (h: unknown): string => String(koffi.address(h));
+
+function className(h: unknown): string {
+  const buf = Buffer.alloc(512);
+  const n = GetClassNameW(h, buf, 256) as number;
+  return buf.toString('utf16le', 0, n * 2);
+}
+
+function readRect(buf: Buffer): Rect {
+  const left = buf.readInt32LE(0);
+  const top = buf.readInt32LE(4);
+  return { x: left, y: top, width: buf.readInt32LE(8) - left, height: buf.readInt32LE(12) - top };
+}
+
+function frameRect(h: unknown): Rect | null {
+  const buf = Buffer.alloc(16);
+  if (DwmGetWindowAttribute(h, DWMWA_EXTENDED_FRAME_BOUNDS, buf, 16) === 0) return readRect(buf);
+  return GetWindowRect(h, buf) ? readRect(buf) : null;
+}
+
+function cloaked(h: unknown): boolean {
+  const buf = Buffer.alloc(4);
+  return DwmGetWindowAttribute(h, DWMWA_CLOAKED, buf, 4) === 0 && buf.readUInt32LE(0) !== 0;
+}
+
+function listWindows(): { id: string; rect: Rect }[] {
+  const out: { id: string; rect: Rect }[] = [];
+  EnumWindows((h: unknown) => {
+    try {
+      if (!IsWindowVisible(h) || IsIconic(h) || cloaked(h)) return true;
+      const pid = [0];
+      GetWindowThreadProcessId(h, pid);
+      if (pid[0] === ownPid || pid[0] === process.pid) return true;
+      const ex = BigInt(GetWindowLongPtrW(h, GWL_EXSTYLE) as number | bigint);
+      const tool = (ex & WS_EX_TOOLWINDOW) !== 0n && (ex & WS_EX_APPWINDOW) === 0n;
+      if (tool || (ex & WS_EX_NOACTIVATE) !== 0n) return true;
+      if (GetWindow(h, GW_OWNER) && (ex & WS_EX_APPWINDOW) === 0n) {
+        // Owned popups (menus, tooltips) are short-lived; dialogs still count if titled.
+        if ((GetWindowTextLengthW(h) as number) === 0) return true;
+      }
+      if ((GetWindowTextLengthW(h) as number) === 0) return true;
+      if (SKIP_CLASSES.has(className(h))) return true;
+      const r = frameRect(h);
+      if (!r || r.width < 80 || r.height < 40) return true;
+      out.push({ id: idOf(h), rect: r });
+    } catch {
+      /* one odd window must not stop the scan */
+    }
+    return true;
+  }, 0);
+  return out;
+}
+
+// ---- Desktop icons ------------------------------------------------------------------------
+function desktopListView(): unknown | null {
+  const progman = FindWindowW('Progman', null);
+  let defView = progman ? FindWindowExW(progman, null, 'SHELLDLL_DefView', null) : null;
+  if (!defView) {
+    // With a slideshow wallpaper (or after Win+Tab) the view lives under a WorkerW.
+    let w: unknown = null;
+    for (let i = 0; i < 64; i++) {
+      w = FindWindowExW(null, w, 'WorkerW', null);
+      if (!w) break;
+      defView = FindWindowExW(w, null, 'SHELLDLL_DefView', null);
+      if (defView) break;
+    }
+  }
+  if (!defView) return null;
+  return FindWindowExW(defView, null, 'SysListView32', null) || null;
+}
+
+function listIcons(): { id: string; rect: Rect }[] {
+  const lv = desktopListView();
+  if (!lv || !IsWindowVisible(lv)) return [];
+  const count = Math.min(Number(SendMessageW(lv, LVM_GETITEMCOUNT, 0, 0)), 400);
+  if (count <= 0) return [];
+  const pid = [0];
+  GetWindowThreadProcessId(lv, pid);
+  const proc = OpenProcess(PROCESS_ACCESS, false, pid[0]!);
+  if (!proc) throw new Error('OpenProcess(explorer) failed');
+  const remote = VirtualAllocEx(proc, null, 16, MEM_COMMIT_RESERVE, PAGE_READWRITE);
+  const out: { id: string; rect: Rect }[] = [];
+  try {
+    if (!remote) throw new Error('VirtualAllocEx failed');
+    const origin = Buffer.alloc(8);
+    ClientToScreen(lv, origin);
+    const ox = origin.readInt32LE(0);
+    const oy = origin.readInt32LE(4);
+    const buf = Buffer.alloc(16);
+    const lparam = koffi.address(remote);
+    for (let i = 0; i < count; i++) {
+      buf.fill(0);
+      buf.writeInt32LE(LVIR_ICON, 0);
+      if (!WriteProcessMemory(proc, remote, buf, 16, null)) continue;
+      if (!SendMessageW(lv, LVM_GETITEMRECT, i, lparam)) continue;
+      if (!ReadProcessMemory(proc, remote, buf, 16, null)) continue;
+      const r = readRect(buf);
+      if (r.width <= 0 || r.height <= 0) continue;
+      out.push({ id: String(i), rect: { ...r, x: r.x + ox, y: r.y + oy } });
+    }
+  } finally {
+    if (remote) VirtualFreeEx(proc, remote, 0, MEM_RELEASE);
+    CloseHandle(proc);
+  }
+  return out;
+}
+
+// ---- Loop ---------------------------------------------------------------------------------
+let icons: { id: string; rect: Rect }[] = [];
+let iconsAt = 0;
+let iconErrors = 0;
+let last = '';
+const WINDOW_MS = 250;
+const ICON_MS = 2000;
+
+function tick(): void {
+  const now = Date.now();
+  if (iconErrors < 5 && now - iconsAt > ICON_MS) {
+    iconsAt = now;
+    try {
+      icons = listIcons();
+      iconErrors = 0;
+    } catch (e) {
+      iconErrors++;
+      icons = [];
+      if (iconErrors === 5) log('warn', 'Desktop icons unavailable; using windows only', String(e));
+    }
+  }
+  const windows = listWindows();
+  const msg: Out = { type: 'surfaces', windows, icons };
+  const key = JSON.stringify(msg);
+  if (key !== last) {
+    last = key;
+    send(msg);
+  }
+}
+
+port.on('message', (e) => {
+  const m = e.data as { type?: string; ownPid?: number };
+  if (m?.type === 'hello' && typeof m.ownPid === 'number') ownPid = m.ownPid;
+});
+
+if (ONCE) {
+  tick();
+  process.exit(0);
+}
+
+log('info', 'Win32 worker started');
+setInterval(() => {
+  try {
+    tick();
+  } catch (e) {
+    log('error', 'Win32 scan failed', e instanceof Error ? e.stack : String(e));
+  }
+}, WINDOW_MS);

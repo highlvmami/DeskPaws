@@ -36,6 +36,8 @@ import { appState } from './state';
 import { isDockWebContents } from './windows/dock';
 import { loadPacks } from './packs';
 import { checkForUpdate, lastCheckOk } from './updater';
+import { currentPlatforms } from './win32/service';
+import { toLocal } from '@world/surfaces';
 import type { PetSize } from '@core/pack';
 
 const log = createLogger('ipc');
@@ -153,6 +155,10 @@ export function registerIpc(deps: IpcDeps): void {
     return d;
   });
   handle('world:get-entities', () => allEntities());
+  handle('world:get-platforms', (_req, e) => {
+    const d = overlayDisplayFor(e.sender.id);
+    return d ? toLocal(currentPlatforms(), d.bounds) : [];
+  });
 
   on('log:write', (entry, _e, surface) => {
     logHub.write(entry, surface === 'control' ? 'ui' : surface);

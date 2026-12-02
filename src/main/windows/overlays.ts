@@ -138,3 +138,10 @@ export function broadcastToOverlays<T>(channel: string, payload: T): void {
 export function destroyAllOverlays(): void {
   for (const { win } of overlays.values()) win.destroy();
 }
+
+/** Sends each overlay its own slice of something computed per display (e.g. platforms). */
+export function sendPerOverlay<T>(channel: string, build: (d: OverlayDisplay) => T): void {
+  for (const { win, display } of overlays.values()) {
+    if (!win.isDestroyed()) win.webContents.send(channel, build(display));
+  }
+}

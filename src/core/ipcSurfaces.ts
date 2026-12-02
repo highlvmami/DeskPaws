@@ -25,9 +25,9 @@ export const SURFACES = {
     events: ['log:entries', 'log:cleared', 'app:state', 'world:entities', 'ui:navigate'],
   },
   overlay: {
-    invoke: ['app:get-state', 'overlay:get-display', 'packs:list'],
+    invoke: ['app:get-state', 'overlay:get-display', 'packs:list', 'world:get-platforms'],
     send: ['log:write', 'overlay:set-interactive', 'world:entities'],
-    events: ['app:state', 'overlay:display'],
+    events: ['app:state', 'overlay:display', 'world:platforms'],
   },
   /** Small vertical quick menu in the bottom-right corner. */
   dock: {
