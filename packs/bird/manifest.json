@@ -1,0 +1,154 @@
+{
+  "id": "bird",
+  "version": 1,
+  "name": {
+    "tr": "Kuş",
+    "en": "Bird"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 14,
+    "height": 12
+  },
+  "tuning": {
+    "walkSpeed": 30,
+    "runSpeed": 150,
+    "jumpHeight": 360,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 4,
+      "run": 1,
+      "sit": 3,
+      "sleep": 1,
+      "groom": 2,
+      "look": 3,
+      "stretch": 1,
+      "jump": 4,
+      "pounce": 0
+    }
+  },
+  "variants": [
+    {
+      "id": "budgie-green",
+      "name": {
+        "tr": "Yeşil muhabbet",
+        "en": "Green budgie"
+      },
+      "palette": {
+        "o": "#2a2230",
+        "b": "#8ed04a",
+        "d": "#4e8a2a",
+        "l": "#c6ec7a",
+        "k": "#3f7a2a",
+        "q": "#f4e04a",
+        "t": "#3a6ab8",
+        "n": "#f2a33a",
+        "f": "#e08a5a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "c": "#c6ec7a",
+        "s": "#8ed04a",
+        "i": "#ffb3c1"
+      }
+    },
+    {
+      "id": "budgie-blue",
+      "name": {
+        "tr": "Mavi muhabbet",
+        "en": "Blue budgie"
+      },
+      "palette": {
+        "o": "#2a2230",
+        "b": "#6eb4ec",
+        "d": "#2f6aa8",
+        "l": "#bfe2fa",
+        "k": "#2a4a78",
+        "q": "#f4f4f4",
+        "t": "#2a3a78",
+        "n": "#f2a33a",
+        "f": "#e08a5a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "c": "#bfe2fa",
+        "s": "#6eb4ec",
+        "i": "#ffb3c1"
+      }
+    },
+    {
+      "id": "sparrow",
+      "name": {
+        "tr": "Serçe",
+        "en": "Sparrow"
+      },
+      "palette": {
+        "o": "#2a2230",
+        "b": "#b08a62",
+        "d": "#6e4e32",
+        "l": "#e8d8bc",
+        "k": "#7a5232",
+        "q": "#9a7a5a",
+        "t": "#6e4e32",
+        "n": "#4a3a30",
+        "f": "#e08a5a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "c": "#e8d8bc",
+        "s": "#b08a62",
+        "i": "#ffb3c1"
+      }
+    },
+    {
+      "id": "robin",
+      "name": {
+        "tr": "Kızılgerdan",
+        "en": "Robin"
+      },
+      "palette": {
+        "o": "#2a2230",
+        "b": "#8a7a6a",
+        "d": "#5a4a3e",
+        "l": "#f07a3a",
+        "k": "#5a4a3e",
+        "q": "#8a7a6a",
+        "t": "#5a4a3e",
+        "n": "#3a3030",
+        "f": "#e08a5a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "c": "#f07a3a",
+        "s": "#8a7a6a",
+        "i": "#ffb3c1"
+      }
+    },
+    {
+      "id": "canary",
+      "name": {
+        "tr": "Kanarya",
+        "en": "Canary"
+      },
+      "palette": {
+        "o": "#2a2230",
+        "b": "#f8d84a",
+        "d": "#d8a82a",
+        "l": "#fcef9a",
+        "k": "#e0b830",
+        "q": "#f8d84a",
+        "t": "#d8a82a",
+        "n": "#f2a33a",
+        "f": "#e08a5a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "c": "#fcef9a",
+        "s": "#f8d84a",
+        "i": "#ffb3c1"
+      }
+    }
+  ]
+}

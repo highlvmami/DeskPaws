@@ -465,11 +465,12 @@ function sit({ eyes = 'open', tail = 0, head = [0, 0], paw, mouth, ears } = {}) 
 
 const frames = {};
 const anim = {};
+let DRAW = (p) => drawCat(p);
 function add(name, fps, poses, loop = true) {
   anim[name] = { fps, loop, frames: [] };
   poses.forEach((p, i) => {
     const id = `${name}_${i}`;
-    frames[id] = drawCat(p);
+    frames[id] = DRAW(p);
     anim[name].frames.push(id);
   });
 }
@@ -781,6 +782,345 @@ function definePoses() {
   });
   add('eat', 4, [0, 1, 2, 3].map(eatPose));
 }
+
+// =============================================================================================
+// Bird: round body, head with beak, a wing that folds / flaps, thin legs.
+/**
+ * @typedef {{ bob?: number, head?: [number, number], eyes?: string, wing?: 'fold'|'up'|'down'|'out',
+ *   legs?: 'stand'|'hop'|'hide'|'dangle', fluff?: number, beak?: 'shut'|'open', tilt?: number }} BirdPose
+ */
+function drawBird(p) {
+  const g = new Grid();
+  const bob = p.bob ?? 0;
+  const fluff = p.fluff ?? 0;
+  const bx = 15;
+  const by = 25 + bob + fluff * 0.5;
+  const [hx, hy] = p.head ?? [20, 20 + bob];
+  // tail wedge
+  g.tri([bx - 3, by - 1], [bx - 9, by - 4], [bx - 8, by - 1], 't', 'tail');
+  g.tri([bx - 3, by], [bx - 9, by - 2], [bx - 8, by + 1], 't', 'tail');
+  // legs
+  const legs = p.legs ?? 'stand';
+  if (legs !== 'hide') {
+    const ly = legs === 'hop' ? 29 : 30;
+    const dang = legs === 'dangle' ? 1 : 0;
+    g.line(
+      [
+        [bx - 1, by + 3],
+        [bx - 1 - dang, ly],
+      ],
+      0.5,
+      'f',
+      'leg',
+    );
+    g.line(
+      [
+        [bx + 1.5, by + 3],
+        [bx + 1.5 + dang, ly],
+      ],
+      0.5,
+      'f',
+      'leg',
+    );
+    if (legs !== 'dangle') {
+      g.set(bx, ly, 'f');
+      g.set(bx + 2.5, ly, 'f');
+    }
+  }
+  g.ellipse(bx, by, 5 + fluff * 0.6, 4 + fluff * 0.4, 'b', 'body');
+  g.ellipse(bx + 1.5, by + 1.3, 3, 2.3, 'l', 'belly');
+  g.ellipse(hx, hy, 3.4, 3.2, 'q', 'head');
+  // beak
+  const open = p.beak === 'open';
+  g.tri(
+    [hx + 2.6, hy - 0.4],
+    [hx + 5, hy + 0.4 - (open ? 0.6 : 0)],
+    [hx + 2.6, hy + 0.9],
+    'n',
+    'beak',
+  );
+  if (open) g.tri([hx + 2.6, hy + 1.1], [hx + 4.5, hy + 1.6], [hx + 2.6, hy + 1.8], 'n', 'beak');
+  // wing
+  const wing = p.wing ?? 'fold';
+  if (wing === 'fold') g.ellipse(bx - 0.5, by - 0.5, 3.6, 2.2, 'k', 'wing');
+  else if (wing === 'up') g.tri([bx - 3, by - 1], [bx + 2, by - 1], [bx - 3, by - 9], 'k', 'wing');
+  else if (wing === 'down') g.tri([bx - 3, by], [bx + 2, by], [bx - 1, by + 6], 'k', 'wing');
+  else g.tri([bx - 3, by - 1], [bx + 1, by - 1], [bx - 8, by - 6], 'k', 'wing');
+  // wing feather line
+  g.paint((x, y, part) => (part === 'wing' && (x + y) % 3 === 0 ? 'd' : null), 'k');
+  // eye + cheek
+  const eyes = p.eyes ?? 'open';
+  const ex = Math.round(hx + 0.6);
+  const ey = Math.round(hy - 0.8);
+  if (eyes === 'closed' || eyes === 'blink') {
+    g.set(ex - 1, ey + 1, 'o');
+    g.set(ex, ey + 1, 'o');
+  } else if (eyes === 'dizzy') {
+    g.set(ex, ey, 'e');
+    g.set(ex - 1, ey + 1, 'e');
+    g.set(ex + 1, ey + 1, 'e');
+  } else {
+    g.set(ex, ey, 'e');
+    g.set(ex, ey + 1, 'e');
+    if (eyes === 'wide') g.set(ex + 1, ey, 'e');
+  }
+  g.set(ex - 1, ey + 2, 'm');
+  g.outline();
+  return g.rows();
+}
+
+function defineBird() {
+  DRAW = drawBird;
+  add('idle', 3, [{}, { bob: 0 }, { eyes: 'blink' }, { head: [20, 19] }]);
+  add('walk', 8, [
+    { bob: -1, legs: 'hop' },
+    { bob: -2, legs: 'hop', wing: 'fold' },
+    { bob: 0 },
+    { bob: -1, legs: 'hop' },
+    { bob: -2, legs: 'hop' },
+    { bob: 0 },
+  ]);
+  add('run', 12, [
+    { bob: -2, legs: 'hop', wing: 'up' },
+    { bob: -3, legs: 'hop', wing: 'down' },
+    { bob: -1, wing: 'up' },
+    { bob: -2, legs: 'hop', wing: 'down' },
+    { bob: -3, legs: 'hop', wing: 'up' },
+    { bob: 0, wing: 'down' },
+  ]);
+  add('sit', 2, [
+    { fluff: 2, legs: 'hide', bob: 2 },
+    { fluff: 2.4, legs: 'hide', bob: 2, eyes: 'blink' },
+  ]);
+  add(
+    'sleep',
+    2,
+    [0, 1, 2, 3].map((k) => ({
+      fluff: 2.5 + (k % 2) * 0.4,
+      legs: 'hide',
+      bob: 2,
+      head: [17.5, 21.5],
+      eyes: 'closed',
+    })),
+  );
+  add(
+    'groom',
+    6,
+    [0, 1, 2, 3, 4, 5].map((k) => ({
+      head: k % 2 ? [15, 21] : [16, 21],
+      eyes: 'closed',
+      beak: k % 3 ? 'shut' : 'open',
+    })),
+  );
+  add('look', 2, [{}, { head: [19, 20], eyes: 'wide' }, { head: [20, 19], eyes: 'open' }, {}]);
+  add(
+    'jump',
+    10,
+    [
+      { bob: 1 },
+      { bob: 1, wing: 'out' },
+      { wing: 'up', legs: 'dangle' },
+      { wing: 'down', legs: 'dangle' },
+      { wing: 'up', legs: 'dangle' },
+      { wing: 'down', legs: 'dangle' },
+    ],
+    false,
+  );
+  add('fall', 10, [
+    { wing: 'up', legs: 'dangle', eyes: 'wide' },
+    { wing: 'out', legs: 'dangle' },
+    { wing: 'down', legs: 'dangle' },
+    { wing: 'out', legs: 'dangle' },
+  ]);
+  add('land', 10, [{ wing: 'out', bob: 1 }, {}], false);
+  add('climb', 10, [{ wing: 'up' }, { wing: 'down' }, { wing: 'up' }, { wing: 'down' }]);
+  add(
+    'pounce',
+    8,
+    [{ head: [21, 23], beak: 'open' }, { head: [22, 26], beak: 'shut' }, { head: [21, 23] }, {}],
+    false,
+  );
+  add(
+    'stretch',
+    4,
+    [
+      { wing: 'out' },
+      { wing: 'out', eyes: 'closed' },
+      { wing: 'up', eyes: 'closed', beak: 'open' },
+      {},
+    ],
+    false,
+  );
+  add('dizzy', 6, [
+    { eyes: 'dizzy', head: [19, 20] },
+    { eyes: 'dizzy', head: [20, 21] },
+    { eyes: 'dizzy', head: [21, 20] },
+  ]);
+  add('held', 6, [
+    { wing: 'up', legs: 'dangle', eyes: 'wide' },
+    { wing: 'down', legs: 'dangle', eyes: 'wide' },
+    { wing: 'out', legs: 'dangle', eyes: 'blink' },
+  ]);
+  add('eat', 6, [
+    { head: [22, 26] },
+    { head: [22, 27], beak: 'open' },
+    { head: [22, 26] },
+    { head: [21, 24] },
+  ]);
+}
+
+// =============================================================================================
+// Snake: a thick wavy body along the ground, a round head with a flicking tongue.
+function snakePath(phase, amp, x0 = 4, x1 = 22, y = 28) {
+  const pts = [];
+  for (let x = x0; x <= x1; x += 1)
+    pts.push([x, y - Math.sin((x - x0) * 0.55 + phase) * amp * Math.min(1, (x - x0) / 6)]);
+  return pts;
+}
+/** @typedef {{ path: number[][], head: [number, number], eyes?: string, tongue?: number, lift?: boolean }} SnakePose */
+function drawSnake(p) {
+  const g = new Grid();
+  const pts = p.path;
+  // tail tapers: thin first quarter
+  const q = Math.max(2, Math.floor(pts.length * 0.25));
+  g.line(pts.slice(0, q + 1), 0.6, 'b', 'body');
+  g.line(pts.slice(q), 1.5, 'b', 'body', (n) => (n % 5 < 1.5 ? 's' : 'b'));
+  // belly shade on the lower half of the body
+  g.paint((x, y, part) => (part === 'body' && g.get(x, y + 1) === '.' ? 'd' : null), 'b');
+  const [hx, hy] = p.head;
+  g.ellipse(hx, hy, 3, 2.4, 'b', 'head');
+  g.ellipse(hx + 0.5, hy + 1.2, 2, 1, 'd', 'head');
+  const eyes = p.eyes ?? 'open';
+  const ex = Math.round(hx + 1);
+  const ey = Math.round(hy - 1);
+  if (eyes === 'closed') {
+    g.set(ex, ey + 1, 'o');
+    g.set(ex - 1, ey + 1, 'o');
+  } else if (eyes === 'dizzy') {
+    g.set(ex, ey, 'e');
+    g.set(ex - 1, ey + 1, 'e');
+    g.set(ex + 1, ey + 1, 'e');
+  } else {
+    g.set(ex, ey, 'e');
+    g.set(ex, ey + 1, 'e');
+    if (eyes === 'wide') g.set(ex - 1, ey, 'e');
+    g.set(ex, ey, 'w');
+  }
+  g.set(ex - 2, ey + 2, 'c');
+  if (p.tongue) {
+    const tx = Math.round(hx + 3);
+    const ty = Math.round(hy + 0.5);
+    for (let i = 0; i < p.tongue; i++) g.set(tx + i, ty, 'm');
+    g.set(tx + p.tongue, ty - 1, 'm');
+    g.set(tx + p.tongue, ty + 1, 'm');
+  }
+  g.outline();
+  return g.rows();
+}
+const spiral = (cx, cy, r0, r1, turns, start = 0) => {
+  const pts = [];
+  const n = Math.round(turns * 28);
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const a = start + t * turns * Math.PI * 2;
+    const r = r1 + (r0 - r1) * t;
+    pts.push([cx + Math.cos(a) * r * 1.5, cy + Math.sin(a) * r * 0.7]);
+  }
+  return pts;
+};
+function defineSnake() {
+  DRAW = drawSnake;
+  const walk = (ph, amp, tongue = 0) => {
+    const path = snakePath(ph, amp);
+    const end = path[path.length - 1];
+    return { path, head: [end[0] + 2.5, end[1] - 1.2], tongue };
+  };
+  add('idle', 3, [walk(0, 1.2), walk(0.2, 1.3, 2), walk(0.2, 1.3, 3), walk(0, 1.2)]);
+  add(
+    'walk',
+    8,
+    [0, 1, 2, 3, 4, 5].map((k) => walk(k * 1.05, 1.6)),
+  );
+  add(
+    'run',
+    14,
+    [0, 1, 2, 3, 4, 5].map((k) => walk(k * 1.05, 2.2)),
+  );
+  const raised = (sway, tongue = 0, eyes = 'open') => {
+    const base = spiral(13, 27.5, 4.5, 2, 1.1, Math.PI);
+    const neck = [
+      [base[base.length - 1][0], base[base.length - 1][1]],
+      [17 + sway, 24],
+      [18 + sway, 20],
+    ];
+    return { path: [...base, ...neck], head: [19.5 + sway, 17.5], tongue, eyes };
+  };
+  add('sit', 2, [raised(0), raised(0.5, 2)]);
+  add(
+    'sleep',
+    2,
+    [0, 1, 2, 3].map((k) => ({
+      path: spiral(15, 27.5, 6, 1.5, 1.6 + (k % 2) * 0.05),
+      head: [18, 25 + (k % 2) * 0.3],
+      eyes: 'closed',
+    })),
+  );
+  add('groom', 4, [raised(-0.5), raised(0, 3), raised(0.5), raised(0, 2)]);
+  add('look', 2, [raised(0), raised(-1, 0, 'wide'), raised(1), raised(0, 2)]);
+  const spring = (k) => ({ path: snakePath(k, 2.8, 6, 20, 27), head: [23, 23], eyes: 'wide' });
+  const fly = (k) => {
+    const path = [];
+    for (let i = 0; i <= 14; i++) path.push([6 + i, 26 - i * 0.6 + Math.sin(i * 0.8 + k) * 1.2]);
+    return { path, head: [23, 16.5], eyes: 'wide' };
+  };
+  add('jump', 8, [spring(0), spring(0.6), fly(0), fly(1), fly(2), fly(3)], false);
+  const dangle = (k) => {
+    const path = [];
+    for (let i = 0; i <= 18; i++) path.push([16 + Math.sin(i * 0.5 + k) * 2, 30 - i]);
+    return { path, head: [16, 9.5], eyes: 'wide', tongue: k % 2 ? 2 : 0 };
+  };
+  add('fall', 8, [0, 1, 2, 3].map(dangle));
+  add('land', 10, [walk(0, 0.4), walk(0, 1)], false);
+  add('climb', 8, [0, 1, 2, 3].map(dangle));
+  add(
+    'pounce',
+    8,
+    [spring(0), spring(0.4), { ...walk(0, 0.5), head: [26, 26.5], tongue: 2 }, walk(0, 1.2)],
+    false,
+  );
+  add('stretch', 3, [walk(0, 0.8), walk(0, 0.4), walk(0, 0.2, 3), walk(0, 1)], false);
+  add(
+    'dizzy',
+    6,
+    [0, 1, 2].map((k) => ({ ...walk(k * 2, 2), eyes: 'dizzy' })),
+  );
+  add(
+    'held',
+    4,
+    [0, 1, 2].map((k) => ({ ...dangle(k * 1.3), tongue: k === 1 ? 3 : 0 })),
+  );
+  add('eat', 4, [
+    walk(0, 1),
+    { ...walk(0, 1), head: [25.5, 27.5] },
+    { ...walk(0, 1), head: [25.5, 27.5], tongue: 2 },
+    walk(0, 1),
+  ]);
+}
+
+const CRITTERS = { bird: defineBird, snake: defineSnake };
+for (const [id, define] of Object.entries(CRITTERS)) {
+  for (const k of Object.keys(frames)) delete frames[k];
+  for (const k of Object.keys(anim)) delete anim[k];
+  define();
+  writeFileSync(
+    join(root, 'packs', id, 'sprites.json'),
+    JSON.stringify({ size: W, frames, animations: anim }) + '\n',
+  );
+  console.log(
+    `${id}: ${Object.keys(frames).length} frames, ${Object.keys(anim).length} animations`,
+  );
+}
+DRAW = (p) => drawCat(p);
 
 for (const [id, spec] of Object.entries(SPECIES)) {
   SPEC = spec;

@@ -1,0 +1,66 @@
+/** Release notes shown in the "Release Notes" tab. Newest first; bundled so it works offline. */
+export type ReleaseNote = {
+  version: string;
+  date: string;
+  tr: string[];
+  en: string[];
+};
+
+export const RELEASE_NOTES: ReleaseNote[] = [
+  {
+    version: '0.3.1',
+    date: '2026-12-03',
+    tr: [
+      'Yeni hayvanlar: kuş (muhabbet kuşu, serçe, kızılgerdan, kanarya) ve yılan.',
+      'Sürüm notları sekmesi eklendi; Ayarlar sekmesi en sağa taşındı.',
+    ],
+    en: [
+      'New animals: bird (budgie, sparrow, robin, canary) and snake.',
+      'Added a Release Notes tab; Settings moved to the far right.',
+    ],
+  },
+  {
+    version: '0.3.0',
+    date: '2026-12-02',
+    tr: [
+      'Köpek ve fare geldi, aynı anda 6 hayvana kadar sahiplenebilirsin.',
+      'Hayvanlar birbiriyle oynuyor: kedi fareye atlar, köpek kediyi kovalar.',
+      'Hayvanlar pencerelerin üstünde ve masaüstü ikonlarında yürüyebiliyor.',
+    ],
+    en: [
+      'Dogs and mice arrived; adopt up to 6 animals at once.',
+      'Animals play together: cats pounce at mice, dogs chase cats.',
+      'Animals can walk on window edges and desktop icons.',
+    ],
+  },
+  {
+    version: '0.2.2',
+    date: '2026-12-02',
+    tr: ['Kurulum ve güncellemeler çok daha hızlı: güncellemede sadece değişen kısım iniyor.'],
+    en: ['Much faster install and updates: only the changed part is downloaded.'],
+  },
+  {
+    version: '0.2.1',
+    date: '2026-12-02',
+    tr: ['Otomatik güncelleme ve Ayarlar’da “Şimdi denetle” düğmesi.'],
+    en: ['Automatic updates and a “Check now” button in Settings.'],
+  },
+  {
+    version: '0.2.0',
+    date: '2026-12-02',
+    tr: ['Gerçek kedi animasyonları, renk çeşitleri ve klasik/minyon boy seçeneği.'],
+    en: ['Real cat animations, colour variants and classic/mini sizes.'],
+  },
+  {
+    version: '0.1.1',
+    date: '2026-12-01',
+    tr: ['Yeni kurulum sihirbazı.'],
+    en: ['New setup wizard.'],
+  },
+  {
+    version: '0.1.0',
+    date: '2026-12-01',
+    tr: ['İlk sürüm: fizik, dünya ve kontrol penceresi.'],
+    en: ['First release: physics, world and control window.'],
+  },
+];

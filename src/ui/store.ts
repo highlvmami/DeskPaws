@@ -7,14 +7,15 @@ import type { AnimalPack } from '@core/pack';
 export const UI_LOG_CAP = 5000;
 
 export const TAB_IDS = [
-  'settings',
   'logs',
   'packs',
   'store',
   'achievements',
   'gallery',
   'stats',
+  'changes',
   'about',
+  'settings',
 ] as const;
 export type TabId = (typeof TAB_IDS)[number];
 

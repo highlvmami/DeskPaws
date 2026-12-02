@@ -107,7 +107,7 @@ düğmesi çıkar. Kontrol GitHub'a tek bir istek atar, senin hakkında hiçbir 
 - [x] **Aşama 2 — Fizik ve dünya:** yerçekimi, zıplama, düşme, sürükle-bırak, fırlatma, gölge
 - [x] **Aşama 3 — Pack sistemi ve ilk gerçek hayvan:** 🐱 kedi (5 renk, 16 animasyon), klasik / minyon boyut
 - [x] **Aşama 4 — Masaüstü ikonları ve pencereler:** ikonların ve pencere kenarlarının üstüne zıplama, sürüklenen pencereyle birlikte gitme
-- [ ] Aşama 5 — ✅ 🐶 köpek, ✅ 🐭 fare, ✅ birden çok hayvan ve etkileşimler · 🐍 yılan, 🐦 kuş sırada
+- [x] Aşama 5 — 🐶 köpek, 🐭 fare, 🐦 kuş, 🐍 yılan, birden çok hayvan ve etkileşimler
 - [ ] Aşama 6 — Bakım: açlık/mutluluk/enerji, aksesuarlar, renk özelleştirme, konuşma balonları
 - [ ] Aşama 7 — Tüm ayarlar, kalıcılık, TR/EN, kısayollar
 - [ ] Aşama 8 — Pil, CPU, gece modu, Pomodoro, su hatırlatıcı, müzik, bildirim

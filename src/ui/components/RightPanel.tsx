@@ -4,6 +4,7 @@ import { TAB_IDS, useUi, type TabId } from '../store';
 import { LogsTab } from '../tabs/LogsTab';
 import { SettingsTab } from '../tabs/SettingsTab';
 import { AboutTab } from '../tabs/AboutTab';
+import { ChangesTab } from '../tabs/ChangesTab';
 import { PlaceholderTab } from '../tabs/PlaceholderTab';
 
 /** Which stage brings each not-yet-built tab. New tabs only need an entry here + TAB_IDS. */
@@ -66,6 +67,7 @@ export function RightPanel() {
       >
         {tab === 'logs' && <LogsTab />}
         {tab === 'settings' && <SettingsTab />}
+        {tab === 'changes' && <ChangesTab />}
         {tab === 'about' && <AboutTab />}
         {coming !== undefined && <PlaceholderTab stage={coming} />}
       </div>

@@ -541,3 +541,34 @@ select,
 .link-btn:hover {
   color: var(--lvl-error);
 }
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.changes h3 {
+  font: 600 15px var(--font-pixel);
+  margin: 0 0 4px;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.changes .date {
+  font: 12px var(--font-ui);
+  color: var(--muted);
+}
+.changes .badge {
+  font: 600 11px var(--font-ui);
+  background: var(--accent);
+  color: var(--accent-text);
+  padding: 1px 6px;
+}
+.changes ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.changes li {
+  margin: 2px 0;
+}

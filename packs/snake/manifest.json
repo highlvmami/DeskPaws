@@ -1,0 +1,130 @@
+{
+  "id": "snake",
+  "version": 1,
+  "name": {
+    "tr": "Yılan",
+    "en": "Snake"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 24,
+    "height": 8
+  },
+  "tuning": {
+    "walkSpeed": 26,
+    "runSpeed": 90,
+    "jumpHeight": 40,
+    "landsOnFeet": false
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 6,
+      "run": 1,
+      "sit": 3,
+      "sleep": 2,
+      "groom": 1,
+      "look": 3,
+      "stretch": 1,
+      "jump": 1,
+      "pounce": 1
+    }
+  },
+  "variants": [
+    {
+      "id": "green",
+      "name": {
+        "tr": "Yeşil",
+        "en": "Green"
+      },
+      "palette": {
+        "o": "#1e2a1a",
+        "b": "#6cc04a",
+        "d": "#4e9a36",
+        "s": "#3f8a2c",
+        "c": "#fdf0c8",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff4f6a",
+        "l": "#fdf0c8",
+        "k": "#3f8a2c",
+        "q": "#6cc04a",
+        "n": "#1e2a1a",
+        "f": "#6cc04a",
+        "t": "#6cc04a",
+        "i": "#ffb3c1"
+      }
+    },
+    {
+      "id": "corn",
+      "name": {
+        "tr": "Mısır yılanı",
+        "en": "Corn snake"
+      },
+      "palette": {
+        "o": "#1e2a1a",
+        "b": "#e98a4a",
+        "d": "#c86a34",
+        "s": "#b8432c",
+        "c": "#fdf0c8",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff4f6a",
+        "l": "#fdf0c8",
+        "k": "#b8432c",
+        "q": "#e98a4a",
+        "n": "#1e2a1a",
+        "f": "#e98a4a",
+        "t": "#e98a4a",
+        "i": "#ffb3c1"
+      }
+    },
+    {
+      "id": "blue",
+      "name": {
+        "tr": "Mavi",
+        "en": "Blue"
+      },
+      "palette": {
+        "o": "#1e2a1a",
+        "b": "#5d8fd8",
+        "d": "#4672b8",
+        "s": "#2f5ba8",
+        "c": "#fdf0c8",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff4f6a",
+        "l": "#fdf0c8",
+        "k": "#2f5ba8",
+        "q": "#5d8fd8",
+        "n": "#1e2a1a",
+        "f": "#5d8fd8",
+        "t": "#5d8fd8",
+        "i": "#ffb3c1"
+      }
+    },
+    {
+      "id": "ball-python",
+      "name": {
+        "tr": "Top piton",
+        "en": "Ball python"
+      },
+      "palette": {
+        "o": "#1e2a1a",
+        "b": "#e8c15a",
+        "d": "#c09a3e",
+        "s": "#8a5a2c",
+        "c": "#fdf0c8",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff4f6a",
+        "l": "#fdf0c8",
+        "k": "#8a5a2c",
+        "q": "#e8c15a",
+        "n": "#1e2a1a",
+        "f": "#e8c15a",
+        "t": "#e8c15a",
+        "i": "#ffb3c1"
+      }
+    }
+  ]
+}

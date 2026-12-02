@@ -53,14 +53,15 @@
     "remove": "Uğurla"
   },
   "tabs": {
-    "settings": "Ayarlar",
     "logs": "Loglar",
     "packs": "Hayvan Paketleri",
     "store": "Mağaza",
     "achievements": "Başarımlar",
     "gallery": "Galeri",
     "stats": "İstatistikler",
-    "about": "Hakkında"
+    "changes": "Sürüm Notları",
+    "about": "Hakkında",
+    "settings": "Ayarlar"
   },
   "settings": {
     "general": "Genel",
@@ -113,5 +114,8 @@
   },
   "notify": {
     "update": "Yeni sürüm hazır: v{{version}}. Güncellemek için tıkla."
+  },
+  "changes": {
+    "current": "Kurulu sürüm"
   }
 }

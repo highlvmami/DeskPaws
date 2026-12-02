@@ -53,14 +53,15 @@
     "remove": "Say goodbye"
   },
   "tabs": {
-    "settings": "Settings",
     "logs": "Logs",
     "packs": "Animal Packs",
     "store": "Store",
     "achievements": "Achievements",
     "gallery": "Gallery",
     "stats": "Statistics",
-    "about": "About"
+    "changes": "Release Notes",
+    "about": "About",
+    "settings": "Settings"
   },
   "settings": {
     "general": "General",
@@ -113,5 +114,8 @@
   },
   "notify": {
     "update": "A new version is ready: v{{version}}. Click to update."
+  },
+  "changes": {
+    "current": "Installed"
   }
 }
