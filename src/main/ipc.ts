@@ -37,6 +37,7 @@ import { isDockWebContents } from './windows/dock';
 import { loadPacks } from './packs';
 import { resetPrefs, setPrefs } from './prefs';
 import { toggleFocus } from './system';
+import { buyItem } from './progress';
 import { addAnimal, careAction, customizeAnimal, removeAnimal } from './animals';
 import { checkForUpdate, lastCheckOk } from './updater';
 import { currentPlatforms } from './win32/service';
@@ -139,6 +140,10 @@ export function registerIpc(deps: IpcDeps): void {
   });
   handle('focus:toggle', () => {
     toggleFocus();
+    return appState.get();
+  });
+  handle('shop:buy', ({ item }) => {
+    buyItem(item);
     return appState.get();
   });
   handle('care:act', ({ id, action }) => {

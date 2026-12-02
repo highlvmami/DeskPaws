@@ -153,7 +153,8 @@
   "notify": {
     "update": "Yeni sürüm hazır: v{{version}}. Güncellemek için tıkla.",
     "focusDone": "Odak bitti! {{min}} dakika mola ver, su içmeyi unutma.",
-    "breakDone": "Mola bitti, hazır olunca yeni bir odak başlat."
+    "breakDone": "Mola bitti, hazır olunca yeni bir odak başlat.",
+    "achievement": "Başarım açıldı: {{name}} (+50 puan)"
   },
   "changes": {
     "current": "Kurulu sürüm"
@@ -177,5 +178,84 @@
     "flower": "Çiçek",
     "glasses": "Gözlük",
     "santa": "Noel şapkası"
+  },
+  "achievements": {
+    "firstFriend": {
+      "name": "İlk dost",
+      "desc": "İlk hayvanını sahiplen"
+    },
+    "fullHouse": {
+      "name": "Dolu ev",
+      "desc": "Aynı anda 6 hayvan"
+    },
+    "zoo": {
+      "name": "Hayvanat bahçesi",
+      "desc": "5 farklı tür sahiplen"
+    },
+    "collector": {
+      "name": "Koleksiyoncu",
+      "desc": "10 farklı tür sahiplen"
+    },
+    "chef": {
+      "name": "Aşçı",
+      "desc": "50 kez besle"
+    },
+    "bestFriend": {
+      "name": "Can dostu",
+      "desc": "100 kez sev"
+    },
+    "playful": {
+      "name": "Oyunbaz",
+      "desc": "30 kez oyna"
+    },
+    "focused": {
+      "name": "Odaklan",
+      "desc": "İlk odak turunu bitir"
+    },
+    "deepFocus": {
+      "name": "Zen ustası",
+      "desc": "20 odak turu bitir"
+    },
+    "hydrated": {
+      "name": "Su gibi",
+      "desc": "10 su hatırlatıcısı"
+    },
+    "stylist": {
+      "name": "Stilist",
+      "desc": "5 kez süsle ya da boya"
+    },
+    "firstHour": {
+      "name": "İlk saat",
+      "desc": "Hayvanlarla 1 saat"
+    },
+    "longFriends": {
+      "name": "Eski dostlar",
+      "desc": "Hayvanlarla 20 saat"
+    }
+  },
+  "progress": {
+    "points": "{{count}} puan",
+    "buy": "Satın al",
+    "owned": "Sende var",
+    "free": "Bedava",
+    "seasonFree": "Bu ay bedava",
+    "notEnough": "Puan yetmiyor",
+    "storeHint": "Puanları besleyerek, oynayarak, severek, odak turlarıyla ve başarımlarla kazanırsın.",
+    "unlocked": "Açıldı",
+    "locked": "Kilitli",
+    "statsTitle": "Birlikte geçen zaman",
+    "stats": {
+      "minutes": "Birlikte geçen süre",
+      "feeds": "Besleme",
+      "plays": "Oyun",
+      "pets": "Sevme",
+      "focusRounds": "Odak turu",
+      "adopted": "Sahiplenilen",
+      "species": "Farklı tür",
+      "water": "Su hatırlatması",
+      "points": "Puan",
+      "achievements": "Başarım"
+    },
+    "hours": "{{h}} sa {{m}} dk"
   }
 }

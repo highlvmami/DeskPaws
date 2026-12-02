@@ -95,6 +95,7 @@ function CarePanel({ spec }: { spec: AnimalSpec }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const needs: Needs = spec.needs ?? FULL_NEEDS;
+  const owned = useUi((s) => s.app?.progress.owned) ?? [];
   const act = (action: CareAction): void =>
     void bridge.invoke('care:act', { id: spec.id, action }).then(useUi.getState().setApp);
   const customize = (change: { color?: string | null; accessory?: Accessory }): void =>
@@ -140,7 +141,7 @@ function CarePanel({ spec }: { spec: AnimalSpec }) {
               value={spec.accessory ?? 'none'}
               onChange={(e) => customize({ accessory: e.target.value as Accessory })}
             >
-              {ACCESSORIES.map((a) => (
+              {ACCESSORIES.filter((a) => a === 'none' || owned.includes(a)).map((a) => (
                 <option key={a} value={a}>
                   {t(`accessory.${a}`)}
                 </option>

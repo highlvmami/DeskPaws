@@ -153,7 +153,8 @@
   "notify": {
     "update": "A new version is ready: v{{version}}. Click to update.",
     "focusDone": "Focus done! Take a {{min}} minute break and drink some water.",
-    "breakDone": "Break over, start another focus when you are ready."
+    "breakDone": "Break over, start another focus when you are ready.",
+    "achievement": "Achievement unlocked: {{name}} (+50 points)"
   },
   "changes": {
     "current": "Installed"
@@ -177,5 +178,84 @@
     "flower": "Flower",
     "glasses": "Glasses",
     "santa": "Santa hat"
+  },
+  "achievements": {
+    "firstFriend": {
+      "name": "First friend",
+      "desc": "Adopt your first animal"
+    },
+    "fullHouse": {
+      "name": "Full house",
+      "desc": "6 animals at once"
+    },
+    "zoo": {
+      "name": "Zoo",
+      "desc": "Adopt 5 different species"
+    },
+    "collector": {
+      "name": "Collector",
+      "desc": "Adopt 10 different species"
+    },
+    "chef": {
+      "name": "Chef",
+      "desc": "Feed 50 times"
+    },
+    "bestFriend": {
+      "name": "Best friend",
+      "desc": "Pet 100 times"
+    },
+    "playful": {
+      "name": "Playful",
+      "desc": "Play 30 times"
+    },
+    "focused": {
+      "name": "Focused",
+      "desc": "Finish your first focus round"
+    },
+    "deepFocus": {
+      "name": "Zen master",
+      "desc": "Finish 20 focus rounds"
+    },
+    "hydrated": {
+      "name": "Hydrated",
+      "desc": "10 water reminders"
+    },
+    "stylist": {
+      "name": "Stylist",
+      "desc": "Dress up or recolour 5 times"
+    },
+    "firstHour": {
+      "name": "First hour",
+      "desc": "1 hour with your animals"
+    },
+    "longFriends": {
+      "name": "Old friends",
+      "desc": "20 hours with your animals"
+    }
+  },
+  "progress": {
+    "points": "{{count}} points",
+    "buy": "Buy",
+    "owned": "Owned",
+    "free": "Free",
+    "seasonFree": "Free this month",
+    "notEnough": "Not enough points",
+    "storeHint": "Earn points by feeding, playing, petting, focus rounds and achievements.",
+    "unlocked": "Unlocked",
+    "locked": "Locked",
+    "statsTitle": "Time together",
+    "stats": {
+      "minutes": "Time together",
+      "feeds": "Feeds",
+      "plays": "Plays",
+      "pets": "Pets",
+      "focusRounds": "Focus rounds",
+      "adopted": "Adopted",
+      "species": "Species",
+      "water": "Water reminders",
+      "points": "Points",
+      "achievements": "Achievements"
+    },
+    "hours": "{{h}} h {{m}} min"
   }
 }

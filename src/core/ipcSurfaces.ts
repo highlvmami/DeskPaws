@@ -20,6 +20,7 @@ export const SURFACES = {
       'settings:set',
       'settings:reset',
       'focus:toggle',
+      'shop:buy',
       'packs:list',
       'log:history',
       'log:clear',

@@ -3,6 +3,7 @@ import { app } from 'electron';
 import type { AppState } from '@core/ipc';
 import { DEFAULT_PREFS } from '@core/prefs';
 import { FOCUS_OFF, IDLE_SYSTEM } from '@core/system';
+import { EMPTY_PROGRESS } from '@core/progress';
 
 /** Tiny observable app-level state living in the main process. */
 class AppStateStore extends EventEmitter {
@@ -18,6 +19,7 @@ class AppStateStore extends EventEmitter {
     prefs: DEFAULT_PREFS,
     system: IDLE_SYSTEM,
     focus: FOCUS_OFF,
+    progress: EMPTY_PROGRESS,
   };
 
   get(): AppState {

@@ -10,6 +10,7 @@ import { startWin32Service } from './win32/service';
 import { careAction, careTick, loadAnimals } from './animals';
 import { loadPrefs } from './prefs';
 import { startSystemWatch, toggleFocus } from './system';
+import { loadProgress } from './progress';
 import { registerIpc } from './ipc';
 import { createTray, destroyTray, trayNotice } from './tray';
 import {
@@ -150,6 +151,13 @@ async function start(): Promise<void> {
       markQuitting();
       app.quit();
     },
+  });
+  loadProgress((id) => {
+    broadcastToOverlays('world:say', { icon: 'heart' });
+    trayNotice(t('notify.achievement', { name: t(`achievements.${id}.name`) }), () => {
+      showControlWindow();
+      getControlWindow()?.webContents.send('ui:navigate', { tab: 'achievements' });
+    });
   });
   await loadAnimals();
   setInterval(() => {

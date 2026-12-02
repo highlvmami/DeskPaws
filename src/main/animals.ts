@@ -6,6 +6,7 @@ import { createLogger } from './logger';
 import { loadPacks } from './packs';
 import { readSettings, writeSettings } from './settings';
 import { appState } from './state';
+import { persistProgress, track } from './progress';
 
 /** The list of animals living on the desktop: persisted, validated against installed packs. */
 const log = createLogger('animals');
@@ -33,6 +34,7 @@ export async function loadAnimals(): Promise<void> {
     const vs = cat.manifest.variants;
     const v = vs[Math.floor(Math.random() * vs.length)]!;
     save([{ id: newId(), species: cat.manifest.id, variant: v.id, needs: FULL_NEEDS }]);
+    track({ type: 'adopt', species: cat.manifest.id, animals: 1 });
     log.success(`Welcome! A ${cat.manifest.id} (${v.id}) moved in`);
     return;
   }
@@ -47,6 +49,14 @@ export async function loadAnimals(): Promise<void> {
   const relaxed = !readSettings().prefs.careDecay;
   const hours = relaxed ? 0 : at ? Math.min(MAX_OFFLINE_H, (Date.now() - at) / 3_600_000) : 0;
   save(ok.map((a) => ({ ...a, needs: decay(a.needs ?? FULL_NEEDS, hours) })));
+  // Accessories worn before the shop existed stay owned.
+  const pr = appState.get().progress;
+  const worn = ok.map((a) => a.accessory).filter((x): x is Accessory => !!x && x !== 'none');
+  if (worn.some((w) => !pr.owned.includes(w)))
+    appState.update({ progress: { ...pr, owned: [...new Set([...pr.owned, ...worn])] } });
+  // Animals adopted before points existed still count.
+  if (appState.get().progress.stats.adopted === 0)
+    ok.forEach((a, i) => track({ type: 'adopt', species: a.species, animals: i + 1 }));
 }
 
 export async function addAnimal(species: string, variant: string): Promise<void> {
@@ -56,6 +66,7 @@ export async function addAnimal(species: string, variant: string): Promise<void>
   if (!pack || !pack.manifest.variants.some((v) => v.id === variant))
     throw new Error('unknown animal');
   save([...cur, { id: newId(), species, variant, needs: FULL_NEEDS }]);
+  track({ type: 'adopt', species, animals: cur.length + 1 });
   log.success(`New friend: ${species} (${variant})`);
 }
 
@@ -71,12 +82,18 @@ export function customizeAnimal(
   id: string,
   change: { color?: string | null; accessory?: Accessory },
 ): void {
+  if (change.accessory && change.accessory !== 'none') {
+    if (!appState.get().progress.owned.includes(change.accessory))
+      throw new Error('accessory not owned');
+  }
   patch(id, (a) => ({ ...a, ...change }));
+  track({ type: 'customize' });
 }
 
 export function careAction(id: string, action: CareAction): void {
   patch(id, (a) => ({ ...a, needs: applyAction(a.needs ?? FULL_NEEDS, action) }));
   if (action !== 'pet') log.info(`Care: ${action}`);
+  track({ type: action });
 }
 
 /**
@@ -85,6 +102,10 @@ export function careAction(id: string, action: CareAction): void {
  */
 export function careTick(minutes: number, sleeping: ReadonlySet<string>): void {
   const cur = appState.get().animals;
+  if (!appState.get().paused) {
+    track({ type: 'minute', animals: cur.length });
+    persistProgress();
+  }
   if (!cur.length || appState.get().paused || !appState.get().prefs.careDecay) return;
   const next = cur.map((a) => {
     const before = a.needs ?? FULL_NEEDS;

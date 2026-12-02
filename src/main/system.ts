@@ -12,6 +12,7 @@ import {
 import { createLogger } from './logger';
 import { appState } from './state';
 import { t } from './i18n';
+import { track } from './progress';
 
 /**
  * Watches battery, CPU load and the clock; runs the water reminder and the focus timer.
@@ -71,6 +72,7 @@ function phaseEnded(): void {
   if (f.phase === 'focus') {
     log.success(`Focus round ${f.rounds + 1} done, time for a break`);
     say('coffee');
+    track({ type: 'focus' });
     notice(t('notify.focusDone', { min: BREAK_MIN }));
     setFocus({ phase: 'break', endsAt: Date.now() + BREAK_MIN * 60_000, rounds: f.rounds + 1 });
   } else if (f.phase === 'break') {
@@ -102,6 +104,7 @@ function waterCheck(): void {
   lastWater = Date.now();
   log.info('Water reminder');
   say('water');
+  track({ type: 'water' });
 }
 
 export function startSystemWatch(opts: { say: Say; notice: Notice }): void {

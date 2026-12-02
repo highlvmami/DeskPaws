@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { PET_SIZES } from '@core/pack';
 import { animalSpecSchema, MAX_ANIMALS } from '@core/ipc';
 import { DEFAULT_PREFS, parsePrefs } from '@core/prefs';
+import { EMPTY_PROGRESS, parseProgress } from '@core/progress';
 import { createLogger } from './logger';
 
 const log = createLogger('settings');
@@ -18,6 +19,7 @@ const settingsSchema = z.object({
   /** When the animals' needs were last updated (ms), for offline decay. */
   careAt: z.number().nullable().catch(null),
   prefs: z.unknown().transform(parsePrefs).catch(DEFAULT_PREFS),
+  progress: z.unknown().transform(parseProgress).catch(EMPTY_PROGRESS),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 
