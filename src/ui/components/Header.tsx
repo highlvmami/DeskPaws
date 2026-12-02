@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { clock } from '@core/system';
 import { bridge } from '../bridge';
 import { useUi } from '../store';
 import { PixelIcon } from './PixelIcon';
@@ -7,6 +9,19 @@ export function Header() {
   const { t } = useTranslation();
   const app = useUi((s) => s.app);
   const paused = app?.paused ?? false;
+  const focus = app?.focus;
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!focus?.endsAt) return;
+    const id = window.setInterval(() => tick((n) => n + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [focus?.endsAt]);
+  const focusLabel =
+    focus?.endsAt && focus.phase !== 'off'
+      ? t(focus.phase === 'focus' ? 'header.focusOn' : 'header.breakOn', {
+          time: clock(focus.endsAt),
+        })
+      : t('header.focus');
 
   return (
     <header className="header">
@@ -33,8 +48,13 @@ export function Header() {
         >
           {paused ? `▶ ${t('header.resumeAll')}` : `❚❚ ${t('header.pauseAll')}`}
         </button>
-        <button className="btn" disabled title={t('placeholder.stage', { stage: 8 })}>
-          ◎ {t('header.focus')}
+        <button
+          className={`btn ${focus && focus.phase !== 'off' ? 'btn-primary' : ''}`}
+          onClick={() => void bridge.invoke('focus:toggle').then(useUi.getState().setApp)}
+          aria-pressed={focus?.phase === 'focus'}
+          title={t('settings.focusHint')}
+        >
+          ◎ {focusLabel}
         </button>
       </div>
     </header>

@@ -15,7 +15,8 @@
     "checkUpdates": "Güncellemeleri Denetle",
     "quit": "Çıkış",
     "comingSoon": "(yakında)",
-    "updateTo": "Güncelle: v{{version}}"
+    "updateTo": "Güncelle: v{{version}}",
+    "focusStop": "Odak Modunu Bitir"
   },
   "header": {
     "pauseAll": "Hepsini Duraklat",
@@ -23,7 +24,9 @@
     "focus": "Odak Modu",
     "online": "Yerel",
     "paused": "Duraklatıldı",
-    "update": "v{{version}} hazır, güncelle"
+    "update": "v{{version}} hazır, güncelle",
+    "focusOn": "Odak {{time}}",
+    "breakOn": "Mola {{time}}"
   },
   "animals": {
     "title": "Aktif Hayvanlar",
@@ -96,7 +99,17 @@
     "shortcutFeed": "Hepsini besle",
     "reset": "Ayarları sıfırla",
     "care": "Bakım",
-    "behaviour": "Davranış"
+    "behaviour": "Davranış",
+    "health": "Sağlık ve odak",
+    "water": "Su hatırlatıcı",
+    "waterOff": "Kapalı",
+    "waterEvery": "{{min}} dk",
+    "batterySaver": "Pilde tasarruf",
+    "batterySaverHint": "Pille çalışırken daha az kare çizilir, hayvanlar sakinleşir.",
+    "nightMode": "Gece modu (23:00–07:00 uykulu)",
+    "quietWhenBusy": "Bilgisayar meşgulken sessiz dursunlar",
+    "focusHint": "Odak modu: 25 dakika çalışma, 5 dakika mola. Odak sırasında hayvanlar uyur. Kısayol: Ctrl+Alt+O.",
+    "shortcutFocus": "Odak modunu başlat / bitir"
   },
   "logs": {
     "search": "Loglarda ara…",
@@ -131,7 +144,9 @@
     "settings": "Ayarlar"
   },
   "notify": {
-    "update": "Yeni sürüm hazır: v{{version}}. Güncellemek için tıkla."
+    "update": "Yeni sürüm hazır: v{{version}}. Güncellemek için tıkla.",
+    "focusDone": "Odak bitti! {{min}} dakika mola ver, su içmeyi unutma.",
+    "breakDone": "Mola bitti, hazır olunca yeni bir odak başlat."
   },
   "changes": {
     "current": "Kurulu sürüm"

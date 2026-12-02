@@ -16,6 +16,7 @@ import type { Platform } from '@world/platforms';
 import { CARE_ACTIONS } from './care';
 import { ACCESSORIES } from './accessories';
 import { prefsPatchSchema, type Prefs } from './prefs';
+import type { FocusState, SystemStatus } from './system';
 
 const need = z.number().min(0).max(100);
 export const needsSchema = z.object({ hunger: need, happiness: need, energy: need });
@@ -48,7 +49,11 @@ export const appStateSchema = z.object({
   update: z.string().nullable(),
   animals: z.array(animalSpecSchema).max(MAX_ANIMALS),
 });
-export type AppState = z.infer<typeof appStateSchema> & { prefs: Prefs };
+export type AppState = z.infer<typeof appStateSchema> & {
+  prefs: Prefs;
+  system: SystemStatus;
+  focus: FocusState;
+};
 
 /** Minimal per-entity snapshot an overlay reports for the control window's live list. */
 export const entitySnapshotSchema = z.object({
@@ -110,6 +115,7 @@ export const invokeChannels = {
   },
   'settings:set': { req: prefsPatchSchema, res: {} as AppState },
   'settings:reset': { req: none, res: {} as AppState },
+  'focus:toggle': { req: none, res: {} as AppState },
   'packs:list': { req: none, res: [] as AnimalPack[] },
   'overlay:get-display': { req: none, res: {} as OverlayDisplay },
   'world:get-entities': { req: none, res: [] as DisplayEntities[] },
@@ -136,6 +142,8 @@ export interface EventPayloads {
   'world:entities': DisplayEntities[];
   /** Walkable surfaces (icons, window tops) on this overlay's monitor, local DIP. */
   'world:platforms': Platform[];
+  /** Every animal shows this bubble (water reminder, focus break…). */
+  'world:say': { icon: 'water' | 'coffee' | 'heart' };
   /** Asks the control window to switch to a tab (e.g. from the quick dock). */
   'ui:navigate': { tab: string };
 }

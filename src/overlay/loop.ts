@@ -7,6 +7,9 @@ export class GameLoop {
   private last = 0;
   private acc = 0;
   private running = false;
+  private lastRender = 0;
+  /** Minimum ms between renders (0 = every display frame). Battery saver uses ~33 (30 fps). */
+  minFrameMs = 0;
   static readonly STEP = 1 / 60;
 
   constructor(
@@ -40,7 +43,10 @@ export class GameLoop {
       this.update(GameLoop.STEP);
       this.acc -= GameLoop.STEP;
     }
-    this.render(this.acc / GameLoop.STEP);
+    if (now - this.lastRender >= this.minFrameMs - 1) {
+      this.lastRender = now;
+      this.render(this.acc / GameLoop.STEP);
+    }
     this.raf = requestAnimationFrame(this.frame);
   };
 }

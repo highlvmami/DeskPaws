@@ -8,6 +8,24 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.5.0',
+    date: '2026-12-03',
+    tr: [
+      'Odak modu (Pomodoro): 25 dakika çalışma, 5 dakika mola. Odakta hayvanlar uyur, molada coşar. Ctrl+Alt+O.',
+      'Su hatırlatıcı: belirlediğin aralıkla hayvanlar su balonu gösterir.',
+      'Gece modu: 23:00–07:00 arası hayvanlar uykulu.',
+      'Bilgisayar çok meşgulken (oyun, derleme) hayvanlar sessizce uyur.',
+      'Pilde tasarruf: pille çalışırken daha az kare çizilir.',
+    ],
+    en: [
+      'Focus mode (Pomodoro): 25 minutes of work, 5 minutes break. Animals sleep while you focus. Ctrl+Alt+O.',
+      'Water reminder: animals show a water bubble at the interval you choose.',
+      'Night mode: animals are sleepy from 23:00 to 07:00.',
+      'While the computer is very busy (games, builds) animals nap quietly.',
+      'Battery saver: fewer frames are drawn on battery.',
+    ],
+  },
+  {
     version: '0.4.0',
     date: '2026-12-03',
     tr: [

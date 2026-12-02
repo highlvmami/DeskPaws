@@ -25,7 +25,16 @@ const fields = {
   careDecay: z.boolean(),
   /** Global keyboard shortcuts (see SHORTCUTS). */
   shortcuts: z.boolean(),
+  /** On battery: lower frame rate and calmer animals. */
+  batterySaver: z.boolean(),
+  /** Sleepy animals at night. */
+  nightMode: z.boolean(),
+  /** Animals keep quiet while the CPU is very busy. */
+  quietWhenBusy: z.boolean(),
+  /** Water reminder every N minutes (0 = off). */
+  water: z.union([z.literal(0), z.literal(30), z.literal(60), z.literal(90)]),
 };
+export const WATER_OPTIONS = [0, 30, 60, 90] as const;
 
 const DEFAULTS = {
   language: 'tr',
@@ -37,6 +46,10 @@ const DEFAULTS = {
   climb: true,
   careDecay: true,
   shortcuts: true,
+  batterySaver: true,
+  nightMode: true,
+  quietWhenBusy: true,
+  water: 60,
 } as const;
 
 /** Partial update sent from the settings tab. */
@@ -59,6 +72,7 @@ export const SHORTCUTS = {
   'toggle-pause': 'CommandOrControl+Alt+P',
   'toggle-control': 'CommandOrControl+Alt+D',
   'feed-all': 'CommandOrControl+Alt+F',
+  'toggle-focus': 'CommandOrControl+Alt+O',
 } as const;
 export type ShortcutAction = keyof typeof SHORTCUTS;
 

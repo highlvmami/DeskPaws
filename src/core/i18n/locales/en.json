@@ -15,7 +15,8 @@
     "checkUpdates": "Check for Updates",
     "quit": "Quit",
     "comingSoon": "(coming soon)",
-    "updateTo": "Update to v{{version}}"
+    "updateTo": "Update to v{{version}}",
+    "focusStop": "Stop Focus Mode"
   },
   "header": {
     "pauseAll": "Pause All",
@@ -23,7 +24,9 @@
     "focus": "Focus Mode",
     "online": "Local",
     "paused": "Paused",
-    "update": "v{{version}} is ready, update"
+    "update": "v{{version}} is ready, update",
+    "focusOn": "Focus {{time}}",
+    "breakOn": "Break {{time}}"
   },
   "animals": {
     "title": "Active Animals",
@@ -96,7 +99,17 @@
     "shortcutFeed": "Feed everyone",
     "reset": "Reset settings",
     "care": "Care",
-    "behaviour": "Behaviour"
+    "behaviour": "Behaviour",
+    "health": "Health and focus",
+    "water": "Water reminder",
+    "waterOff": "Off",
+    "waterEvery": "{{min}} min",
+    "batterySaver": "Battery saver",
+    "batterySaverHint": "On battery, fewer frames are drawn and animals calm down.",
+    "nightMode": "Night mode (sleepy 23:00–07:00)",
+    "quietWhenBusy": "Keep quiet while the computer is busy",
+    "focusHint": "Focus mode: 25 minutes of work, 5 minutes break. Animals sleep while you focus. Shortcut: Ctrl+Alt+O.",
+    "shortcutFocus": "Start / stop focus mode"
   },
   "logs": {
     "search": "Search logs…",
@@ -131,7 +144,9 @@
     "settings": "Settings"
   },
   "notify": {
-    "update": "A new version is ready: v{{version}}. Click to update."
+    "update": "A new version is ready: v{{version}}. Click to update.",
+    "focusDone": "Focus done! Take a {{min}} minute break and drink some water.",
+    "breakDone": "Break over, start another focus when you are ready."
   },
   "changes": {
     "current": "Installed"

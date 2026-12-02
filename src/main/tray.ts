@@ -12,6 +12,7 @@ export interface TrayActions {
   setPaused(paused: boolean): void;
   installUpdate(): void;
   checkUpdates(): void;
+  toggleFocus(): void;
   quit(): void;
 }
 
@@ -33,7 +34,10 @@ export function createTray(actions: TrayActions): Tray {
       },
       { type: 'separator' },
       // Placeholders keep the final menu shape; wired up in later stages.
-      { label: t('tray.focusStart') + soon, enabled: false },
+      {
+        label: s.focus.phase === 'off' ? t('tray.focusStart') : t('tray.focusStop'),
+        click: () => actions.toggleFocus(),
+      },
       { label: t('tray.addAnimal') + soon, enabled: false },
       s.update
         ? { label: t('tray.updateTo', { version: s.update }), click: () => actions.installUpdate() }

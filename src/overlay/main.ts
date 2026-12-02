@@ -23,6 +23,7 @@ import { PET_SCALE, type AnimalPack, type PetSize } from '@core/pack';
 import { accessoryPos, ACCESSORY_ART, headAnchors, type HeadAnchor } from '@core/accessories';
 import { FULL_NEEDS, moodOf } from '@core/care';
 import { activityWeights, DEFAULT_PREFS, type Prefs } from '@core/prefs';
+import { FOCUS_OFF, IDLE_SYSTEM, type FocusState, type SystemStatus } from '@core/system';
 import { accessories, bakeCareArt, drawBubble, icons, moodIcon, type BubbleIcon } from './care';
 import { frameIdFor } from '@core/packArt';
 import { bakePack } from './art';
@@ -53,6 +54,7 @@ interface Actor {
   bubble: { icon: BubbleIcon; at: number; until: number } | null;
   /** Seconds until the animal may mention its mood again. */
   moodWait: number;
+  quietWait: number;
 }
 let actors: Actor[] = [];
 let packs: AnimalPack[] = [];
@@ -72,6 +74,17 @@ let samples: PointerSample[] = [];
 /** Icon tops and window edges on this monitor (from the Win32 worker via main). */
 let surfaces: Platform[] = [];
 let prefs: Prefs = DEFAULT_PREFS;
+let system: SystemStatus = IDLE_SYSTEM;
+let focus: FocusState = FOCUS_OFF;
+
+/** Activity level after battery / night / busy adjustments. */
+function effectiveActivity(): Prefs['activity'] {
+  if (focus.phase === 'break') return 'lively';
+  if ((prefs.nightMode && system.night) || (prefs.batterySaver && system.onBattery)) return 'calm';
+  return prefs.activity;
+}
+/** Animals keep still: focus running or a busy computer. */
+const quiet = (): boolean => focus.phase === 'focus' || (prefs.quietWhenBusy && system.busy);
 
 function rebuildWorld(): void {
   world = computeWorldBounds(display);
@@ -104,7 +117,7 @@ function update(dt: number): void {
   particles.update(dt);
   animTime += dt;
   socialTimer -= dt;
-  if (socialTimer <= 0 && actors.length > 1 && prefs.social) {
+  if (socialTimer <= 0 && actors.length > 1 && prefs.social && !quiet()) {
     socialTimer = 0.5;
     for (const ev of socialTick(
       actors.map((a) => ({ id: a.spec.id, species: a.spec.species, pet: a.pet })),
@@ -134,6 +147,13 @@ function say(a: Actor, icon: BubbleIcon, seconds = 3.5): void {
 /** Needs show up as behaviour: a tired animal naps, a needy one says so now and then. */
 function careStep(a: Actor, dt: number): void {
   if (a.bubble && animTime > a.bubble.until) a.bubble = null;
+  a.quietWait -= dt;
+  if (quiet() && a.quietWait <= 0) {
+    a.quietWait = rng.range(3, 6);
+    const p = a.pet;
+    if (p.mode === 'walk' || p.mode === 'run' || p.mode === 'idle' || p.mode === 'sit')
+      command(p, 'sleep', rng.range(40, 90));
+  }
   a.moodWait -= dt;
   if (a.moodWait > 0) return;
   a.moodWait = rng.range(25, 50);
@@ -145,7 +165,7 @@ function careStep(a: Actor, dt: number): void {
     return;
   }
   const icon = moodIcon(mood, a.spec.species);
-  if (icon && p.mode !== 'sleep' && prefs.bubbles) say(a, icon);
+  if (icon && p.mode !== 'sleep' && prefs.bubbles && !quiet()) say(a, icon);
 }
 
 /** Reacts to care given from the control window (needs went up since the last state). */
@@ -346,7 +366,7 @@ function syncActors(specs: AnimalSpec[]): Promise<void> {
         m.hitbox.width * scale,
         m.tuning,
         m.hitbox.height * scale,
-        activityWeights(m.behaviour.idle, prefs.activity),
+        activityWeights(m.behaviour.idle, effectiveActivity()),
       );
       const frames = await bakePack(pack, spec.variant, spec.color);
       actors.push({
@@ -359,6 +379,7 @@ function syncActors(specs: AnimalSpec[]): Promise<void> {
         anchor: null,
         bubble: null,
         moodWait: rng.range(4, 12),
+        quietWait: 0,
       });
       log('success', 'world', `A ${m.id} (${spec.variant}) arrived`);
     }
@@ -366,13 +387,21 @@ function syncActors(specs: AnimalSpec[]): Promise<void> {
   return syncing;
 }
 
-function applyPrefs(next: Prefs): void {
+function applyPrefs(s: AppState): void {
   const old = prefs;
-  prefs = next;
-  if (old.activity !== next.activity)
-    for (const a of actors)
-      a.pet.idle = activityWeights(a.pack.manifest.behaviour.idle, next.activity);
-  if (old.climb !== next.climb && world) rebuildWorld();
+  const before = effectiveActivity();
+  const wasFocus = focus.phase;
+  prefs = s.prefs;
+  system = s.system;
+  focus = s.focus;
+  const level = effectiveActivity();
+  if (before !== level)
+    for (const a of actors) a.pet.idle = activityWeights(a.pack.manifest.behaviour.idle, level);
+  if (old.climb !== prefs.climb && world) rebuildWorld();
+  loop.minFrameMs = prefs.batterySaver && system.onBattery ? 33 : 0;
+  // Focus over: everyone wakes up.
+  if (wasFocus === 'focus' && focus.phase !== 'focus')
+    for (const a of actors) if (a.pet.mode === 'sleep') poke(a.pet);
 }
 
 function applySize(size: PetSize): void {
@@ -507,15 +536,23 @@ async function boot(): Promise<void> {
     resize();
     log('info', 'world', `World bounds updated (display ${d.displayId})`, JSON.stringify(world));
   });
+  bridge.on('world:say', ({ icon }) => {
+    actors.forEach((a, i) =>
+      setTimeout(() => {
+        if (a.pet.mode === 'sleep' && icon !== 'heart') poke(a.pet);
+        say(a, icon, 5);
+      }, i * 400),
+    );
+  });
   bridge.on('world:platforms', (list) => {
     surfaces = list;
     rebuildWorld();
   });
   surfaces = await bridge.invoke('world:get-platforms');
   rebuildWorld();
-  applyPrefs(s0.prefs);
+  applyPrefs(s0);
   bridge.on('app:state', (s: AppState) => {
-    applyPrefs(s.prefs);
+    applyPrefs(s);
     if (s.paused !== paused) applyPaused(s.paused);
     applySize(s.petSize);
     void syncActors(s.animals);

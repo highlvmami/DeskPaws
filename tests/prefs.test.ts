@@ -15,3 +15,19 @@ describe('prefs', () => {
     expect(lively.walk! / lively.sit!).toBeGreaterThan(2);
   });
 });
+
+describe('system', () => {
+  it('night wraps around midnight', async () => {
+    const { isNight } = await import('@core/system');
+    expect(isNight(new Date(2026, 0, 1, 23, 30))).toBe(true);
+    expect(isNight(new Date(2026, 0, 1, 3))).toBe(true);
+    expect(isNight(new Date(2026, 0, 1, 12))).toBe(false);
+  });
+  it('busy needs a few hot samples and a few cool ones to clear', async () => {
+    const { nextBusy } = await import('@core/system');
+    expect(nextBusy(false, [0.9, 0.95])).toBe(false);
+    expect(nextBusy(false, [0.9, 0.95, 0.9])).toBe(true);
+    expect(nextBusy(true, [0.9, 0.5, 0.4])).toBe(true);
+    expect(nextBusy(true, [0.5, 0.5, 0.4])).toBe(false);
+  });
+});

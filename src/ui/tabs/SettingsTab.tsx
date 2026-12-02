@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SUPPORTED_LANGUAGES, type Language } from '@core/i18n';
 import { PET_SIZES, type PetSize } from '@core/pack';
-import { ACTIVITY, DEFAULT_PREFS, SHORTCUTS, THEMES, type Prefs } from '@core/prefs';
+import { ACTIVITY, DEFAULT_PREFS, SHORTCUTS, THEMES, WATER_OPTIONS, type Prefs } from '@core/prefs';
 import { bridge } from '../bridge';
 import { useUi } from '../store';
 
@@ -155,6 +155,38 @@ export function SettingsTab() {
         hint={t('settings.careDecayHint')}
       />
 
+      <h3>{t('settings.health')}</h3>
+      <label className="field">
+        <span>{t('settings.water')}</span>
+        <select
+          value={prefs.water}
+          onChange={(e) => set({ water: Number(e.target.value) as Prefs['water'] })}
+        >
+          {WATER_OPTIONS.map((m) => (
+            <option key={m} value={m}>
+              {m ? t('settings.waterEvery', { min: m }) : t('settings.waterOff')}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Toggle
+        label={t('settings.nightMode')}
+        checked={prefs.nightMode}
+        onChange={(v) => set({ nightMode: v })}
+      />
+      <Toggle
+        label={t('settings.quietWhenBusy')}
+        checked={prefs.quietWhenBusy}
+        onChange={(v) => set({ quietWhenBusy: v })}
+      />
+      <Toggle
+        label={t('settings.batterySaver')}
+        checked={prefs.batterySaver}
+        onChange={(v) => set({ batterySaver: v })}
+        hint={t('settings.batterySaverHint')}
+      />
+      <p className="muted small">{t('settings.focusHint')}</p>
+
       <h3>{t('settings.shortcuts')}</h3>
       <Toggle
         label={t('settings.shortcuts')}
@@ -170,6 +202,9 @@ export function SettingsTab() {
         </li>
         <li>
           <kbd>{keyLabel(SHORTCUTS['feed-all'])}</kbd> {t('settings.shortcutFeed')}
+        </li>
+        <li>
+          <kbd>{keyLabel(SHORTCUTS['toggle-focus'])}</kbd> {t('settings.shortcutFocus')}
         </li>
       </ul>
 

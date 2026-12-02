@@ -19,6 +19,7 @@ export const SURFACES = {
       'care:act',
       'settings:set',
       'settings:reset',
+      'focus:toggle',
       'packs:list',
       'log:history',
       'log:clear',
@@ -33,7 +34,7 @@ export const SURFACES = {
   overlay: {
     invoke: ['app:get-state', 'overlay:get-display', 'packs:list', 'world:get-platforms'],
     send: ['log:write', 'overlay:set-interactive', 'world:entities', 'care:petted'],
-    events: ['app:state', 'overlay:display', 'world:platforms'],
+    events: ['app:state', 'overlay:display', 'world:platforms', 'world:say'],
   },
   /** Small vertical quick menu in the bottom-right corner. */
   dock: {

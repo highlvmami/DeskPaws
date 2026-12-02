@@ -9,6 +9,7 @@ import { t } from './i18n';
 import { startWin32Service } from './win32/service';
 import { careAction, careTick, loadAnimals } from './animals';
 import { loadPrefs } from './prefs';
+import { startSystemWatch, toggleFocus } from './system';
 import { registerIpc } from './ipc';
 import { createTray, destroyTray, trayNotice } from './tray';
 import {
@@ -76,6 +77,7 @@ async function start(): Promise<void> {
     log.debug(`Shortcut: ${action}`);
     if (action === 'toggle-pause') setPaused(!appState.get().paused);
     else if (action === 'toggle-control') toggleControlWindow();
+    else if (action === 'toggle-focus') toggleFocus();
     else for (const a of appState.get().animals) careAction(a.id, 'feed');
   });
   const runUpdate = async (): Promise<void> => {
@@ -143,6 +145,7 @@ async function start(): Promise<void> {
     setPaused,
     installUpdate: () => void runUpdate(),
     checkUpdates: () => void checkForUpdate(true),
+    toggleFocus,
     quit: () => {
       markQuitting();
       app.quit();
@@ -156,6 +159,10 @@ async function start(): Promise<void> {
     careTick(1, sleeping);
   }, 60_000).unref();
   createAllOverlays();
+  startSystemWatch({
+    say: (icon) => broadcastToOverlays('world:say', { icon }),
+    notice: (text) => trayNotice(text, () => showControlWindow()),
+  });
   startWin32Service();
   createDock();
   createControlWindow(!startHidden);
