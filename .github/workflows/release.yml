@@ -28,10 +28,23 @@ jobs:
             git tag "$V"
             git push origin "refs/tags/$V"
           fi
-      # Builds the NSIS installer + portable exe and uploads them (and latest.yml) to the
-      # GitHub Release for this tag. Signing is used automatically if CSC_LINK is set.
-      - run: npm run release
+      # Build the NSIS installer + portable exe (signed automatically if CSC_LINK is set).
+      - run: npm run build:app
+      - run: npx electron-builder --win nsis portable --publish never
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+      # Upload everything in one step (avoids two targets racing to create the release).
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          DIR="release/${V#v}"
+          FILES=$(ls "$DIR"/*.exe "$DIR"/*.blockmap "$DIR"/latest.yml 2>/dev/null)
+          if gh release view "$V" >/dev/null 2>&1; then
+            gh release upload "$V" $FILES --clobber
+          else
+            gh release create "$V" $FILES --title "DeskPaws $V" --generate-notes
+          fi
