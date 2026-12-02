@@ -80,14 +80,14 @@ export function removeAnimal(id: string): void {
 
 export function customizeAnimal(
   id: string,
-  change: { color?: string | null; accessory?: Accessory },
+  change: { name?: string; color?: string | null; accessory?: Accessory },
 ): void {
   if (change.accessory && change.accessory !== 'none') {
     if (!appState.get().progress.owned.includes(change.accessory))
       throw new Error('accessory not owned');
   }
   patch(id, (a) => ({ ...a, ...change }));
-  track({ type: 'customize' });
+  if (change.color !== undefined || change.accessory !== undefined) track({ type: 'customize' });
 }
 
 export function careAction(id: string, action: CareAction): void {

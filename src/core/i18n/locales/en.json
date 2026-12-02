@@ -170,7 +170,9 @@
     "customize": "Customize",
     "color": "Colour",
     "resetColor": "Original colour",
-    "accessory": "Accessory"
+    "accessory": "Accessory",
+    "name": "Name",
+    "namePlaceholder": "Give a name"
   },
   "accessory": {
     "none": "None",

@@ -40,7 +40,9 @@ export function App() {
         void bridge.invoke('packs:list').then(useUi.getState().setPacks);
       }),
       bridge.on('ui:navigate', ({ tab }) => {
-        if ((TAB_IDS as readonly string[]).includes(tab)) useUi.getState().setTab(tab as TabId);
+        if (tab === 'add-animal') useUi.getState().setPicking(true);
+        else if ((TAB_IDS as readonly string[]).includes(tab))
+          useUi.getState().setTab(tab as TabId);
       }),
       bridge.on('app:state', (st) => {
         useUi.getState().setApp(st);

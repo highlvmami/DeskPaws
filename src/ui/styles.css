@@ -838,3 +838,11 @@ kbd {
   display: flex;
   gap: 12px;
 }
+.name-input {
+  width: 110px;
+  font: 12px var(--font-ui);
+  background: var(--panel-2);
+  color: var(--text);
+  border: var(--px) solid var(--line);
+  padding: 2px 4px;
+}

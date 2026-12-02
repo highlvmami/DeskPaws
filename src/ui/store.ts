@@ -33,6 +33,8 @@ interface UiStore {
   packs: AnimalPack[];
   displays: DisplayEntities[];
   tab: TabId;
+  picking: boolean;
+  setPicking(p: boolean): void;
   theme: Theme;
   language: Language;
 
@@ -70,6 +72,8 @@ export const useUi = create<UiStore>((set) => ({
   packs: [],
   displays: [],
   tab: 'logs',
+  picking: false,
+  setPicking: (picking) => set({ picking }),
   theme: 'dark',
   language: 'tr',
 

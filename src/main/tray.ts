@@ -14,6 +14,7 @@ export interface TrayActions {
   checkUpdates(): void;
   toggleFocus(): void;
   takePhoto(): void;
+  addAnimal(): void;
   quit(): void;
 }
 
@@ -26,7 +27,6 @@ export function createTray(actions: TrayActions): Tray {
     if (!tray) return;
     const s = appState.get();
     const visible = !!getControlWindow()?.isVisible();
-    const soon = ` ${t('tray.comingSoon')}`;
     const template: MenuItemConstructorOptions[] = [
       { label: visible ? t('tray.hide') : t('tray.show'), click: () => toggleControlWindow() },
       {
@@ -40,7 +40,7 @@ export function createTray(actions: TrayActions): Tray {
         click: () => actions.toggleFocus(),
       },
       { label: t('tray.photo'), click: () => actions.takePhoto() },
-      { label: t('tray.addAnimal') + soon, enabled: false },
+      { label: t('tray.addAnimal'), click: () => actions.addAnimal() },
       s.update
         ? { label: t('tray.updateTo', { version: s.update }), click: () => actions.installUpdate() }
         : { label: t('tray.checkUpdates'), click: () => actions.checkUpdates() },

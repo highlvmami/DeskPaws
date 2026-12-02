@@ -28,6 +28,8 @@ export const animalSpecSchema = z.object({
   id: z.string().regex(/^[a-z0-9]{4,24}$/),
   species: z.string().regex(/^[a-z0-9-]{1,32}$/),
   variant: z.string().regex(/^[a-z0-9-]{1,32}$/),
+  /** A name the user gave the animal. */
+  name: z.string().trim().max(20).optional(),
   /** Custom fur colour (overrides the variant's fur), if any. */
   color: hexColor.nullable().optional(),
   accessory: z.enum(ACCESSORIES).optional(),
@@ -106,6 +108,7 @@ export const invokeChannels = {
   'animals:customize': {
     req: z.object({
       id: animalSpecSchema.shape.id,
+      name: z.string().trim().max(20).optional(),
       color: hexColor.nullable().optional(),
       accessory: z.enum(ACCESSORIES).optional(),
     }),

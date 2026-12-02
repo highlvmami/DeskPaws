@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MAX_ANIMALS } from '@core/ipc';
 import { useUi } from '../store';
@@ -9,7 +8,8 @@ export function AnimalList() {
   const { t } = useTranslation();
   const displays = useUi((s) => s.displays);
   const count = useUi((s) => s.app?.animals.length ?? 0);
-  const [picking, setPicking] = useState(false);
+  const picking = useUi((s) => s.picking);
+  const setPicking = useUi((s) => s.setPicking);
   const all = displays.flatMap((d) => d.entities.map((e) => ({ ...e, displayId: d.displayId })));
 
   return (

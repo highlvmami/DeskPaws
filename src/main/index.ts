@@ -150,6 +150,10 @@ async function start(): Promise<void> {
     checkUpdates: () => void checkForUpdate(true),
     toggleFocus,
     takePhoto: () => void takePhoto(),
+    addAnimal: () => {
+      showControlWindow();
+      getControlWindow()?.webContents.send('ui:navigate', { tab: 'add-animal' });
+    },
     quit: () => {
       markQuitting();
       app.quit();

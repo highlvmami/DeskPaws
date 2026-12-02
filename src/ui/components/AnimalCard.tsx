@@ -98,7 +98,11 @@ function CarePanel({ spec }: { spec: AnimalSpec }) {
   const owned = useUi((s) => s.app?.progress.owned) ?? [];
   const act = (action: CareAction): void =>
     void bridge.invoke('care:act', { id: spec.id, action }).then(useUi.getState().setApp);
-  const customize = (change: { color?: string | null; accessory?: Accessory }): void =>
+  const customize = (change: {
+    name?: string;
+    color?: string | null;
+    accessory?: Accessory;
+  }): void =>
     void bridge
       .invoke('animals:customize', { id: spec.id, ...change })
       .then(useUi.getState().setApp);
@@ -122,6 +126,22 @@ function CarePanel({ spec }: { spec: AnimalSpec }) {
       </div>
       {open && (
         <div className="customize">
+          <label className="small">
+            {t('care.name')}{' '}
+            <input
+              className="name-input"
+              defaultValue={spec.name ?? ''}
+              maxLength={20}
+              placeholder={t('care.namePlaceholder')}
+              onBlur={(e) => {
+                if (e.target.value.trim() !== (spec.name ?? ''))
+                  customize({ name: e.target.value });
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.currentTarget.blur();
+              }}
+            />
+          </label>
           <label className="small">
             {t('care.color')}{' '}
             <input
@@ -161,7 +181,7 @@ export function AnimalCard({ entity, displayId }: { entity: EntitySnapshot; disp
   const stateKey = (STATE_KEYS as readonly string[]).includes(entity.state) ? entity.state : 'idle';
   const lang = i18n.language === 'en' ? 'en' : 'tr';
   const variant = pack?.manifest.variants.find((v) => v.id === entity.name);
-  const name = variant ? variant.name[lang] : entity.name;
+  const name = spec?.name || (variant ? variant.name[lang] : entity.name);
   const kind = pack ? pack.manifest.name[lang] : entity.kind;
 
   return (
