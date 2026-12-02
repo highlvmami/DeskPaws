@@ -8,6 +8,24 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.8.0',
+    date: '2026-12-03',
+    tr: [
+      'Yeni hayvanlar: penguen, kertenkele ve ejderha.',
+      'Müzik çalınca hayvanlar dans eder, nota saçar.',
+      'Windows bildirimi gelince köşeye en yakın hayvan dönüp bakar (içerik asla okunmaz).',
+      'Hayvan Paketleri sekmesi: tek dosyalık paket ekle, dışa aktar, kaldır.',
+      'Hayvanlara isim ver; tepsi menüsünden hızlıca hayvan ekle.',
+    ],
+    en: [
+      'New animals: penguin, lizard and dragon.',
+      'Animals dance and toss notes while music plays.',
+      'When a Windows notification pops up, the nearest animal turns to look (content is never read).',
+      'Animal Packs tab: import, export and remove single-file packs.',
+      'Name your animals; add one quickly from the tray menu.',
+    ],
+  },
+  {
     version: '0.7.1',
     date: '2026-12-03',
     tr: ['Ayarlar sekmesi düzeltildi: tam genişlik ve temaya uyan kaydırma çubuğu.'],

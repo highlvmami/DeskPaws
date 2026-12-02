@@ -31,14 +31,16 @@ oturup etrafına bakar, yalanır, kıvrılıp uyur (üstünde küçük "z"ler u�
 yatıp atlar. Tutup kaldırınca ensesinden sallanır, yüksekten bıraksan bile dört ayağının üstüne düşer.
 Uyurken tıklarsan uyanır, değilse sevinçle zıplar.
 
-### 🐶 🐭 Köpekler ve fareler
+### 🐶 🐧 🐉 Bütün ekip
 
 <p align="center">
-  <img src="docs/images/friends.png" alt="Köpekler (golden, beagle, husky, shiba) ve fareler" width="100%" />
+  <img src="docs/images/friends.png" alt="Köpek, fare, kuş, yılan, tavşan, tilki, panda, hayalet, kaplumbağa, penguen, kertenkele ve ejderha" width="100%" />
 </p>
 
-Kontrol panelindeki **+ Hayvan Ekle** ile 6 hayvana kadar kalabalık bir masaüstü kurabilirsin: köpekler
-(golden, beagle, siyah labrador, husky, shiba) ve fareler (gri, beyaz, kahverengi). Birbirleriyle
+Kontrol panelindeki (ya da tepsideki) **Hayvan Ekle** ile 6 hayvana kadar kalabalık bir masaüstü kurabilirsin:
+köpek, fare, kuş, yılan, tavşan, tilki, panda, hayalet, kaplumbağa, penguen, kertenkele ve ejderha; her
+birinin birkaç renk çeşidi var ve hepsine isim verebilirsin. **Hayvan Paketleri** sekmesinden tek dosyalık
+paketlerle yeni hayvan ekleyip paylaşabilirsin. Birbirleriyle
 karşılaşınca kedi fareye pusu kurar, fare kaçar; köpek kediyi kovalar, kedi bir pencerenin üstüne
 sıçrar; aynı türden ikisi buluşunca oturup kalp gönderir.
 
@@ -54,7 +56,7 @@ pencereyi sürüklersen onlar da birlikte gider.
 - 🧸 **Sürükle, fırlat, sev.** Tut-bırak, fırlatma, tıklayınca türe özel tepki.
 - 🍙 **Bakım.** Açlık, mutluluk ve enerji; besle, oyna, uyut. Aksesuar ve renk özelleştirme.
 - 🍅 **Odak modu.** Pomodoro süresince hayvanlar sessizce uyur, mola gelince haber verir.
-- 🌙 **Bilgisayarı fark eder.** Gece uyur, pil azalınca yorulur, müzik çalınca dans eder (isteğe bağlı).
+- 🌙 **Bilgisayarı fark eder.** Gece uyur, pil azalınca yorulur, müzik çalınca dans eder, bildirim gelince köşeye bakar (isteğe bağlı).
 - 🎛️ **Hızlı menü.** Sağ alt köşede, üstüne gelene kadar neredeyse görünmeyen küçük dikey menü.
 - 🔒 **Gizlilik önce.** Telemetri yok; ses, bildirim içeriği ve ekran hiçbir yere kaydedilmez.
 
