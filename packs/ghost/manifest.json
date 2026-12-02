@@ -1,0 +1,102 @@
+{
+  "id": "ghost",
+  "version": 1,
+  "name": {
+    "tr": "Hayalet",
+    "en": "Ghost"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 18,
+    "height": 20
+  },
+  "tuning": {
+    "walkSpeed": 34,
+    "runSpeed": 120,
+    "jumpHeight": 200,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 5,
+      "run": 1,
+      "sit": 2,
+      "sleep": 1,
+      "groom": 2,
+      "look": 3,
+      "stretch": 1,
+      "jump": 3,
+      "pounce": 2
+    }
+  },
+  "variants": [
+    {
+      "id": "classic",
+      "name": {
+        "tr": "Klasik",
+        "en": "Classic"
+      },
+      "palette": {
+        "o": "#3a3150",
+        "b": "#f4f4ffe6",
+        "d": "#cfd0eee6",
+        "l": "#ffffff",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "k": "#5a2a40"
+      }
+    },
+    {
+      "id": "mint",
+      "name": {
+        "tr": "Nane",
+        "en": "Mint"
+      },
+      "palette": {
+        "o": "#3a3150",
+        "b": "#c4f5e2e6",
+        "d": "#97d9c0e6",
+        "l": "#ffffff",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "k": "#5a2a40"
+      }
+    },
+    {
+      "id": "pink",
+      "name": {
+        "tr": "Pembe",
+        "en": "Pink"
+      },
+      "palette": {
+        "o": "#3a3150",
+        "b": "#ffd0e8e6",
+        "d": "#efa6cae6",
+        "l": "#ffffff",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "k": "#5a2a40"
+      }
+    },
+    {
+      "id": "pumpkin",
+      "name": {
+        "tr": "Balkabağı",
+        "en": "Pumpkin"
+      },
+      "palette": {
+        "o": "#3a3150",
+        "b": "#ffb35ce6",
+        "d": "#e08a30e6",
+        "l": "#ffe0a8",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "k": "#5a2a40"
+      }
+    }
+  ]
+}

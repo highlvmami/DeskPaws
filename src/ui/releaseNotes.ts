@@ -8,6 +8,22 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.6.0',
+    date: '2026-12-03',
+    tr: [
+      'Yeni hayvanlar: tavşan, tilki, panda, hayalet ve kaplumbağa.',
+      'Tilki tavşanı, kedi kuşu kovalar.',
+      'Hava efektleri: mevsime göre kar, çiçek yaprakları ya da sonbahar yaprakları; istersen yağmur.',
+      'Mevsimlik: Noel şapkası aksesuarı ve balkabağı hayalet.',
+    ],
+    en: [
+      'New animals: rabbit, fox, panda, ghost and turtle.',
+      'Foxes chase rabbits, cats chase birds.',
+      'Weather: snow, petals or autumn leaves by season; rain if you like.',
+      'Seasonal: Santa hat accessory and a pumpkin ghost.',
+    ],
+  },
+  {
     version: '0.5.0',
     date: '2026-12-03',
     tr: [

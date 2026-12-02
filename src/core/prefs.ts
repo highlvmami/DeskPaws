@@ -33,7 +33,10 @@ const fields = {
   quietWhenBusy: z.boolean(),
   /** Water reminder every N minutes (0 = off). */
   water: z.union([z.literal(0), z.literal(30), z.literal(60), z.literal(90)]),
+  /** Ambient weather on the desktop. 'season' follows the calendar. */
+  weather: z.enum(['off', 'season', 'snow', 'rain', 'leaves', 'petals']),
 };
+export const WEATHER_OPTIONS = ['off', 'season', 'snow', 'rain', 'leaves', 'petals'] as const;
 export const WATER_OPTIONS = [0, 30, 60, 90] as const;
 
 const DEFAULTS = {
@@ -50,6 +53,7 @@ const DEFAULTS = {
   nightMode: true,
   quietWhenBusy: true,
   water: 60,
+  weather: 'season',
 } as const;
 
 /** Partial update sent from the settings tab. */

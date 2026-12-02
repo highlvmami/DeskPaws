@@ -109,7 +109,14 @@
     "nightMode": "Night mode (sleepy 23:00–07:00)",
     "quietWhenBusy": "Keep quiet while the computer is busy",
     "focusHint": "Focus mode: 25 minutes of work, 5 minutes break. Animals sleep while you focus. Shortcut: Ctrl+Alt+O.",
-    "shortcutFocus": "Start / stop focus mode"
+    "shortcutFocus": "Start / stop focus mode",
+    "weather": "Weather",
+    "weatherOff": "Off",
+    "weatherSeason": "By season",
+    "weatherSnow": "Snow",
+    "weatherRain": "Rain",
+    "weatherLeaves": "Leaves",
+    "weatherPetals": "Petals"
   },
   "logs": {
     "search": "Search logs…",
@@ -168,6 +175,7 @@
     "hat": "Hat",
     "crown": "Crown",
     "flower": "Flower",
-    "glasses": "Glasses"
+    "glasses": "Glasses",
+    "santa": "Santa hat"
   }
 }

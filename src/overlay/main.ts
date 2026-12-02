@@ -30,6 +30,7 @@ import { bakePack } from './art';
 import { bridge, log } from './bridge';
 import { GameLoop } from './loop';
 import { Particles } from './particles';
+import { seasonalWeather, Weather } from './weather';
 
 /** Logical pixels per sprite pixel: classic 3, mini 2 (Settings → Animal size). */
 let scale = PET_SCALE.classic;
@@ -64,6 +65,7 @@ let animTime = 0;
 let interactive = false;
 let paused = false;
 const particles = new Particles();
+const weather = new Weather();
 const rng = createRng((Date.now() ^ 0x5eed) >>> 0);
 
 // Drag state
@@ -115,6 +117,7 @@ let socialTimer = 0;
 
 function update(dt: number): void {
   particles.update(dt);
+  weather.update(dt, window.innerWidth, window.innerHeight, rng.next);
   animTime += dt;
   socialTimer -= dt;
   if (socialTimer <= 0 && actors.length > 1 && prefs.social && !quiet()) {
@@ -310,6 +313,7 @@ function render(alpha: number): void {
     if (pet.mode === 'sleep') drawZzz(x + (pet.facing * pet.body.width) / 3, headY, dpr, px);
   }
   particles.draw(ctx, dpr, px);
+  weather.draw(ctx, dpr, px);
 }
 
 function drawAccessory(
@@ -398,7 +402,16 @@ function applyPrefs(s: AppState): void {
   if (before !== level)
     for (const a of actors) a.pet.idle = activityWeights(a.pack.manifest.behaviour.idle, level);
   if (old.climb !== prefs.climb && world) rebuildWorld();
-  loop.minFrameMs = prefs.batterySaver && system.onBattery ? 33 : 0;
+  const saving = prefs.batterySaver && system.onBattery;
+  loop.minFrameMs = saving ? 33 : 0;
+  weather.density = saving ? 0.5 : 1;
+  weather.set(
+    prefs.weather === 'off'
+      ? null
+      : prefs.weather === 'season'
+        ? seasonalWeather(new Date().getMonth())
+        : prefs.weather,
+  );
   // Focus over: everyone wakes up.
   if (wasFocus === 'focus' && focus.phase !== 'focus')
     for (const a of actors) if (a.pet.mode === 'sleep') poke(a.pet);

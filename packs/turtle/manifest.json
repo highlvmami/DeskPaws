@@ -1,0 +1,91 @@
+{
+  "id": "turtle",
+  "version": 1,
+  "name": {
+    "tr": "Kaplumbağa",
+    "en": "Turtle"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 22,
+    "height": 14
+  },
+  "tuning": {
+    "walkSpeed": 14,
+    "runSpeed": 40,
+    "jumpHeight": 30,
+    "landsOnFeet": false
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 4,
+      "run": 1,
+      "sit": 3,
+      "sleep": 3,
+      "groom": 1,
+      "look": 3,
+      "stretch": 1,
+      "jump": 0,
+      "pounce": 0
+    }
+  },
+  "variants": [
+    {
+      "id": "green",
+      "name": {
+        "tr": "Yeşil",
+        "en": "Green"
+      },
+      "palette": {
+        "o": "#2a2a22",
+        "b": "#9ccf6a",
+        "d": "#73a64a",
+        "k": "#6b8f3a",
+        "q": "#8fb556",
+        "s": "#4e6a2a",
+        "l": "#f2e6b8",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "brown",
+      "name": {
+        "tr": "Kahverengi",
+        "en": "Brown"
+      },
+      "palette": {
+        "o": "#2a2a22",
+        "b": "#c9b07a",
+        "d": "#a68d5a",
+        "k": "#8a5a32",
+        "q": "#a8774a",
+        "s": "#5e3c20",
+        "l": "#f2e6b8",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "sea",
+      "name": {
+        "tr": "Deniz",
+        "en": "Sea"
+      },
+      "palette": {
+        "o": "#2a2a22",
+        "b": "#b8d6c4",
+        "d": "#8fb4a0",
+        "k": "#3f7f8a",
+        "q": "#5aa0a8",
+        "s": "#2a5a62",
+        "l": "#f2e6b8",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3"
+      }
+    }
+  ]
+}

@@ -29,7 +29,7 @@ describe('care', () => {
     expect(pal.o).toBe(v.palette.o);
     expect(pal.e).toBe(v.palette.e);
   });
-  it.each(['cat', 'dog', 'mouse', 'bird', 'snake', 'rabbit', 'fox', 'panda'])(
+  it.each(['cat', 'dog', 'mouse', 'bird', 'snake', 'rabbit', 'fox', 'panda', 'ghost', 'turtle'])(
     '%s has a head anchor in every idle frame',
     (id) => {
       const pack = parsePack(read(id, 'manifest.json'), read(id, 'sprites.json'));

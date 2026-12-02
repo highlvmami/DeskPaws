@@ -5,7 +5,7 @@ import type { PixelArt } from './pixelArt';
  * Small pixel accessories drawn on top of an animal. Sprites face right; each accessory is
  * placed relative to the head anchor of the current frame (found from the eye pixels).
  */
-export const ACCESSORIES = ['none', 'bow', 'hat', 'crown', 'flower', 'glasses'] as const;
+export const ACCESSORIES = ['none', 'bow', 'hat', 'crown', 'flower', 'glasses', 'santa'] as const;
 export type Accessory = (typeof ACCESSORIES)[number];
 
 interface AccessoryArt extends PixelArt {
@@ -44,6 +44,13 @@ export const ACCESSORY_ART: Record<Exclude<Accessory, 'none'>, AccessoryArt> = {
     on: 'top',
     dx: -3,
     dy: -3,
+  },
+  santa: {
+    palette: { o: O, r: '#e83a4a', d: '#b8243a', w: '#ffffff' },
+    pixels: ['.....ow', '...oorw', '..orrdo', '.orrrdo', 'owwwwwwo'],
+    on: 'top',
+    dx: -4,
+    dy: -4,
   },
   glasses: {
     palette: { o: '#141019', l: '#6bd0ff' },

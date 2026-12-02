@@ -2,7 +2,15 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SUPPORTED_LANGUAGES, type Language } from '@core/i18n';
 import { PET_SIZES, type PetSize } from '@core/pack';
-import { ACTIVITY, DEFAULT_PREFS, SHORTCUTS, THEMES, WATER_OPTIONS, type Prefs } from '@core/prefs';
+import {
+  ACTIVITY,
+  DEFAULT_PREFS,
+  SHORTCUTS,
+  THEMES,
+  WATER_OPTIONS,
+  WEATHER_OPTIONS,
+  type Prefs,
+} from '@core/prefs';
 import { bridge } from '../bridge';
 import { useUi } from '../store';
 
@@ -131,6 +139,19 @@ export function SettingsTab() {
         options={ACTIVITY.map((id) => ({ id, text: t(`settings.activity${cap(id)}`) }))}
         onChange={(activity) => set({ activity })}
       />
+      <label className="field">
+        <span>{t('settings.weather')}</span>
+        <select
+          value={prefs.weather}
+          onChange={(e) => set({ weather: e.target.value as Prefs['weather'] })}
+        >
+          {WEATHER_OPTIONS.map((w) => (
+            <option key={w} value={w}>
+              {t(`settings.weather${w[0]!.toUpperCase()}${w.slice(1)}`)}
+            </option>
+          ))}
+        </select>
+      </label>
       <Toggle
         label={t('settings.climb')}
         checked={prefs.climb}

@@ -1164,7 +1164,382 @@ function defineSnake() {
   ]);
 }
 
-const CRITTERS = { bird: defineBird, snake: defineSnake };
+// ---------------------------------------------------------------------------------------------
+// Ghost: a floating sheet with a wavy hem. Letters: o b d l e w m (blush) k (mouth inside)
+function drawGhost(p) {
+  const g = new Grid();
+  const { cx = 16, top = 9, h = 17, w = 7, wave = 0, lean = 0 } = p;
+  const bottom = top + h;
+  // Head dome + body; the body leans with movement.
+  g.ellipse(cx, top + w * 0.95, w, w, 'b', 'body');
+  for (let y = Math.round(top + w); y <= bottom - 2; y++) {
+    const t = (y - top - w) / Math.max(1, bottom - top - w);
+    const half = w + t * 1.2;
+    const sx = cx - lean * t * 3;
+    g.rect(sx - half, y, sx + half, y, 'b', 'body');
+  }
+  // Wavy hem: scallops that move with `wave`.
+  const hx = cx - lean * 3;
+  for (let x = Math.round(hx - w - 1); x <= Math.round(hx + w + 1); x++) {
+    const d = Math.sin((x - hx) * 1.1 + wave) * 1.2;
+    for (let y = bottom - 2; y <= bottom + d; y++) g.set(x, y, 'b', 'body');
+  }
+  // Little arms
+  if (p.arms !== 'none') {
+    const up = p.arms === 'up' ? -4 : p.arms === 'wave' ? -2 : 1;
+    g.line(
+      [
+        [cx - w + 0.5, top + w + 3],
+        [cx - w - 2.5, top + w + 3 + up],
+      ],
+      0.8,
+      'b',
+      'arm',
+    );
+    g.line(
+      [
+        [cx + w - 0.5, top + w + 3],
+        [cx + w + 2.5, top + w + 3 + (p.arms === 'wave' ? 1 : up)],
+      ],
+      0.8,
+      'b',
+      'arm',
+    );
+  }
+  // Shade on the back side, highlight on the head.
+  g.paint((x, y, part) => (part === 'body' && x <= cx - w * 0.45 && y > top + w ? 'd' : null), 'b');
+  g.set(cx + 2, top + 2, 'l');
+  g.set(cx + 3, top + 3, 'l');
+  // Face (faces right)
+  const ey = Math.round(top + w - 0.5);
+  const e1 = Math.round(cx + 0.5);
+  const e2 = Math.round(cx + 4);
+  const eyes = p.eyes ?? 'open';
+  for (const ex of [e1, e2]) {
+    if (eyes === 'closed' || eyes === 'blink') {
+      g.set(ex - 1, ey + 1, 'e');
+      g.set(ex, ey + 1, 'e');
+    } else if (eyes === 'dizzy') {
+      g.set(ex - 1, ey, 'e');
+      g.set(ex, ey + 1, 'e');
+      g.set(ex - 1, ey + 1, 'e');
+      g.set(ex, ey, 'e');
+    } else {
+      const ox = eyes === 'left' ? -1 : 0;
+      const oy = eyes === 'up' ? -1 : 0;
+      g.set(ex + ox, ey + oy, 'e');
+      g.set(ex + ox, ey + 1 + oy, 'e');
+      if (eyes === 'wide') {
+        g.set(ex - 1 + ox, ey + oy, 'e');
+        g.set(ex - 1 + ox, ey + 1 + oy, 'e');
+        g.set(ex - 1 + ox, ey + oy, 'w');
+      }
+    }
+  }
+  const mouth = p.mouth ?? 'smile';
+  const mx = Math.round(cx + 2.2);
+  if (mouth === 'open' || mouth === 'boo') {
+    g.rect(mx, ey + 3, mx + 1, ey + (mouth === 'boo' ? 5 : 4), 'k', 'mouth');
+  } else {
+    g.set(mx, ey + 3, 'e');
+    g.set(mx + 1, ey + 3, 'e');
+  }
+  g.set(e1 - 2, ey + 2, 'm');
+  g.set(e2 + 1, ey + 2, 'm');
+  g.outline();
+  return g.rows();
+}
+
+function defineGhost() {
+  DRAW = drawGhost;
+  const f = (o = {}) => o;
+  add(
+    'idle',
+    4,
+    [0, 1, 2, 3].map((k) =>
+      f({ top: 9 + [0, -1, -1.5, -1][k], wave: k * 0.8, eyes: k === 2 ? 'blink' : 'open' }),
+    ),
+  );
+  add(
+    'walk',
+    8,
+    [0, 1, 2, 3, 4, 5].map((k) => f({ top: 9 - (k % 3 === 1 ? 1 : 0), wave: k * 1.05, lean: 0.4 })),
+  );
+  add(
+    'run',
+    12,
+    [0, 1, 2, 3, 4, 5].map((k) =>
+      f({ top: 9, wave: k * 1.05, lean: 1, arms: 'none', eyes: 'wide' }),
+    ),
+  );
+  add('sit', 2, [f({ top: 12, h: 15, wave: 0 }), f({ top: 12, h: 15, wave: 0.6 })]);
+  add(
+    'sleep',
+    2,
+    [0, 1, 2, 3].map((k) =>
+      f({ top: 15 + (k % 2) * 0.5, h: 12, w: 7.5, wave: k * 0.4, eyes: 'closed', arms: 'none' }),
+    ),
+  );
+  add(
+    'groom',
+    4,
+    [0, 1, 2, 3].map((k) => f({ top: 11, h: 16, arms: k % 2 ? 'wave' : 'down', wave: k })),
+  );
+  add('look', 2, [
+    f({ top: 10 }),
+    f({ top: 10, eyes: 'left' }),
+    f({ top: 10, eyes: 'up' }),
+    f({ top: 10, eyes: 'wide' }),
+  ]);
+  add(
+    'stretch',
+    3,
+    [
+      f({ top: 12, h: 15 }),
+      f({ top: 6, h: 20, arms: 'up' }),
+      f({ top: 5, h: 21, arms: 'up', eyes: 'closed' }),
+      f({ top: 9 }),
+    ],
+    false,
+  );
+  add(
+    'pounce',
+    8,
+    [
+      f({ top: 13, h: 14, eyes: 'wide' }),
+      f({ top: 14, h: 13, eyes: 'wide' }),
+      f({ top: 7, h: 19, arms: 'up', mouth: 'boo', lean: 0.8 }),
+      f({ top: 9 }),
+    ],
+    false,
+  );
+  add(
+    'jump',
+    8,
+    [
+      f({ top: 13, h: 14 }),
+      f({ top: 14, h: 13 }),
+      f({ top: 6, h: 20, arms: 'up', eyes: 'wide' }),
+      f({ top: 6, h: 20, arms: 'up', eyes: 'wide', wave: 1 }),
+      f({ top: 8, h: 18, arms: 'wave' }),
+      f({ top: 8, h: 18, arms: 'wave', wave: 1 }),
+    ],
+    false,
+  );
+  add(
+    'fall',
+    8,
+    [0, 1, 2, 3].map((k) =>
+      f({ top: 7, h: 19, arms: 'up', eyes: 'wide', mouth: 'open', wave: k * 1.4 }),
+    ),
+  );
+  add('land', 10, [f({ top: 13, h: 14 }), f({ top: 9 })], false);
+  add(
+    'climb',
+    8,
+    [0, 1, 2, 3].map((k) => f({ top: 7, h: 19, arms: k % 2 ? 'up' : 'wave', wave: k })),
+  );
+  add(
+    'dizzy',
+    6,
+    [0, 1, 2].map((k) => f({ top: 10, eyes: 'dizzy', wave: k * 2, lean: k === 1 ? 0.3 : -0.3 })),
+  );
+  add(
+    'held',
+    4,
+    [0, 1, 2].map((k) =>
+      f({
+        top: 6,
+        h: 19,
+        arms: 'up',
+        eyes: k === 1 ? 'wide' : 'open',
+        mouth: 'open',
+        wave: k * 1.5,
+      }),
+    ),
+  );
+  add('eat', 4, [
+    f({ top: 10 }),
+    f({ top: 11, mouth: 'open' }),
+    f({ top: 11 }),
+    f({ top: 10, mouth: 'open' }),
+  ]);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Turtle: shell dome with a head and four stubby legs. Letters: o b (skin) d (skin shade)
+// k (shell) q (shell plates) s (shell rim) e w m l (belly)
+function drawTurtle(p) {
+  const g = new Grid();
+  const { bob = 0, head = 'out', legs = 0, eyes = 'open', tilt = 0, flip = false } = p;
+  const by = 22 + bob;
+  const cx = 15;
+  const legY = flip ? by - 9 : 28;
+  // legs (far ones first)
+  if (!p.hide) {
+    for (const [lx, far, ph] of [
+      [10, true, 0],
+      [19, true, 1],
+      [12, false, 1],
+      [21, false, 0],
+    ]) {
+      const step = legs ? Math.sin(legs + ph * Math.PI) * 1.2 : 0;
+      g.line(
+        [
+          [lx + step * 0.3, by + 3],
+          [lx + step, legY],
+        ],
+        1.1,
+        far ? 'd' : 'b',
+        'leg',
+      );
+    }
+  }
+  // head + neck
+  if (head !== 'in') {
+    const hx = head === 'up' ? 25 : head === 'long' ? 27 : 25.5;
+    const hy = head === 'up' ? by - 6 : by - 2 + (head === 'down' ? 3 : 0);
+    g.line(
+      [
+        [21, by],
+        [hx - 1.5, hy + 1],
+      ],
+      1.6,
+      'b',
+      'neck',
+    );
+    g.ellipse(hx, hy, 3, 2.4, 'b', 'head');
+    const ey = Math.round(hy - 0.8);
+    const ex = Math.round(hx + 0.8);
+    if (eyes === 'closed') {
+      g.set(ex, ey + 1, 'e');
+      g.set(ex + 1, ey + 1, 'e');
+    } else {
+      g.set(ex, ey, 'e');
+      g.set(ex, ey + 1, 'e');
+      if (eyes === 'wide') g.set(ex - 1, ey, 'w');
+      if (eyes === 'dizzy') g.set(ex + 1, ey + 1, 'e');
+    }
+    g.set(Math.round(hx + 2), Math.round(hy + 1), p.mouth === 'open' ? 'm' : 'o');
+  }
+  // tail
+  g.tri([7, by + 1], [4, by + 2.5], [7, by + 3], 'b', 'tail');
+  // shell
+  const sy = by - 3 + tilt;
+  g.ellipse(cx, sy, 9, 6.5, 'k', 'shell');
+  g.rect(cx - 9, sy + 2, cx + 9, by + 2, 'k', 'shell');
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) if (y > by + 2 && g.part[y][x] === 'shell') g.c[y][x] = '.';
+  g.rect(cx - 9.5, by + 1, cx + 9.5, by + 2, 's', 'rim');
+  // plates
+  for (const [px, py] of [
+    [cx - 4, sy - 1],
+    [cx + 1, sy - 2],
+    [cx + 5, sy + 1],
+    [cx - 1, sy + 2],
+  ])
+    g.ellipse(px, py, 1.6, 1.2, 'q', 'plate');
+  g.set(cx + 3, sy - 4, 'l');
+  g.set(cx + 4, sy - 4, 'l');
+  if (flip) {
+    // Upside down (held/dizzy): show the belly.
+    g.paint((x, y, part) => (part === 'shell' || part === 'plate' ? 'l' : null), 'kq');
+  }
+  g.outline();
+  return g.rows();
+}
+
+function defineTurtle() {
+  DRAW = drawTurtle;
+  add('idle', 3, [{}, { bob: 0 }, { eyes: 'closed' }, {}]);
+  add(
+    'walk',
+    5,
+    [0, 1, 2, 3, 4, 5].map((k) => ({ legs: k * 1.05, bob: k % 3 === 0 ? -0.4 : 0 })),
+  );
+  add(
+    'run',
+    9,
+    [0, 1, 2, 3, 4, 5].map((k) => ({ legs: k * 1.05, head: 'long', bob: k % 2 ? -0.5 : 0 })),
+  );
+  add('sit', 2, [{ head: 'up' }, { head: 'up', eyes: 'closed' }]);
+  add(
+    'sleep',
+    2,
+    [0, 1, 2, 3].map((k) => ({ head: 'in', hide: true, bob: 2 + (k % 2) * 0.3 })),
+  );
+  add('groom', 3, [
+    { head: 'down' },
+    { head: 'down', mouth: 'open' },
+    { head: 'out' },
+    { head: 'down' },
+  ]);
+  add('look', 2, [{ head: 'up' }, { head: 'long', eyes: 'wide' }, { head: 'up' }, {}]);
+  add(
+    'stretch',
+    3,
+    [{ head: 'long' }, { head: 'long', mouth: 'open' }, { head: 'up', eyes: 'closed' }, {}],
+    false,
+  );
+  add(
+    'pounce',
+    8,
+    [
+      { head: 'in', hide: true, bob: 1 },
+      { head: 'long', eyes: 'wide' },
+      { head: 'long', mouth: 'open' },
+      {},
+    ],
+    false,
+  );
+  add(
+    'jump',
+    8,
+    [
+      { bob: 1 },
+      { bob: 1.5 },
+      { legs: 1, eyes: 'wide' },
+      { legs: 2, eyes: 'wide' },
+      { legs: 1 },
+      { legs: 2 },
+    ],
+    false,
+  );
+  add(
+    'fall',
+    8,
+    [0, 1, 2, 3].map((k) => ({ legs: k * 1.6, eyes: 'wide', mouth: 'open' })),
+  );
+  add('land', 10, [{ bob: 1.5 }, {}], false);
+  add(
+    'climb',
+    6,
+    [0, 1, 2, 3].map((k) => ({ legs: k * 1.6, head: 'up' })),
+  );
+  add(
+    'dizzy',
+    6,
+    [0, 1, 2].map((k) => ({ eyes: 'dizzy', tilt: k - 1 })),
+  );
+  add(
+    'held',
+    4,
+    [0, 1, 2].map((k) => ({
+      head: k === 1 ? 'in' : 'out',
+      legs: k * 2,
+      eyes: 'wide',
+      mouth: k === 2 ? 'open' : 'smile',
+    })),
+  );
+  add('eat', 4, [
+    { head: 'down' },
+    { head: 'down', mouth: 'open' },
+    { head: 'down' },
+    { head: 'down', mouth: 'open' },
+  ]);
+}
+
+const CRITTERS = { bird: defineBird, snake: defineSnake, ghost: defineGhost, turtle: defineTurtle };
 for (const [id, define] of Object.entries(CRITTERS)) {
   for (const k of Object.keys(frames)) delete frames[k];
   for (const k of Object.keys(anim)) delete anim[k];

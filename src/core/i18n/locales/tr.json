@@ -109,7 +109,14 @@
     "nightMode": "Gece modu (23:00–07:00 uykulu)",
     "quietWhenBusy": "Bilgisayar meşgulken sessiz dursunlar",
     "focusHint": "Odak modu: 25 dakika çalışma, 5 dakika mola. Odak sırasında hayvanlar uyur. Kısayol: Ctrl+Alt+O.",
-    "shortcutFocus": "Odak modunu başlat / bitir"
+    "shortcutFocus": "Odak modunu başlat / bitir",
+    "weather": "Hava efekti",
+    "weatherOff": "Kapalı",
+    "weatherSeason": "Mevsime göre",
+    "weatherSnow": "Kar",
+    "weatherRain": "Yağmur",
+    "weatherLeaves": "Yapraklar",
+    "weatherPetals": "Çiçek yaprakları"
   },
   "logs": {
     "search": "Loglarda ara…",
@@ -168,6 +175,7 @@
     "hat": "Şapka",
     "crown": "Taç",
     "flower": "Çiçek",
-    "glasses": "Gözlük"
+    "glasses": "Gözlük",
+    "santa": "Noel şapkası"
   }
 }
