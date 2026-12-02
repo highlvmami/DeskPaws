@@ -1,0 +1,112 @@
+<p align="center">
+  <img src="docs/images/banner.png" alt="DeskPaws — masaüstünde yaşayan pixel-art dostlar" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/highlvmami/DeskPaws/releases/latest"><b>⬇️ Windows için indir</b></a>
+  &nbsp;·&nbsp; <a href="#-neler-yapıyor">Özellikler</a>
+  &nbsp;·&nbsp; <a href="#-yol-haritası">Yol haritası</a>
+  &nbsp;·&nbsp; <a href="PRIVACY.md">Gizlilik</a>
+</p>
+
+---
+
+**DeskPaws** masaüstüne küçük pixel-art dostlar getiren bir Windows uygulaması 🐾
+Görev çubuğunun üstünde dolaşıyorlar, ikonların ve pencerelerin üstüne tırmanıyorlar, sen çalışırken
+yanında uyukluyorlar. Onları sevip besleyebilir, isim verip süsleyebilirsin; asla hastalanmaz ya da kaçmazlar 💛
+
+<p align="center">
+  <img src="docs/images/desktop.png" alt="Masaüstünde dolaşan DeskPaws hayvanları ve sağ alttaki hızlı menü" width="100%" />
+  <br /><sub>Temsili masaüstü sahnesi: hayvanlar zeminde, pencere üstünde ve ikonların arasında. Sağ altta hızlı menü.</sub>
+</p>
+
+## ✨ Neler yapıyor?
+
+- 🏠 **Masaüstünde yaşar.** Şeffaf bir katmanda gezer; hayvanın dışındaki her yer tıklanabilir kalır, masaüstün aynen çalışır.
+- 🪟 **Yükseklik algısı.** Zemin görev çubuğunun üstü; ikonlar ve pencere üst kenarları platform olur. Düşünce yükseklik kadar sevimli bir iniş yapar (asla zarar görmez).
+- 🧸 **Sürükle, fırlat, sev.** Tut-bırak, fırlatma, tıklayınca türe özel tepki.
+- 🍙 **Bakım.** Açlık, mutluluk ve enerji; besle, oyna, uyut. Aksesuar ve renk özelleştirme.
+- 🍅 **Odak modu.** Pomodoro süresince hayvanlar sessizce uyur, mola gelince haber verir.
+- 🌙 **Bilgisayarı fark eder.** Gece uyur, pil azalınca yorulur, müzik çalınca dans eder (isteğe bağlı).
+- 🎛️ **Hızlı menü.** Sağ alt köşede, üstüne gelene kadar neredeyse görünmeyen küçük dikey menü.
+- 🔒 **Gizlilik önce.** Telemetri yok; ses, bildirim içeriği ve ekran hiçbir yere kaydedilmez.
+
+## 🖼️ Ekran görüntüleri
+
+| Kontrol paneli (koyu)                                                                        | Kontrol paneli (açık)                                                        |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| <img src="docs/images/control-dark.png" alt="Koyu temalı kontrol paneli ve renkli loglar" /> | <img src="docs/images/control-light.png" alt="Açık temalı kontrol paneli" /> |
+
+Solda ekrandaki hayvanların canlı kartları, sağda sekmeler: Ayarlar, renkli canlı **Loglar**,
+Hayvan Paketleri, Mağaza, Başarımlar, Galeri, İstatistikler ve Hakkında.
+
+## 🎛️ Hızlı menü
+
+Ekranın sağ alt köşesinde, köşeye çok yakın, koyu ve üstü-altı yuvarlak küçük bir dikey menü durur.
+Fareyle üstüne gelene kadar neredeyse şeffaftır.
+
+|     |                                   |
+| --- | --------------------------------- |
+| 🐾  | Kontrol panelini aç / gizle       |
+| ⏸️  | Hayvanları duraklat / devam ettir |
+| ⚙️  | Ayarlar                           |
+
+## ⬇️ Kurulum
+
+1. [Releases](https://github.com/highlvmami/DeskPaws/releases/latest) sayfasından **`DeskPaws-Setup-x.y.z.exe`** dosyasını indir.
+2. Çift tıkla; kurulum sihirbazı (Türkçe / English) klasör ve kısayol seçmeni ister.
+3. Kurulum bitince DeskPaws açılır, simgesi saatin yanındaki tepside görünür.
+
+Kurmadan denemek istersen **`DeskPaws-Portable-x.y.z.exe`** dosyasını indirip doğrudan çalıştırabilirsin; ayarlar exe'nin yanındaki `data/` klasöründe tutulur.
+
+> [!NOTE]
+> Sürümler henüz dijital olarak imzalı değil. Windows ilk açılışta **"Windows bilgisayarınızı korudu"** diyebilir:
+> **Ek bilgi → Yine de çalıştır** demen yeterli.
+
+## 🗺️ Yol haritası
+
+- [x] **Aşama 1 — İskelet:** şeffaf overlay, tray, tek instance, kontrol paneli, renkli loglar, hızlı menü, kurulum sihirbazı
+- [ ] Aşama 2 — Fizik ve dünya: yerçekimi, zıplama, düşme, sürükle-bırak, fırlatma, gölge
+- [ ] Aşama 3 — Pack sistemi ve ilk gerçek hayvan: 🐱 kedi (5 renk, tüm animasyonlar)
+- [ ] Aşama 4 — Masaüstü ikonları ve pencereler üzerinde gezinme
+- [ ] Aşama 5 — 🐍 yılan, 🐶 köpek, 🐦 kuş, 🐭 fare ve aralarındaki etkileşimler
+- [ ] Aşama 6 — Bakım: açlık/mutluluk/enerji, aksesuarlar, renk özelleştirme, konuşma balonları
+- [ ] Aşama 7 — Tüm ayarlar, kalıcılık, TR/EN, kısayollar
+- [ ] Aşama 8 — Pil, CPU, gece modu, Pomodoro, su hatırlatıcı, müzik, bildirim
+- [ ] Aşama 9 — 🐰 🦊 🐢 🐧 🐼 🐉 👻 🦎 ve mevsimsel hayvanlar, hava efektleri
+- [ ] Aşama 10 — Açılışta başlatma, otomatik güncelleme, Microsoft Store
+- [ ] Aşama 11–13 — Bulut yedek, başarımlar, mağaza, fotoğraf modu, galeri, web sitesi
+
+> Şu an ekranda dolaşan karakter, gerçek hayvanlar gelene kadar yer tutan sevimli **Kutucuk** 📦
+
+## 🛠️ Geliştirme
+
+Gereksinimler: Node.js 22+ ve **npm 11+** (`npm install -g npm@11`).
+
+```bash
+npm install
+npm run dev        # geliştirme modu (canlı yenileme)
+npm test           # birim testleri
+npm run check      # typecheck + lint + test
+npm run build      # Windows kurulum (NSIS) + portable exe → release/
+```
+
+**Yeni sürüm yayınlamak:** `package.json` içindeki sürümü artır, sonra `git tag v0.1.0 && git push --tags`.
+GitHub Actions kurulum ve portable exe'yi derleyip otomatik olarak Releases sayfasına koyar.
+
+Mimari ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
+## 🧩 Kendi hayvanını yap
+
+Her hayvan bir **paket** klasörüdür: `manifest.json` + `palettes.json` + `frames/*.json`. Kareler
+palet harfleriyle çizilmiş metin satırlarıdır (`"."` şeffaf). Kod yok, sadece veri. Ayrıntılı rehber
+Aşama 3 ile birlikte gelecek.
+
+## 🔒 Gizlilik
+
+Telemetri yok. Loglar yalnızca kendi diskinde durur. Bulut ve paylaşım isteğe bağlıdır ve varsayılan
+olarak kapalıdır. Ayrıntılar: [PRIVACY.md](PRIVACY.md)
+
+---
+
+<p align="center"><sub>Tüm pixel-art bu repoda veri olarak çizilmiştir. Kullanılan kütüphaneler: <a href="THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a></sub></p>

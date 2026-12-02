@@ -1,0 +1,107 @@
+/**
+ * Single source of truth for every IPC channel.
+ *
+ * - `invoke` channels: renderer → main request/response (ipcRenderer.invoke / ipcMain.handle)
+ * - `send` channels:   renderer → main fire-and-forget (ipcRenderer.send / ipcMain.on)
+ * - `events`:          main → renderer pushes (webContents.send / ipcRenderer.on)
+ *
+ * Every renderer → main payload has a zod schema and is validated in the main process.
+ * Each preload exposes only the subset its window needs (see SURFACES).
+ */
+import { z } from 'zod';
+import { logWriteSchema, type LogEntry } from './log';
+import { overlayDisplaySchema, type OverlayDisplay } from './geometry';
+
+export const appStateSchema = z.object({
+  paused: z.boolean(),
+  /** Whether the control window is currently visible (UI updates stop when hidden). */
+  controlVisible: z.boolean(),
+  version: z.string(),
+  platform: z.string(),
+});
+export type AppState = z.infer<typeof appStateSchema>;
+
+/** Minimal per-entity snapshot an overlay reports for the control window's live list. */
+export const entitySnapshotSchema = z.object({
+  id: z.string().max(64),
+  kind: z.string().max(32),
+  name: z.string().max(64),
+  state: z.string().max(32),
+  x: z.number(),
+  y: z.number(),
+  facing: z.union([z.literal(1), z.literal(-1)]),
+});
+export type EntitySnapshot = z.infer<typeof entitySnapshotSchema>;
+
+export const worldEntitiesSchema = z.object({
+  entities: z.array(entitySnapshotSchema).max(200),
+});
+
+export interface DisplayEntities {
+  displayId: number;
+  entities: EntitySnapshot[];
+}
+
+const none = z.undefined();
+
+export const invokeChannels = {
+  'app:get-state': { req: none, res: {} as AppState },
+  'app:set-paused': { req: z.object({ paused: z.boolean() }), res: {} as AppState },
+  'log:history': { req: none, res: [] as LogEntry[] },
+  'log:clear': { req: none, res: undefined as void },
+  'log:export': { req: none, res: {} as { path: string } | null },
+  'log:open-folder': { req: none, res: undefined as void },
+  'clipboard:write-text': {
+    req: z.object({ text: z.string().max(5_000_000) }),
+    res: undefined as void,
+  },
+  'overlay:get-display': { req: none, res: {} as OverlayDisplay },
+  'world:get-entities': { req: none, res: [] as DisplayEntities[] },
+} as const;
+
+export const DOCK_ACTIONS = ['toggle-control', 'toggle-pause', 'open-settings'] as const;
+export type DockAction = (typeof DOCK_ACTIONS)[number];
+
+export const sendChannels = {
+  'dock:action': z.object({ action: z.enum(DOCK_ACTIONS) }),
+  'log:write': logWriteSchema,
+  'overlay:set-interactive': z.object({ interactive: z.boolean() }),
+  'world:entities': worldEntitiesSchema,
+} as const;
+
+export interface EventPayloads {
+  'log:entries': LogEntry[];
+  'log:cleared': undefined;
+  'app:state': AppState;
+  'overlay:display': OverlayDisplay;
+  'world:entities': DisplayEntities[];
+  /** Asks the control window to switch to a tab (e.g. from the quick dock). */
+  'ui:navigate': { tab: string };
+}
+
+export type InvokeChannel = keyof typeof invokeChannels;
+export type SendChannel = keyof typeof sendChannels;
+export type EventChannel = keyof EventPayloads;
+
+export type InvokeReq<C extends InvokeChannel> = z.infer<(typeof invokeChannels)[C]['req']>;
+export type InvokeRes<C extends InvokeChannel> = (typeof invokeChannels)[C]['res'];
+export type SendPayload<C extends SendChannel> = z.infer<(typeof sendChannels)[C]>;
+
+export { SURFACES, type Surface } from './ipcSurfaces';
+import type { SURFACES, Surface } from './ipcSurfaces';
+
+/** The typed API a preload exposes as `window.deskpaws`. */
+export interface BridgeApi<S extends Surface> {
+  invoke<C extends (typeof SURFACES)[S]['invoke'][number]>(
+    channel: C,
+    ...args: InvokeReq<C> extends undefined ? [] : [InvokeReq<C>]
+  ): Promise<InvokeRes<C>>;
+  send<C extends (typeof SURFACES)[S]['send'][number]>(channel: C, payload: SendPayload<C>): void;
+  on<C extends (typeof SURFACES)[S]['events'][number]>(
+    channel: C,
+    listener: (payload: EventPayloads[C]) => void,
+  ): () => void;
+}
+
+/** Re-exported so callers do not need to know where it lives. */
+export { overlayDisplaySchema };

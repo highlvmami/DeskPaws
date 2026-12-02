@@ -1,0 +1,28 @@
+{
+  "palette": {
+    "o": "#2b1d3a",
+    "b": "#ff9f43",
+    "h": "#ffc07a",
+    "s": "#d9772a",
+    "p": "#fff4e0",
+    "q": "#f1c9a5"
+  },
+  "pixels": [
+    "..oooooooooooo..",
+    ".ohhhhhhhhhhhbo.",
+    "ohhbbbbbbbbbbbso",
+    "ohbbopobbopobbso",
+    "ohbopppoopppobso",
+    "ohbopppoopppobso",
+    "ohoppoboboppobso",
+    "ohopppobbbooobso",
+    "ohbooobpppobbbso",
+    "ohbbbopppppobbso",
+    "ohbbopppppppobso",
+    "ohbbopppqqppobso",
+    "ohbbboppoopobbso",
+    "ohbbbbooboobbsso",
+    ".osssssssssssso.",
+    "..oooooooooooo.."
+  ]
+}

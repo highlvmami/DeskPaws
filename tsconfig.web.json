@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": [],
+    "outDir": "out/.tsc-web"
+  },
+  "include": [
+    "src/ui/**/*",
+    "src/overlay/**/*",
+    "src/dock/**/*",
+    "src/core/**/*",
+    "src/core/**/*.json",
+    "src/world/**/*",
+    "src/types/**/*"
+  ]
+}

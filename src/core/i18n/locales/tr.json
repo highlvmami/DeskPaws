@@ -1,0 +1,92 @@
+{
+  "app": {
+    "name": "DeskPaws",
+    "tagline": "Masaüstünde yaşayan pixel-art dostların"
+  },
+  "tray": {
+    "tooltip": "DeskPaws",
+    "tooltipPaused": "DeskPaws (duraklatıldı)",
+    "show": "Göster",
+    "hide": "Gizle",
+    "pause": "Hayvanları Duraklat",
+    "resume": "Hayvanları Devam Ettir",
+    "focusStart": "Odak Modunu Başlat",
+    "addAnimal": "Hayvan Ekle",
+    "checkUpdates": "Güncellemeleri Denetle",
+    "quit": "Çıkış",
+    "comingSoon": "(yakında)"
+  },
+  "header": {
+    "pauseAll": "Hepsini Duraklat",
+    "resumeAll": "Devam",
+    "focus": "Odak Modu",
+    "online": "Yerel",
+    "paused": "Duraklatıldı"
+  },
+  "animals": {
+    "title": "Aktif Hayvanlar",
+    "add": "+ Hayvan Ekle",
+    "count": "{{count}} / {{limit}} hayvan",
+    "empty": "Ekranda henüz hayvan yok.",
+    "monitor": "Monitör {{id}}",
+    "position": "Konum: {{x}}, {{y}}",
+    "state": {
+      "idle": "Bekliyor",
+      "walk": "Yürüyor",
+      "jump": "Zıplıyor",
+      "paused": "Duraklatıldı"
+    },
+    "placeholderName": "Kutucuk",
+    "placeholderKind": "Yer tutucu (Aşama 1)"
+  },
+  "tabs": {
+    "settings": "Ayarlar",
+    "logs": "Loglar",
+    "packs": "Hayvan Paketleri",
+    "store": "Mağaza",
+    "achievements": "Başarımlar",
+    "gallery": "Galeri",
+    "stats": "İstatistikler",
+    "about": "Hakkında"
+  },
+  "settings": {
+    "general": "Genel",
+    "language": "Dil",
+    "theme": "Tema",
+    "themeDark": "Koyu",
+    "themeLight": "Açık",
+    "notYet": "Diğer ayarlar ve kalıcılık Aşama 7'de gelecek."
+  },
+  "logs": {
+    "search": "Loglarda ara…",
+    "autoscroll": "Otomatik kaydır",
+    "pause": "Duraklat",
+    "resume": "Devam",
+    "newWhilePaused": "{{count}} yeni satır",
+    "clear": "Temizle",
+    "export": "Dosyaya aktar",
+    "copy": "Panoya kopyala",
+    "openFolder": "Klasörü aç",
+    "copied": "{{count}} satır kopyalandı",
+    "exported": "Kaydedildi: {{path}}",
+    "levels": "Seviye",
+    "modules": "Modül",
+    "allModules": "Tümü",
+    "shown": "{{shown}} / {{total}} satır",
+    "detail": "Ayrıntı",
+    "noDetail": "Ek ayrıntı yok.",
+    "selectHint": "Ayrıntı için bir satıra tıkla.",
+    "empty": "Gösterilecek log yok."
+  },
+  "placeholder": {
+    "stage": "Bu sekme Aşama {{stage}}'de gelecek."
+  },
+  "about": {
+    "version": "Sürüm {{version}}",
+    "privacy": "Telemetri yok. Ses, bildirim içeriği ve ekran görüntüsü hiçbir yere kaydedilmez ya da gönderilmez."
+  },
+  "dock": {
+    "control": "Kontrol paneli",
+    "settings": "Ayarlar"
+  }
+}

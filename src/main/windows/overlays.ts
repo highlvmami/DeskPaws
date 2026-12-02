@@ -1,0 +1,140 @@
+import { BrowserWindow, screen, type Display } from 'electron';
+import type { OverlayDisplay } from '@core/geometry';
+import type { DisplayEntities, EntitySnapshot } from '@core/ipc';
+import { pageUrl, preloadPath } from '../rendererUrl';
+import { hardenWebContents } from './hardening';
+import { createLogger } from '../logger';
+
+const log = createLogger('overlay');
+
+interface OverlayRec {
+  win: BrowserWindow;
+  display: OverlayDisplay;
+  entities: EntitySnapshot[];
+}
+
+/** One transparent, click-through overlay per monitor. Keyed by display id. */
+const overlays = new Map<number, OverlayRec>();
+const byWebContents = new Map<number, number>();
+
+function toOverlayDisplay(d: Display): OverlayDisplay {
+  return {
+    displayId: d.id,
+    bounds: { ...d.bounds },
+    workArea: { ...d.workArea },
+    scaleFactor: d.scaleFactor,
+    primary: d.id === screen.getPrimaryDisplay().id,
+  };
+}
+
+function createOverlay(d: Display): void {
+  const display = toOverlayDisplay(d);
+  const win = new BrowserWindow({
+    ...display.bounds,
+    show: false,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    focusable: false,
+    hasShadow: false,
+    alwaysOnTop: true,
+    roundedCorners: false,
+    thickFrame: false,
+    title: 'DeskPaws Overlay',
+    webPreferences: {
+      preload: preloadPath('overlay'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      spellcheck: false,
+      // The world keeps ticking even when nothing on it has focus.
+      backgroundThrottling: false,
+    },
+  });
+  // Above normal windows (incl. the taskbar) but below real full-screen exclusive apps.
+  win.setAlwaysOnTop(true, 'screen-saver');
+  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: false });
+  // Click-through by default; `forward` keeps mousemove flowing so the renderer can hit-test.
+  win.setIgnoreMouseEvents(true, { forward: true });
+  hardenWebContents(win.webContents);
+
+  const wcId = win.webContents.id;
+  overlays.set(d.id, { win, display, entities: [] });
+  byWebContents.set(wcId, d.id);
+  win.on('closed', () => {
+    overlays.delete(d.id);
+    byWebContents.delete(wcId);
+  });
+  win.once('ready-to-show', () => win.showInactive());
+  void win.loadURL(pageUrl('overlay'));
+  log.info(
+    `Overlay created on display ${d.id}`,
+    `bounds=${JSON.stringify(d.bounds)} workArea=${JSON.stringify(d.workArea)} scale=${d.scaleFactor}`,
+  );
+}
+
+function updateOverlay(d: Display): void {
+  const rec = overlays.get(d.id);
+  if (!rec) return createOverlay(d);
+  rec.display = toOverlayDisplay(d);
+  rec.win.setBounds(rec.display.bounds);
+  rec.win.webContents.send('overlay:display', rec.display);
+  log.info(
+    `Display ${d.id} changed`,
+    `workArea=${JSON.stringify(d.workArea)} scale=${d.scaleFactor}`,
+  );
+}
+
+export function createAllOverlays(): void {
+  for (const d of screen.getAllDisplays()) createOverlay(d);
+  screen.on('display-added', (_e, d) => createOverlay(d));
+  screen.on('display-removed', (_e, d) => {
+    overlays.get(d.id)?.win.destroy();
+    log.info(`Display ${d.id} removed`);
+  });
+  // Taskbar moved/resized, DPI change, resolution change…
+  screen.on('display-metrics-changed', (_e, d) => updateOverlay(d));
+}
+
+export function overlayDisplayFor(webContentsId: number): OverlayDisplay | null {
+  const id = byWebContents.get(webContentsId);
+  return id === undefined ? null : (overlays.get(id)?.display ?? null);
+}
+
+export function setOverlayInteractive(webContentsId: number, interactive: boolean): void {
+  const id = byWebContents.get(webContentsId);
+  const rec = id === undefined ? undefined : overlays.get(id);
+  if (!rec) return;
+  if (interactive) rec.win.setIgnoreMouseEvents(false);
+  else rec.win.setIgnoreMouseEvents(true, { forward: true });
+}
+
+export function isOverlayWebContents(webContentsId: number): boolean {
+  return byWebContents.has(webContentsId);
+}
+
+export function setOverlayEntities(webContentsId: number, entities: EntitySnapshot[]): void {
+  const id = byWebContents.get(webContentsId);
+  const rec = id === undefined ? undefined : overlays.get(id);
+  if (rec) rec.entities = entities;
+}
+
+export function allEntities(): DisplayEntities[] {
+  return [...overlays.entries()].map(([displayId, r]) => ({ displayId, entities: r.entities }));
+}
+
+export function broadcastToOverlays<T>(channel: string, payload: T): void {
+  for (const { win } of overlays.values()) {
+    if (!win.isDestroyed()) win.webContents.send(channel, payload);
+  }
+}
+
+export function destroyAllOverlays(): void {
+  for (const { win } of overlays.values()) win.destroy();
+}

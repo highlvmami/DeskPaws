@@ -1,0 +1,92 @@
+{
+  "app": {
+    "name": "DeskPaws",
+    "tagline": "Pixel-art friends living on your desktop"
+  },
+  "tray": {
+    "tooltip": "DeskPaws",
+    "tooltipPaused": "DeskPaws (paused)",
+    "show": "Show",
+    "hide": "Hide",
+    "pause": "Pause Animals",
+    "resume": "Resume Animals",
+    "focusStart": "Start Focus Mode",
+    "addAnimal": "Add Animal",
+    "checkUpdates": "Check for Updates",
+    "quit": "Quit",
+    "comingSoon": "(coming soon)"
+  },
+  "header": {
+    "pauseAll": "Pause All",
+    "resumeAll": "Resume",
+    "focus": "Focus Mode",
+    "online": "Local",
+    "paused": "Paused"
+  },
+  "animals": {
+    "title": "Active Animals",
+    "add": "+ Add Animal",
+    "count": "{{count}} / {{limit}} animals",
+    "empty": "No animals on screen yet.",
+    "monitor": "Monitor {{id}}",
+    "position": "Position: {{x}}, {{y}}",
+    "state": {
+      "idle": "Idle",
+      "walk": "Walking",
+      "jump": "Jumping",
+      "paused": "Paused"
+    },
+    "placeholderName": "Boxy",
+    "placeholderKind": "Placeholder (Stage 1)"
+  },
+  "tabs": {
+    "settings": "Settings",
+    "logs": "Logs",
+    "packs": "Animal Packs",
+    "store": "Store",
+    "achievements": "Achievements",
+    "gallery": "Gallery",
+    "stats": "Statistics",
+    "about": "About"
+  },
+  "settings": {
+    "general": "General",
+    "language": "Language",
+    "theme": "Theme",
+    "themeDark": "Dark",
+    "themeLight": "Light",
+    "notYet": "Other settings and persistence arrive in Stage 7."
+  },
+  "logs": {
+    "search": "Search logs…",
+    "autoscroll": "Auto-scroll",
+    "pause": "Pause",
+    "resume": "Resume",
+    "newWhilePaused": "{{count}} new lines",
+    "clear": "Clear",
+    "export": "Export to file",
+    "copy": "Copy to clipboard",
+    "openFolder": "Open folder",
+    "copied": "Copied {{count}} lines",
+    "exported": "Saved: {{path}}",
+    "levels": "Level",
+    "modules": "Module",
+    "allModules": "All",
+    "shown": "{{shown}} / {{total}} lines",
+    "detail": "Detail",
+    "noDetail": "No extra detail.",
+    "selectHint": "Click a line to see details.",
+    "empty": "No logs to show."
+  },
+  "placeholder": {
+    "stage": "This tab arrives in Stage {{stage}}."
+  },
+  "about": {
+    "version": "Version {{version}}",
+    "privacy": "No telemetry. Audio, notification content and screen contents are never stored or sent anywhere."
+  },
+  "dock": {
+    "control": "Control panel",
+    "settings": "Settings"
+  }
+}

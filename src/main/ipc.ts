@@ -1,0 +1,146 @@
+import {
+  clipboard,
+  dialog,
+  ipcMain,
+  shell,
+  type IpcMainEvent,
+  type IpcMainInvokeEvent,
+} from 'electron';
+import { writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { app } from 'electron';
+import {
+  invokeChannels,
+  sendChannels,
+  SURFACES,
+  type InvokeChannel,
+  type InvokeReq,
+  type InvokeRes,
+  type SendChannel,
+  type SendPayload,
+  type Surface,
+  type DockAction,
+} from '@core/ipc';
+import { formatLogLine } from '@core/log';
+import { createLogger, logHub } from './logger';
+import { isTrustedUrl } from './rendererUrl';
+import { getControlWindow } from './windows/control';
+import {
+  allEntities,
+  isOverlayWebContents,
+  overlayDisplayFor,
+  setOverlayEntities,
+  setOverlayInteractive,
+} from './windows/overlays';
+import { appState } from './state';
+import { isDockWebContents } from './windows/dock';
+
+const log = createLogger('ipc');
+
+function surfaceOf(e: IpcMainEvent | IpcMainInvokeEvent): Surface | null {
+  const url = e.senderFrame?.url ?? '';
+  if (!isTrustedUrl(url)) return null;
+  if (isOverlayWebContents(e.sender.id)) return 'overlay';
+  if (getControlWindow()?.webContents.id === e.sender.id) return 'control';
+  if (isDockWebContents(e.sender.id)) return 'dock';
+  return null;
+}
+
+function allowed(surface: Surface | null, kind: 'invoke' | 'send', channel: string): boolean {
+  if (!surface) return false;
+  return (SURFACES[surface][kind] as readonly string[]).includes(channel);
+}
+
+/** Registers a validated invoke handler. Invalid payload / wrong sender → rejected + logged. */
+function handle<C extends InvokeChannel>(
+  channel: C,
+  fn: (req: InvokeReq<C>, e: IpcMainInvokeEvent) => InvokeRes<C> | Promise<InvokeRes<C>>,
+): void {
+  ipcMain.handle(channel, async (e, raw: unknown) => {
+    if (!allowed(surfaceOf(e), 'invoke', channel)) {
+      log.warn(`Rejected invoke "${channel}" from untrusted sender`, e.senderFrame?.url);
+      throw new Error('forbidden');
+    }
+    const parsed = invokeChannels[channel].req.safeParse(raw);
+    if (!parsed.success) {
+      log.warn(`Invalid payload for "${channel}"`, parsed.error.message);
+      throw new Error('invalid payload');
+    }
+    return fn(parsed.data as InvokeReq<C>, e);
+  });
+}
+
+function on<C extends SendChannel>(
+  channel: C,
+  fn: (payload: SendPayload<C>, e: IpcMainEvent, surface: Surface) => void,
+): void {
+  ipcMain.on(channel, (e, raw: unknown) => {
+    const surface = surfaceOf(e);
+    if (!surface || !allowed(surface, 'send', channel)) {
+      log.warn(`Rejected send "${channel}" from untrusted sender`, e.senderFrame?.url);
+      return;
+    }
+    const parsed = sendChannels[channel].safeParse(raw);
+    if (!parsed.success) {
+      log.warn(`Invalid payload for "${channel}"`, parsed.error.message);
+      return;
+    }
+    fn(parsed.data as SendPayload<C>, e, surface);
+  });
+}
+
+export interface IpcDeps {
+  setPaused(paused: boolean): void;
+  dockAction(action: DockAction): void;
+}
+
+export function registerIpc(deps: IpcDeps): void {
+  handle('app:get-state', () => appState.get());
+  handle('app:set-paused', ({ paused }) => {
+    deps.setPaused(paused);
+    return appState.get();
+  });
+
+  handle('log:history', () => logHub.history());
+  handle('log:clear', () => {
+    logHub.clear();
+    getControlWindow()?.webContents.send('log:cleared', undefined);
+  });
+  handle('log:export', async () => {
+    const win = getControlWindow();
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const opts = {
+      defaultPath: join(app.getPath('documents'), `deskpaws-log-${stamp}.txt`),
+      filters: [{ name: 'Text', extensions: ['txt', 'log'] }],
+    };
+    const res = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts);
+    if (res.canceled || !res.filePath) return null;
+    const text = logHub.history().map(formatLogLine).join('\n');
+    await writeFile(res.filePath, text, 'utf8');
+    log.success('Logs exported', res.filePath);
+    return { path: res.filePath };
+  });
+  handle('log:open-folder', async () => {
+    const err = await shell.openPath(dirname(logHub.filePath()));
+    if (err) log.warn('Could not open log folder', err);
+  });
+  handle('clipboard:write-text', ({ text }) => clipboard.writeText(text));
+
+  handle('overlay:get-display', (_req, e) => {
+    const d = overlayDisplayFor(e.sender.id);
+    if (!d) throw new Error('unknown overlay');
+    return d;
+  });
+  handle('world:get-entities', () => allEntities());
+
+  on('log:write', (entry, _e, surface) => {
+    logHub.write(entry, surface === 'control' ? 'ui' : surface);
+  });
+  on('overlay:set-interactive', ({ interactive }, e) => {
+    setOverlayInteractive(e.sender.id, interactive);
+  });
+  on('dock:action', ({ action }) => deps.dockAction(action));
+  on('world:entities', ({ entities }, e) => {
+    setOverlayEntities(e.sender.id, entities);
+  });
+}

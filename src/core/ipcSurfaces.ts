@@ -1,0 +1,42 @@
+/**
+ * Kept free of runtime imports (no zod) so sandboxed preloads can bundle it cheaply.
+ */
+import type { EventChannel, InvokeChannel, SendChannel } from './ipc';
+
+/** Which channels each window type may use. Preloads enforce this allow-list. */
+export const SURFACES = {
+  control: {
+    invoke: [
+      'app:get-state',
+      'app:set-paused',
+      'log:history',
+      'log:clear',
+      'log:export',
+      'log:open-folder',
+      'clipboard:write-text',
+      'world:get-entities',
+    ],
+    send: ['log:write'],
+    events: ['log:entries', 'log:cleared', 'app:state', 'world:entities', 'ui:navigate'],
+  },
+  overlay: {
+    invoke: ['app:get-state', 'overlay:get-display'],
+    send: ['log:write', 'overlay:set-interactive', 'world:entities'],
+    events: ['app:state', 'overlay:display'],
+  },
+  /** Small vertical quick menu in the bottom-right corner. */
+  dock: {
+    invoke: ['app:get-state'],
+    send: ['log:write', 'dock:action'],
+    events: ['app:state'],
+  },
+} as const satisfies Record<
+  string,
+  {
+    invoke: readonly InvokeChannel[];
+    send: readonly SendChannel[];
+    events: readonly EventChannel[];
+  }
+>;
+
+export type Surface = keyof typeof SURFACES;
