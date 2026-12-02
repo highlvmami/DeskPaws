@@ -1,0 +1,106 @@
+{
+  "id": "fox",
+  "version": 1,
+  "name": {
+    "tr": "Tilki",
+    "en": "Fox"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 22,
+    "height": 17
+  },
+  "tuning": {
+    "walkSpeed": 44,
+    "runSpeed": 200,
+    "jumpHeight": 120,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 5,
+      "run": 2,
+      "sit": 3,
+      "sleep": 1,
+      "groom": 2,
+      "look": 3,
+      "stretch": 1,
+      "jump": 3,
+      "pounce": 2
+    }
+  },
+  "variants": [
+    {
+      "id": "red",
+      "name": {
+        "tr": "Kızıl",
+        "en": "Red"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#e8743a",
+        "d": "#c55a28",
+        "l": "#fff3e6",
+        "s": "#e8743a",
+        "k": "#e8743a",
+        "q": "#e8743a",
+        "c": "#fff3e6",
+        "f": "#3a2230",
+        "t": "#fff3e6",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#2b1d2a",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "arctic",
+      "name": {
+        "tr": "Kutup",
+        "en": "Arctic"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#eef1f6",
+        "d": "#cdd3de",
+        "l": "#ffffff",
+        "s": "#eef1f6",
+        "k": "#eef1f6",
+        "q": "#eef1f6",
+        "c": "#ffffff",
+        "f": "#ffffff",
+        "t": "#ffffff",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#2b1d2a",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "fennec",
+      "name": {
+        "tr": "Çöl tilkisi",
+        "en": "Fennec"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#ecc792",
+        "d": "#cfa56c",
+        "l": "#fff6e6",
+        "s": "#ecc792",
+        "k": "#ecc792",
+        "q": "#ecc792",
+        "c": "#fff6e6",
+        "f": "#fff6e6",
+        "t": "#3a2230",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#2b1d2a",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    }
+  ]
+}

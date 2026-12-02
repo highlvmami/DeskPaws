@@ -145,6 +145,37 @@ const SPECIES = {
     stripes: false,
     cheek: true,
   },
+  rabbit: {
+    k: 0.82,
+    ears: 'long',
+    snout: 1.2,
+    tailR: 1.9,
+    tailLen: 0.18,
+    stripes: false,
+    cheek: true,
+  },
+  fox: {
+    k: 0.98,
+    ears: 'pointy',
+    snout: 2.6,
+    tailR: 1.8,
+    tailLen: 1.05,
+    tailRot: -0.9,
+    stripes: false,
+    cheek: false,
+  },
+  panda: {
+    k: 1.12,
+    ears: 'round',
+    earColor: 'k',
+    legColor: 'k',
+    eyePatch: true,
+    snout: 1.4,
+    tailR: 1.2,
+    tailLen: 0.2,
+    stripes: false,
+    cheek: false,
+  },
 };
 let SPEC = SPECIES.cat;
 
@@ -205,7 +236,7 @@ function drawCat(p) {
         [x1, y1],
       ],
       0.9,
-      'd',
+      SPEC.legColor ?? 'd',
       'leg',
     );
   g.line(p.tail, SPEC.tailR, 'b', 'tail', SPEC.stripes ? (n) => (n % 6 < 2 ? 's' : 'b') : null);
@@ -227,7 +258,7 @@ function drawCat(p) {
         [x1, y1],
       ],
       0.9,
-      'b',
+      SPEC.legColor ?? 'b',
       'leg',
     );
   // paws
@@ -259,10 +290,34 @@ function drawCat(p) {
   } else if (SPEC.ears === 'round') {
     const r = ears === 'flat' ? 1.8 : 2.4;
     const lift = ears === 'perk' ? 1 : 0;
-    g.ellipse(hcx - hrx + 1.2, top - 0.5 - lift, r, r, 'b', 'ear');
-    g.ellipse(hcx + hrx - 1.8, top - 0.8 - lift, r, r, 'b', 'ear');
-    g.ellipse(hcx - hrx + 1.2, top - 0.3 - lift, r - 1, r - 1, 'i', 'ear');
-    g.ellipse(hcx + hrx - 1.8, top - 0.6 - lift, r - 1, r - 1, 'i', 'ear');
+    const ec = SPEC.earColor ?? 'b';
+    g.ellipse(hcx - hrx + 1.2, top - 0.5 - lift, r, r, ec, 'ear');
+    g.ellipse(hcx + hrx - 1.8, top - 0.8 - lift, r, r, ec, 'ear');
+    if (!SPEC.earColor) {
+      g.ellipse(hcx - hrx + 1.2, top - 0.3 - lift, r - 1, r - 1, 'i', 'ear');
+      g.ellipse(hcx + hrx - 1.8, top - 0.6 - lift, r - 1, r - 1, 'i', 'ear');
+    }
+  } else if (SPEC.ears === 'long') {
+    // Rabbit: two tall ears; 'flat' lays them back along the body.
+    const len = ears === 'flat' ? 5 : ears === 'perk' ? 8 : 7;
+    const back = ears === 'flat' ? -5 : ears === 'perk' ? 0 : -1.2;
+    for (const [bx, lean] of [
+      [hcx - 1.6, -0.6],
+      [hcx + 1.4, 0.4],
+    ]) {
+      const base = [bx, top + 1];
+      const tipPt = [bx + back + lean, top + 1 - len + (ears === 'flat' ? 3 : 0)];
+      g.line([base, tipPt], 1.25, 'b', 'ear');
+      g.line(
+        [
+          [base[0], base[1] - 1],
+          [tipPt[0] + (base[0] - tipPt[0]) * 0.2, tipPt[1] + (base[1] - tipPt[1]) * 0.2],
+        ],
+        0.45,
+        'i',
+        'ear',
+      );
+    }
   }
   g.ellipse(hcx, hcy, hrx, hry, 'b', 'head');
   if (SPEC.snout > 0) {
@@ -358,6 +413,8 @@ function drawCat(p) {
   const ey = Math.round(hcy - 0.5);
   const e1 = Math.round(hcx - 2);
   const e2 = Math.round(hcx + 2.5);
+  if (SPEC.eyePatch)
+    for (const ex of [e1, e2]) g.ellipse(ex + 0.3, ey + 0.6, 1.5, 1.7, 'k', 'head');
   const eyes = p.eyes ?? 'open';
   for (const ex of [e1, e2]) {
     if (eyes === 'open' || eyes === 'wide' || eyes === 'left' || eyes === 'up') {
@@ -369,7 +426,7 @@ function drawCat(p) {
         g.set(ex + 1 + ox, ey + oy, 'e');
         g.set(ex + 1 + ox, ey + 1 + oy, 'e');
       }
-      if (eyes === 'wide') g.set(ex + ox, ey + oy, 'w');
+      if (eyes === 'wide' || SPEC.eyePatch) g.set(ex + ox, ey + oy, 'w');
     } else if (eyes === 'half') {
       g.set(ex, ey + 1, 'e');
       g.set(ex + 1, ey + 1, 'e');

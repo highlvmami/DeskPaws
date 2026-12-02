@@ -1,0 +1,82 @@
+{
+  "id": "panda",
+  "version": 1,
+  "name": {
+    "tr": "Panda",
+    "en": "Panda"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 24,
+    "height": 20
+  },
+  "tuning": {
+    "walkSpeed": 26,
+    "runSpeed": 90,
+    "jumpHeight": 55,
+    "landsOnFeet": false
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 3,
+      "run": 1,
+      "sit": 5,
+      "sleep": 3,
+      "groom": 2,
+      "look": 2,
+      "stretch": 1,
+      "jump": 1,
+      "pounce": 0
+    }
+  },
+  "variants": [
+    {
+      "id": "giant",
+      "name": {
+        "tr": "Dev panda",
+        "en": "Giant panda"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#f4f1ec",
+        "d": "#d9d3c9",
+        "l": "#ffffff",
+        "s": "#f4f1ec",
+        "k": "#2a2530",
+        "q": "#f4f1ec",
+        "c": "#ffffff",
+        "f": "#2a2530",
+        "t": "#2a2530",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#2a2530",
+        "i": "#2a2530",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "brown",
+      "name": {
+        "tr": "Kahve panda",
+        "en": "Brown panda"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#efe3d0",
+        "d": "#d6c6ae",
+        "l": "#fffaf0",
+        "s": "#efe3d0",
+        "k": "#6b4a3a",
+        "q": "#efe3d0",
+        "c": "#fffaf0",
+        "f": "#6b4a3a",
+        "t": "#6b4a3a",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#3a2230",
+        "i": "#6b4a3a",
+        "m": "#ff8fa3"
+      }
+    }
+  ]
+}

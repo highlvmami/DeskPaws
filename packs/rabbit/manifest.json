@@ -1,0 +1,130 @@
+{
+  "id": "rabbit",
+  "version": 1,
+  "name": {
+    "tr": "Tavşan",
+    "en": "Rabbit"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 18,
+    "height": 16
+  },
+  "tuning": {
+    "walkSpeed": 36,
+    "runSpeed": 210,
+    "jumpHeight": 150,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 3,
+      "run": 2,
+      "sit": 4,
+      "sleep": 1,
+      "groom": 2,
+      "look": 3,
+      "stretch": 1,
+      "jump": 5,
+      "pounce": 0
+    }
+  },
+  "variants": [
+    {
+      "id": "white",
+      "name": {
+        "tr": "Beyaz",
+        "en": "White"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#f6f3ee",
+        "d": "#dcd5ca",
+        "l": "#ffffff",
+        "s": "#f6f3ee",
+        "k": "#f6f3ee",
+        "q": "#f6f3ee",
+        "c": "#ffffff",
+        "f": "#ffffff",
+        "t": "#ffffff",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#ff8fa3",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "brown",
+      "name": {
+        "tr": "Kahverengi",
+        "en": "Brown"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#b98b5f",
+        "d": "#96693f",
+        "l": "#f1dfc6",
+        "s": "#b98b5f",
+        "k": "#b98b5f",
+        "q": "#b98b5f",
+        "c": "#f1dfc6",
+        "f": "#f1dfc6",
+        "t": "#ffffff",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#ff8fa3",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "gray",
+      "name": {
+        "tr": "Gri",
+        "en": "Gray"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#a29fab",
+        "d": "#828090",
+        "l": "#eceaf0",
+        "s": "#a29fab",
+        "k": "#a29fab",
+        "q": "#a29fab",
+        "c": "#eceaf0",
+        "f": "#eceaf0",
+        "t": "#ffffff",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#ff8fa3",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    },
+    {
+      "id": "dutch",
+      "name": {
+        "tr": "Hollanda",
+        "en": "Dutch"
+      },
+      "palette": {
+        "o": "#3a2230",
+        "b": "#f6f3ee",
+        "d": "#dcd5ca",
+        "l": "#ffffff",
+        "s": "#f6f3ee",
+        "k": "#3a3346",
+        "q": "#3a3346",
+        "c": "#ffffff",
+        "f": "#ffffff",
+        "t": "#3a3346",
+        "e": "#2b1d2a",
+        "w": "#ffffff",
+        "n": "#ff8fa3",
+        "i": "#ffb3c1",
+        "m": "#ff8fa3"
+      }
+    }
+  ]
+}

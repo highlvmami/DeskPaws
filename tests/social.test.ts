@@ -12,10 +12,13 @@ const read = (id: string, f: string): unknown =>
   JSON.parse(readFileSync(join(__dirname, '..', 'packs', id, f), 'utf8'));
 
 describe('every built-in pack', () => {
-  it.each(['cat', 'dog', 'mouse', 'bird', 'snake'])('%s validates', (id) => {
-    const p = parsePack(read(id, 'manifest.json'), read(id, 'sprites.json'));
-    expect(p.manifest.id).toBe(id);
-  });
+  it.each(['cat', 'dog', 'mouse', 'bird', 'snake', 'rabbit', 'fox', 'panda'])(
+    '%s validates',
+    (id) => {
+      const p = parsePack(read(id, 'manifest.json'), read(id, 'sprites.json'));
+      expect(p.manifest.id).toBe(id);
+    },
+  );
 });
 
 describe('social', () => {

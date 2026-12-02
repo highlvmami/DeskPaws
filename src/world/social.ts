@@ -4,7 +4,7 @@ import type { Platform } from './platforms';
 
 /**
  * Small interactions between animals that meet on the same surface:
- *   cat → mouse: stalks and pounces, the mouse runs away
+ *   cat → mouse (fox → rabbit, cat → bird): stalks and pounces, the prey runs away
  *   dog → cat:   the dog chases, the cat escapes upwards if it can, otherwise runs
  *   same kind:   they stop, face each other and share hearts
  * Pure and seedable; the overlay calls it twice a second.
@@ -52,13 +52,13 @@ export function socialTick(
           : B.species === x && A.species === y
             ? [B, A]
             : null;
-      const catMouse = pair('cat', 'mouse');
+      const catMouse = pair('cat', 'mouse') ?? pair('fox', 'rabbit') ?? pair('cat', 'bird');
       const dogCat = pair('dog', 'cat');
       if (catMouse) {
         const [cat, mouse] = catMouse;
         command(cat.pet, 'pounce', 0.6, mouse.pet.body.x);
         command(mouse.pet, 'run', 1.6, mouse.pet.body.x * 2 - cat.pet.body.x);
-        out.push({ type: 'chase', text: 'The cat pounces at the mouse' });
+        out.push({ type: 'chase', text: `The ${cat.species} pounces at the ${mouse.species}` });
       } else if (dogCat) {
         const [dog, cat] = dogCat;
         command(dog.pet, 'run', 1.2, cat.pet.body.x);
