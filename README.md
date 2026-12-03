@@ -34,12 +34,12 @@ Uyurken tıklarsan uyanır, değilse sevinçle zıplar.
 ### 🐶 🐧 🐉 Bütün ekip
 
 <p align="center">
-  <img src="docs/images/friends.png" alt="Köpek, fare, kuş, yılan, tavşan, tilki, panda, hayalet, kaplumbağa, penguen, kertenkele, ejderha, ayı, rakun, tavuk, ördek, baykuş ve kurbağa" width="100%" />
+  <img src="docs/images/friends.png" alt="Köpek, fare, kuş, yılan, tavşan, tilki, panda, hayalet, kaplumbağa, penguen, kertenkele, ejderha, ayı, rakun, tavuk, ördek, baykuş, kurbağa, at, unicorn, kirpi, ahtapot ve karınca ailesi" width="100%" />
 </p>
 
 Kontrol panelindeki (ya da tepsideki) **Hayvan Ekle** ile 6 hayvana kadar kalabalık bir masaüstü kurabilirsin:
 köpek, fare, kuş, yılan, tavşan, tilki, panda, hayalet, kaplumbağa, penguen, kertenkele, ejderha, ayı, rakun,
-tavuk, ördek, baykuş ve kurbağa; her
+tavuk, ördek, baykuş, kurbağa, at, unicorn, kirpi, ahtapot ve karınca ailesi; her
 birinin birkaç renk çeşidi var ve hepsine isim verebilirsin. **Hayvan Paketleri** sekmesinden tek dosyalık
 paketlerle yeni hayvan ekleyip paylaşabilir, **Online galeri**den başkalarının paketlerini indirebilirsin. Birbirleriyle
 karşılaşınca kedi fareye pusu kurar, fare kaçar; köpek kediyi kovalar, kedi bir pencerenin üstüne
@@ -59,7 +59,8 @@ pencereyi sürüklersen onlar da birlikte gider.
 - 🍅 **Odak modu.** Pomodoro süresince hayvanlar sessizce uyur, mola gelince haber verir.
 - 🌙 **Bilgisayarı fark eder.** Gece uyur, pil azalınca yorulur, müzik çalınca dans eder, bildirim gelince köşeye bakar (isteğe bağlı).
 - 🐾 **Canlı küçük dünya.** İmleci kovalar, pencerelere tırmanır, saat başı selam verir, özel günleri kutlar, monitörler arasında gezer.
-- 📝 **Notlar.** Hatırlatıcılar ve bir hayvanın tuttuğu yapılacaklar tabelası.
+- 📝 **Notlar ve takvim.** Hatırlatıcılar, bir hayvanın tuttuğu yapılacaklar tabelası ve toplantıdan önce zil çalan hayvanlar (iCal).
+- 🌍 **Dört dil.** Türkçe, İngilizce, Almanca ve İspanyolca.
 - 🎯 **Günlük görevler ve hediye.** Her gün 3 görev, seriyle büyüyen günlük hediye, 65 başarım ve mağazada 14 aksesuar.
 - 🪪 **Profil kartı.** Her hayvanın karakteri, en sevdiği yemeği ve birlikte geçen günleri; paylaşılabilir kart resmi.
 - ☁️ **Hesap ve bulut yedek.** E-posta ve şifreyle giriş yap; hayvanların, puanların ve notların buluta yedeklenir.

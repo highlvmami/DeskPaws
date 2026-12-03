@@ -8,6 +8,22 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.0',
+    date: '2026-12-03',
+    tr: [
+      'Yeni türler: at, unicorn, kirpi, ahtapot ve karınca ailesi.',
+      'Takvim: Google ya da Outlook takviminin iCal bağlantısını ekle, toplantıdan önce hayvanlar zil çalıp haber versin.',
+      'Online galeride beğeni ve "Popüler / En yeni" sıralaması.',
+      'Yeni diller: Almanca ve İspanyolca.',
+    ],
+    en: [
+      'New species: horse, unicorn, hedgehog, octopus and an ant family.',
+      'Calendar: add your Google or Outlook iCal link and the animals ring a bell before meetings.',
+      'Likes and "Popular / Newest" sorting in the online gallery.',
+      'New languages: German and Spanish.',
+    ],
+  },
+  {
     version: '0.10.0',
     date: '2026-12-03',
     tr: [
