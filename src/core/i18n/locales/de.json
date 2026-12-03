@@ -187,7 +187,7 @@
     "energy": "Energie",
     "feed": "Füttern",
     "play": "Spielen",
-    "customize": "Anpassen",
+    "customize": "Stil",
     "color": "Farbe",
     "resetColor": "Originalfarbe",
     "accessory": "Accessoire",
@@ -212,72 +212,270 @@
     "pirate": "Piratenhut"
   },
   "achievements": {
-    "firstFriend": { "name": "Erster Freund", "desc": "Adoptiere dein erstes Tier" },
-    "fullHouse": { "name": "Volles Haus", "desc": "6 Tiere gleichzeitig" },
-    "zoo": { "name": "Zoo", "desc": "Adoptiere 5 verschiedene Arten" },
-    "collector": { "name": "Sammler", "desc": "Adoptiere 10 verschiedene Arten" },
-    "chef": { "name": "Koch", "desc": "50-mal füttern" },
-    "bestFriend": { "name": "Bester Freund", "desc": "100-mal streicheln" },
-    "playful": { "name": "Verspielt", "desc": "30-mal spielen" },
-    "focused": { "name": "Fokussiert", "desc": "Beende deine erste Fokusrunde" },
-    "deepFocus": { "name": "Zen-Meister", "desc": "Beende 20 Fokusrunden" },
-    "hydrated": { "name": "Gut getrunken", "desc": "10 Trink-Erinnerungen" },
-    "stylist": { "name": "Stylist", "desc": "5-mal anziehen oder umfärben" },
-    "firstHour": { "name": "Erste Stunde", "desc": "1 Stunde mit deinen Tieren" },
-    "longFriends": { "name": "Alte Freunde", "desc": "20 Stunden mit deinen Tieren" },
-    "adopter": { "name": "Adoptierer", "desc": "Adoptiere 10 Tiere" },
-    "adopter2": { "name": "Tierheim-Held", "desc": "Adoptiere 25 Tiere" },
-    "pair": { "name": "Ein Paar", "desc": "2 Tiere gleichzeitig" },
-    "allSpecies": { "name": "Alle kennengelernt", "desc": "Adoptiere jede Art" },
-    "snack": { "name": "Snackzeit", "desc": "10-mal füttern" },
-    "gourmet": { "name": "Feinschmecker", "desc": "200-mal füttern" },
-    "feast": { "name": "Festmahl", "desc": "1000-mal füttern" },
-    "gentle": { "name": "Sanft", "desc": "10-mal streicheln" },
-    "cuddler": { "name": "Kuschler", "desc": "500-mal streicheln" },
-    "loveMachine": { "name": "Liebesmaschine", "desc": "2000-mal streicheln" },
-    "playtime": { "name": "Spielzeit", "desc": "10-mal spielen" },
-    "gamer": { "name": "Spielmeister", "desc": "150-mal spielen" },
-    "champion": { "name": "Champion", "desc": "500-mal spielen" },
-    "focus5": { "name": "Fleißig", "desc": "Beende 5 Fokusrunden" },
-    "focus100": { "name": "Fokus-Legende", "desc": "Beende 100 Fokusrunden" },
-    "tenHours": { "name": "Zehn Stunden", "desc": "10 Stunden zusammen" },
-    "hundredHours": { "name": "Hundert Stunden", "desc": "100 Stunden zusammen" },
-    "hydrated2": { "name": "Gut bewässert", "desc": "50 Trink-Erinnerungen" },
-    "hydrated3": { "name": "Ozean", "desc": "200 Trink-Erinnerungen" },
-    "stylist2": { "name": "Modeikone", "desc": "20-mal anziehen oder umfärben" },
-    "photographer": { "name": "Klick!", "desc": "Mach dein erstes Foto" },
-    "photographer2": { "name": "Fotograf", "desc": "Mach 10 Fotos" },
-    "photographer3": { "name": "Album", "desc": "Mach 50 Fotos" },
-    "streak3": { "name": "Drei Tage", "desc": "Öffne das Geschenk 3 Tage in Folge" },
-    "streak7": { "name": "Eine Woche", "desc": "Öffne das Geschenk 7 Tage in Folge" },
-    "streak30": { "name": "Ein Monat", "desc": "Öffne das Geschenk 30 Tage in Folge" },
-    "streak100": { "name": "Treuer Freund", "desc": "Öffne das Geschenk 100 Tage in Folge" },
-    "gifts7": { "name": "Geschenkjäger", "desc": "Öffne 7 tägliche Geschenke" },
-    "gifts30": { "name": "Geschenksammler", "desc": "Öffne 30 tägliche Geschenke" },
-    "quest1": { "name": "Erste Aufgabe", "desc": "Erledige eine Tagesaufgabe" },
-    "quest10": { "name": "Im Dienst", "desc": "Erledige 10 Tagesaufgaben" },
-    "quest50": { "name": "Abenteurer", "desc": "Erledige 50 Tagesaufgaben" },
-    "quest200": { "name": "Legende", "desc": "Erledige 200 Tagesaufgaben" },
-    "chaser": { "name": "Fang mich", "desc": "Tiere jagen 10-mal den Zeiger" },
-    "chaser2": { "name": "Katz und Maus", "desc": "Tiere jagen 100-mal den Zeiger" },
-    "tricks": { "name": "Zauberer", "desc": "Sieh 5 Tricks" },
-    "tricks2": { "name": "Zirkus", "desc": "Sieh 50 Tricks" },
-    "climber": { "name": "Kletterer", "desc": "Ein Tier klettert auf ein Fenster" },
-    "climber2": { "name": "Gipfel", "desc": "25-mal klettern" },
-    "todo1": { "name": "Erledigt!", "desc": "Erledige eine Aufgabe" },
-    "todo25": { "name": "Organisiert", "desc": "Erledige 25 Aufgaben" },
-    "todo100": { "name": "Produktiv", "desc": "Erledige 100 Aufgaben" },
-    "reminder1": { "name": "Nicht vergessen", "desc": "Deine erste Erinnerung hat geklingelt" },
-    "reminder20": { "name": "Kalender", "desc": "20 Erinnerungen" },
-    "dancer": { "name": "Rhythmus", "desc": "10 Minuten tanzen" },
-    "dancer2": { "name": "Party", "desc": "2 Stunden tanzen" },
-    "drop1": { "name": "Guten Appetit", "desc": "Zieh eine Datei auf ein Tier" },
-    "drop25": { "name": "Papiermonster", "desc": "Zieh 25 Dateien auf Tiere" },
-    "shopper": { "name": "Einkaufen", "desc": "Kauf etwas im Laden" },
-    "shopper2": { "name": "Stammkunde", "desc": "Kauf 5 Dinge im Laden" },
-    "rich": { "name": "Ersparnisse", "desc": "Verdiene insgesamt 1000 Punkte" },
-    "rich2": { "name": "Reich", "desc": "Verdiene insgesamt 5000 Punkte" },
-    "rich3": { "name": "Schatz", "desc": "Verdiene insgesamt 20000 Punkte" }
+    "firstFriend": {
+      "name": "Erster Freund",
+      "desc": "Adoptiere dein erstes Tier"
+    },
+    "fullHouse": {
+      "name": "Volles Haus",
+      "desc": "6 Tiere gleichzeitig"
+    },
+    "zoo": {
+      "name": "Zoo",
+      "desc": "Adoptiere 5 verschiedene Arten"
+    },
+    "collector": {
+      "name": "Sammler",
+      "desc": "Adoptiere 10 verschiedene Arten"
+    },
+    "chef": {
+      "name": "Koch",
+      "desc": "50-mal füttern"
+    },
+    "bestFriend": {
+      "name": "Bester Freund",
+      "desc": "100-mal streicheln"
+    },
+    "playful": {
+      "name": "Verspielt",
+      "desc": "30-mal spielen"
+    },
+    "focused": {
+      "name": "Fokussiert",
+      "desc": "Beende deine erste Fokusrunde"
+    },
+    "deepFocus": {
+      "name": "Zen-Meister",
+      "desc": "Beende 20 Fokusrunden"
+    },
+    "hydrated": {
+      "name": "Gut getrunken",
+      "desc": "10 Trink-Erinnerungen"
+    },
+    "stylist": {
+      "name": "Stylist",
+      "desc": "5-mal anziehen oder umfärben"
+    },
+    "firstHour": {
+      "name": "Erste Stunde",
+      "desc": "1 Stunde mit deinen Tieren"
+    },
+    "longFriends": {
+      "name": "Alte Freunde",
+      "desc": "20 Stunden mit deinen Tieren"
+    },
+    "adopter": {
+      "name": "Adoptierer",
+      "desc": "Adoptiere 10 Tiere"
+    },
+    "adopter2": {
+      "name": "Tierheim-Held",
+      "desc": "Adoptiere 25 Tiere"
+    },
+    "pair": {
+      "name": "Ein Paar",
+      "desc": "2 Tiere gleichzeitig"
+    },
+    "allSpecies": {
+      "name": "Alle kennengelernt",
+      "desc": "Adoptiere jede Art"
+    },
+    "snack": {
+      "name": "Snackzeit",
+      "desc": "10-mal füttern"
+    },
+    "gourmet": {
+      "name": "Feinschmecker",
+      "desc": "200-mal füttern"
+    },
+    "feast": {
+      "name": "Festmahl",
+      "desc": "1000-mal füttern"
+    },
+    "gentle": {
+      "name": "Sanft",
+      "desc": "10-mal streicheln"
+    },
+    "cuddler": {
+      "name": "Kuschler",
+      "desc": "500-mal streicheln"
+    },
+    "loveMachine": {
+      "name": "Liebesmaschine",
+      "desc": "2000-mal streicheln"
+    },
+    "playtime": {
+      "name": "Spielzeit",
+      "desc": "10-mal spielen"
+    },
+    "gamer": {
+      "name": "Spielmeister",
+      "desc": "150-mal spielen"
+    },
+    "champion": {
+      "name": "Champion",
+      "desc": "500-mal spielen"
+    },
+    "focus5": {
+      "name": "Fleißig",
+      "desc": "Beende 5 Fokusrunden"
+    },
+    "focus100": {
+      "name": "Fokus-Legende",
+      "desc": "Beende 100 Fokusrunden"
+    },
+    "tenHours": {
+      "name": "Zehn Stunden",
+      "desc": "10 Stunden zusammen"
+    },
+    "hundredHours": {
+      "name": "Hundert Stunden",
+      "desc": "100 Stunden zusammen"
+    },
+    "hydrated2": {
+      "name": "Gut bewässert",
+      "desc": "50 Trink-Erinnerungen"
+    },
+    "hydrated3": {
+      "name": "Ozean",
+      "desc": "200 Trink-Erinnerungen"
+    },
+    "stylist2": {
+      "name": "Modeikone",
+      "desc": "20-mal anziehen oder umfärben"
+    },
+    "photographer": {
+      "name": "Klick!",
+      "desc": "Mach dein erstes Foto"
+    },
+    "photographer2": {
+      "name": "Fotograf",
+      "desc": "Mach 10 Fotos"
+    },
+    "photographer3": {
+      "name": "Album",
+      "desc": "Mach 50 Fotos"
+    },
+    "streak3": {
+      "name": "Drei Tage",
+      "desc": "Öffne das Geschenk 3 Tage in Folge"
+    },
+    "streak7": {
+      "name": "Eine Woche",
+      "desc": "Öffne das Geschenk 7 Tage in Folge"
+    },
+    "streak30": {
+      "name": "Ein Monat",
+      "desc": "Öffne das Geschenk 30 Tage in Folge"
+    },
+    "streak100": {
+      "name": "Treuer Freund",
+      "desc": "Öffne das Geschenk 100 Tage in Folge"
+    },
+    "gifts7": {
+      "name": "Geschenkjäger",
+      "desc": "Öffne 7 tägliche Geschenke"
+    },
+    "gifts30": {
+      "name": "Geschenksammler",
+      "desc": "Öffne 30 tägliche Geschenke"
+    },
+    "quest1": {
+      "name": "Erste Aufgabe",
+      "desc": "Erledige eine Tagesaufgabe"
+    },
+    "quest10": {
+      "name": "Im Dienst",
+      "desc": "Erledige 10 Tagesaufgaben"
+    },
+    "quest50": {
+      "name": "Abenteurer",
+      "desc": "Erledige 50 Tagesaufgaben"
+    },
+    "quest200": {
+      "name": "Legende",
+      "desc": "Erledige 200 Tagesaufgaben"
+    },
+    "chaser": {
+      "name": "Fang mich",
+      "desc": "Tiere jagen 10-mal den Zeiger"
+    },
+    "chaser2": {
+      "name": "Katz und Maus",
+      "desc": "Tiere jagen 100-mal den Zeiger"
+    },
+    "tricks": {
+      "name": "Zauberer",
+      "desc": "Sieh 5 Tricks"
+    },
+    "tricks2": {
+      "name": "Zirkus",
+      "desc": "Sieh 50 Tricks"
+    },
+    "climber": {
+      "name": "Kletterer",
+      "desc": "Ein Tier klettert auf ein Fenster"
+    },
+    "climber2": {
+      "name": "Gipfel",
+      "desc": "25-mal klettern"
+    },
+    "todo1": {
+      "name": "Erledigt!",
+      "desc": "Erledige eine Aufgabe"
+    },
+    "todo25": {
+      "name": "Organisiert",
+      "desc": "Erledige 25 Aufgaben"
+    },
+    "todo100": {
+      "name": "Produktiv",
+      "desc": "Erledige 100 Aufgaben"
+    },
+    "reminder1": {
+      "name": "Nicht vergessen",
+      "desc": "Deine erste Erinnerung hat geklingelt"
+    },
+    "reminder20": {
+      "name": "Kalender",
+      "desc": "20 Erinnerungen"
+    },
+    "dancer": {
+      "name": "Rhythmus",
+      "desc": "10 Minuten tanzen"
+    },
+    "dancer2": {
+      "name": "Party",
+      "desc": "2 Stunden tanzen"
+    },
+    "drop1": {
+      "name": "Guten Appetit",
+      "desc": "Zieh eine Datei auf ein Tier"
+    },
+    "drop25": {
+      "name": "Papiermonster",
+      "desc": "Zieh 25 Dateien auf Tiere"
+    },
+    "shopper": {
+      "name": "Einkaufen",
+      "desc": "Kauf etwas im Laden"
+    },
+    "shopper2": {
+      "name": "Stammkunde",
+      "desc": "Kauf 5 Dinge im Laden"
+    },
+    "rich": {
+      "name": "Ersparnisse",
+      "desc": "Verdiene insgesamt 1000 Punkte"
+    },
+    "rich2": {
+      "name": "Reich",
+      "desc": "Verdiene insgesamt 5000 Punkte"
+    },
+    "rich3": {
+      "name": "Schatz",
+      "desc": "Verdiene insgesamt 20000 Punkte"
+    }
   },
   "progress": {
     "points": "{{count}} Punkte",
