@@ -125,6 +125,10 @@ const FOOD: Record<string, BubbleIcon> = {
   chicken: 'seed',
   duck: 'seed',
   owl: 'seed',
+  horse: 'seed',
+  unicorn: 'seed',
+  hedgehog: 'egg',
+  ants: 'seed',
 };
 
 export function moodIcon(mood: Mood, species: string): BubbleIcon | null {

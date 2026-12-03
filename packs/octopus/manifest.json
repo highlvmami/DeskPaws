@@ -1,0 +1,106 @@
+{
+  "id": "octopus",
+  "version": 1,
+  "name": {
+    "tr": "Ahtapot",
+    "en": "Octopus"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 20,
+    "height": 20
+  },
+  "tuning": {
+    "walkSpeed": 18,
+    "runSpeed": 90,
+    "jumpHeight": 60,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 4,
+      "run": 1,
+      "sit": 4,
+      "sleep": 3,
+      "groom": 2,
+      "look": 3,
+      "stretch": 1,
+      "jump": 1,
+      "pounce": 0
+    }
+  },
+  "variants": [
+    {
+      "id": "pink",
+      "name": {
+        "tr": "Pembe",
+        "en": "Pink"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "k": "#7a2a3a",
+        "b": "#ff8fb1",
+        "d": "#e06a91",
+        "l": "#ffd1df",
+        "s": "#ffb3c9"
+      }
+    },
+    {
+      "id": "purple",
+      "name": {
+        "tr": "Mor",
+        "en": "Purple"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "k": "#7a2a3a",
+        "b": "#a98cf0",
+        "d": "#8468d0",
+        "l": "#e0d4ff",
+        "s": "#c8b6ff"
+      }
+    },
+    {
+      "id": "orange",
+      "name": {
+        "tr": "Turuncu",
+        "en": "Orange"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "k": "#7a2a3a",
+        "b": "#ff9a5c",
+        "d": "#e07838",
+        "l": "#ffd7b8",
+        "s": "#ffbb8a"
+      }
+    },
+    {
+      "id": "teal",
+      "name": {
+        "tr": "Turkuaz",
+        "en": "Teal"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "k": "#7a2a3a",
+        "b": "#5cd6c8",
+        "d": "#3cb0a4",
+        "l": "#c8fff6",
+        "s": "#8ae8de"
+      }
+    }
+  ]
+}

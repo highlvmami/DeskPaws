@@ -206,6 +206,52 @@ const SPECIES = {
     stripes: true,
     cheek: true,
   },
+  horse: {
+    k: 1.0,
+    lift: 3,
+    headUp: 1,
+    headFwd: 1,
+    headR: [4.4, 4.2],
+    ears: 'pointy',
+    snout: 4.2,
+    tailR: 1.3,
+    tailLen: 1.1,
+    tailRot: -0.5,
+    tailColor: 'k',
+    mane: true,
+    noPatch: true,
+    stripes: false,
+    cheek: false,
+  },
+  unicorn: {
+    k: 0.98,
+    lift: 3,
+    headUp: 1,
+    headFwd: 1,
+    headR: [4.6, 4.3],
+    ears: 'pointy',
+    snout: 3.8,
+    tailR: 1.4,
+    tailLen: 1.1,
+    tailRot: -0.5,
+    tailColor: 'k',
+    mane: true,
+    horn: true,
+    noPatch: true,
+    stripes: false,
+    cheek: true,
+  },
+  hedgehog: {
+    k: 0.92,
+    ears: 'none',
+    snout: 2.2,
+    tailR: 0.6,
+    tailLen: 0.1,
+    spikes: true,
+    noPatch: true,
+    stripes: false,
+    cheek: true,
+  },
   dragon: {
     k: 1.0,
     ears: 'horns',
@@ -263,6 +309,21 @@ function drawCat(p) {
       };
     }
   }
+  if (SPEC.lift) {
+    // Long-legged animals (horse): the body rides higher, the feet stay on the ground.
+    const L = SPEC.lift;
+    const up = ([x, y]) => [x, y - L];
+    p = {
+      ...p,
+      body: [p.body[0], p.body[1] - L, p.body[2], p.body[3]],
+      head: [p.head[0] + (SPEC.headFwd ?? 0), p.head[1] - L - (SPEC.headUp ?? 0)],
+      tail: p.tail.map(up),
+      legs: p.legs.map(([a, b, c, d, far]) => [a, b - L, c, d, far]),
+      paw: p.paw && [p.paw[0], p.paw[1] - L, p.paw[2], p.paw[3] - L],
+      chest: p.chest && [p.chest[0], p.chest[1] - L, p.chest[2], p.chest[3]],
+    };
+  }
+  if (SPEC.headR) p = { ...p, headR: SPEC.headR };
   p = scalePose(p, SPEC.k);
   const g = new Grid();
   const [bcx, bcy, brx, bry] = p.body;
@@ -280,14 +341,20 @@ function drawCat(p) {
       SPEC.legColor ?? 'd',
       'leg',
     );
-  g.line(p.tail, SPEC.tailR, 'b', 'tail', SPEC.stripes ? (n) => (n % 6 < 2 ? 's' : 'b') : null);
+  g.line(
+    p.tail,
+    SPEC.tailR,
+    SPEC.tailColor ?? 'b',
+    'tail',
+    SPEC.stripes ? (n) => (n % 6 < 2 ? 's' : 'b') : null,
+  );
   // tail tip
   const tip = p.tail[p.tail.length - 1];
   const pre = p.tail[p.tail.length - 2];
   g.line(
     [[pre[0] + (tip[0] - pre[0]) * 0.55, pre[1] + (tip[1] - pre[1]) * 0.55], tip],
     SPEC.tailR,
-    't',
+    SPEC.tailColor ?? 't',
     'tail',
   );
 
@@ -452,7 +519,7 @@ function drawCat(p) {
     return (part === 'body' || part === 'head') && dx * dx + dy * dy <= 1 ? 'c' : null;
   }, 'bds');
   // Calico patches: A on the back, B on the head/ear and tail base.
-  g.paint((x, y, part) => {
+  if (!SPEC.noPatch) g.paint((x, y, part) => {
     const a =
       ((x - (bcx - brx * 0.25)) / (brx * 0.55)) ** 2 + ((y - (bcy - bry * 0.4)) / (bry * 0.8)) ** 2;
     if (part === 'body' && a <= 1) return 'k';
@@ -463,6 +530,45 @@ function drawCat(p) {
     return null;
   }, 'bds');
 
+  if (SPEC.mane) {
+    // Horse / unicorn: a mane from the top of the head down the neck.
+    g.line(
+      [
+        [hcx - 1, hcy - hry],
+        [hcx - hrx + 0.5, hcy - 1],
+        [bcx + brx * 0.45, bcy - bry + 0.5],
+      ],
+      1.1,
+      'k',
+      'mane',
+    );
+    g.set(hcx + 0.5, hcy - hry - 0.5, 'k', 'mane');
+  }
+  if (SPEC.horn) {
+    const hx = hcx + 1.5;
+    const hy = hcy - hry;
+    g.tri([hx - 1, hy + 1], [hx + 1.2, hy + 1], [hx + 2.2, hy - 5], 'q', 'horn');
+  }
+  if (SPEC.spikes) {
+    // Hedgehog: a crown of spikes over the back and the top of the head.
+    // A fluffy dome of spines over the back, with jagged tips sticking out.
+    g.ellipse(bcx - 0.5, bcy - 0.5, brx + 0.3, bry + 0.3, 's', 'spines');
+    for (let t = 0; t <= 0.9; t += 0.1) {
+      const ang = Math.PI * (1.05 + t * 1.0);
+      const cx = bcx - 0.5 + Math.cos(ang) * brx;
+      const cy = bcy - 0.5 + Math.sin(ang) * bry;
+      const tx = bcx - 0.5 + Math.cos(ang - 0.18) * (brx + 4.5);
+      const ty = bcy - 0.5 + Math.sin(ang - 0.18) * (bry + 4.5);
+      const nx = -Math.sin(ang) * 2.4;
+      const ny = Math.cos(ang) * 2.4;
+      g.tri([cx - nx, cy - ny], [cx + nx, cy + ny], [tx, ty], 's', 'spines');
+    }
+    // Keep the belly and legs visible below the spines.
+    g.ellipse(bcx + 1, bcy + bry * 0.55, brx * 0.7, bry * 0.45, 'l', 'body');
+    g.ellipse(hcx, hcy, hrx, hry, 'b', 'head');
+    g.ellipse(hcx + 1 + SPEC.snout * 0.9, hcy + 2, 2.2, 1.2, 'l', 'muzzle');
+    g.ellipse(hcx - 2.5, hcy - hry + 0.5, 1.2, 1.2, 'i', 'ear');
+  }
   // Eyes (3/4 view: two eyes, the far one a bit closer to the muzzle)
   const ey = Math.round(hcy - 0.5);
   const e1 = Math.round(hcx - 2);
@@ -2042,6 +2148,183 @@ function defineFrog() {
   add('eat', 6, [{ mouth: 'open' }, {}, { mouth: 'open', bob: -0.5 }, {}]);
 }
 
+// ---- Octopus -----------------------------------------------------------------------------------
+// Letters: o b (skin) d (shade) l (suckers / belly) s (spots) e w m (blush) k (mouth)
+function drawOctopus(p) {
+  const g = new Grid();
+  const { bob = 0, phase = 0, squash = 0, eyes = 'open', mouth = 'smile', up = 0, low = 0 } = p;
+  const cx = 16;
+  const hy = 17 + bob + low + squash * 0.6 - up * 2;
+  // Tentacles: five wavy arms from under the mantle; `up` lifts them (held / falling).
+  const n = 5;
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    const x0 = cx - 6 + t * 12;
+    const far = i % 2 === 1;
+    const pts = [];
+    for (let k = 0; k <= 5; k++) {
+      const f = k / 5;
+      const sway = Math.sin(phase * Math.PI * 2 + i * 1.3 + f * 3) * (1 + f * 1.6);
+      const spread = (t - 0.5) * f * (8 + up * 4);
+      const y = hy + 4 + f * (29 - hy - 4) - up * f * 7 * (1 - Math.abs(t - 0.5));
+      pts.push([x0 + spread + sway * (1 - up * 0.5), Math.min(29.5, y)]);
+    }
+    // Arm tips curl up a little on the ground.
+    g.line(pts, far ? 1.0 : 1.2, far ? 'd' : 'b', 'arm');
+    const tip = pts[pts.length - 1];
+    g.set(tip[0] + (t < 0.5 ? -1 : 1), tip[1] - 1, far ? 'd' : 'b', 'arm');
+  }
+  // Mantle (head).
+  g.ellipse(cx, hy - 2, 7.5 + squash * 0.8, 7 - squash * 0.8 + up * 0.5, 'b', 'head');
+  g.paint((x, y, part) => (part === 'head' && y > hy + 2 ? 'd' : null), 'b');
+  g.paint(
+    (x, y, part) => (part === 'head' && y < hy - 3 && (x * 5 + y * 3) % 13 === 0 ? 's' : null),
+    'b',
+  );
+  // Suckers on the near arms.
+  g.paint((x, y, part) => (part === 'arm' && (x + y) % 3 === 0 && y > hy + 6 ? 'l' : null), 'b');
+  // Face.
+  const ey = Math.round(hy);
+  for (const ex of [cx - 3, cx + 2]) {
+    if (eyes === 'closed' || eyes === 'blink') g.rect(ex, ey + 1, ex + 1, ey + 1, 'o');
+    else if (eyes === 'dizzy') {
+      g.set(ex, ey, 'e');
+      g.set(ex + 1, ey + 1, 'e');
+    } else {
+      g.rect(ex, ey - (eyes === 'wide' ? 1 : 0), ex + 1, ey + 1, 'e');
+      g.set(ex, ey - (eyes === 'wide' ? 1 : 0), 'w');
+    }
+  }
+  g.set(cx - 5, ey + 2, 'm');
+  g.set(cx + 5, ey + 2, 'm');
+  if (mouth === 'open') g.rect(cx - 0.5, ey + 2, cx + 0.5, ey + 3, 'k');
+  else if (mouth === 'smile') {
+    g.set(cx - 1, ey + 2, 'o');
+    g.set(cx, ey + 3, 'o');
+    g.set(cx + 1, ey + 2, 'o');
+  }
+  g.outline();
+  return g.rows();
+}
+
+function defineOctopus() {
+  DRAW = drawOctopus;
+  const wave = (k, extra = {}) => ({ phase: k / 4, ...extra });
+  add('idle', 3, [0, 1, 2, 3].map((k) => wave(k, { bob: k % 2 ? 0.4 : 0, eyes: k === 2 ? 'blink' : 'open' })));
+  add('walk', 7, [0, 1, 2, 3].map((k) => wave(k, { bob: k % 2 ? -0.5 : 0 })));
+  add('run', 12, [0, 1, 2, 3].map((k) => wave(k, { bob: k % 2 ? -1 : 0, squash: k % 2 ? 0 : 0.6 })));
+  add('sit', 2, [0, 1].map((k) => wave(k, { low: 1.5, squash: 0.8 })));
+  add('sleep', 2, [0, 1, 2, 3].map((k) => wave(k / 2, { low: 2, squash: 1 + (k % 2) * 0.3, eyes: 'closed', mouth: 'none' })));
+  add('groom', 4, [0, 1, 2, 3].map((k) => wave(k, { mouth: k % 2 ? 'open' : 'smile', up: k % 2 ? 0.4 : 0 })));
+  add('look', 2, [0, 1, 2, 3].map((k) => wave(k, { eyes: k === 1 ? 'wide' : 'open', bob: k === 1 ? -0.5 : 0 })));
+  add('stretch', 3, [{ squash: 1 }, { up: 0.6 }, { up: 1, mouth: 'open' }, {}], false);
+  add('pounce', 8, [{ squash: 1.2 }, { squash: 1.5 }, { up: 1 }, {}], false);
+  add('jump', 8, [{ squash: 1.2 }, { squash: 1.5 }, { up: 1 }, { up: 0.8 }, { up: 0.5 }, { up: 0.2 }], false);
+  add('fall', 8, [wave(0, { up: 1, eyes: 'wide' }), wave(2, { up: 1, eyes: 'wide', mouth: 'open' })]);
+  add('land', 10, [{ squash: 1.5 }, {}], false);
+  add('climb', 8, [wave(0, { up: 0.6 }), wave(2, { up: 0.6 })]);
+  add('dizzy', 6, [0, 1, 2].map((k) => wave(k, { eyes: 'dizzy', mouth: 'open' })));
+  add('held', 4, [0, 1, 2].map((k) => wave(k, { up: 1, eyes: k === 1 ? 'wide' : 'open', mouth: k === 1 ? 'open' : 'smile' })));
+  add('eat', 6, [0, 1, 2, 3].map((k) => wave(k, { mouth: k % 2 ? 'open' : 'smile', bob: k % 2 ? -0.5 : 0 })));
+}
+
+// ---- Ant family: three ants marching in a row --------------------------------------------------
+// Letters: o b (body) d (shade) l (shine) e w f (legs) m (blush) k (crumb they carry)
+function drawAnt(g, x, y, step, opts) {
+  const { eyes = 'open', crumb = false, up = 0, k = 1 } = opts;
+  const Y = y - 2.2 * k; // bodies ride above the ground on their legs
+  // legs first: three pairs, alternating with the step
+  for (let i = 0; i < 3; i++) {
+    const lx = x + (-2.2 + i * 1.6) * k;
+    const sw = ((i + step) % 2 === 0 ? 1 : -1) * (up ? 0.3 : 1);
+    g.line(
+      [
+        [lx, Y],
+        [lx + sw * 0.6 * k, Y + 1],
+        [lx + sw * 1.4 * k, y - up],
+      ],
+      0.4,
+      'f',
+      'leg',
+    );
+  }
+  // abdomen, waist, thorax, head (facing right)
+  g.ellipse(x - 4.4 * k, Y - 0.6 * k, 2.8 * k, 2.2 * k, 'b', 'abd');
+  g.ellipse(x - 0.8 * k, Y - 0.8 * k, 1.5 * k, 1.2 * k, 'b', 'thx');
+  g.ellipse(x + 2.4 * k, Y - 1.4 * k, 2.1 * k, 2 * k, 'b', 'head');
+  g.set(x - 5.4 * k, Y - 2 * k, 'l');
+  g.set(x - 4.6 * k, Y - 2.3 * k, 'l');
+  // antennae
+  g.line(
+    [
+      [x + 2.8 * k, Y - 3.2 * k],
+      [x + 3.6 * k, Y - 5.2 * k + up * 0.5],
+      [x + 5 * k, Y - 5.6 * k + up * 0.5],
+    ],
+    0.35,
+    'f',
+    'ant',
+  );
+  const ex = Math.round(x + 3.2 * k);
+  const ey = Math.round(Y - 1.8 * k);
+  if (eyes === 'closed') g.rect(ex, ey + 1, ex + 1, ey + 1, 'o');
+  else if (eyes === 'dizzy') g.set(ex, ey, 'm');
+  else {
+    g.rect(ex, ey, ex + 1, ey + 1, 'e');
+    g.set(ex, ey, 'w');
+  }
+  g.set(ex - 1, ey + 2, 'm');
+  if (crumb) g.ellipse(x - 1.5 * k, Y - 4.5 * k, 1.8, 1.4, 'k', 'crumb');
+}
+
+function drawAnts(p) {
+  const g = new Grid();
+  const { step = 0, bob = 0, eyes = 'open', gap = 0, up = 0, low = 0, crumb = 0 } = p;
+  const base = 30 + low;
+  // Mum, dad and the little one, front to back.
+  const ants = [
+    { x: 26 + gap, k: 0.85 },
+    { x: 14.6, k: 0.75 },
+    { x: 4.9 - gap, k: 0.62 },
+  ];
+  ants.forEach(({ x, k }, i) => {
+    const b = (i + step) % 2 ? bob : 0;
+    drawAnt(g, x, base + b - up * (1 - i * 0.2), step + i, {
+      eyes,
+      crumb: i === crumb,
+      up: up ? 1 : 0,
+      k,
+    });
+  });
+  g.paint((x, y, part) => (part === 'abd' && y > base - 3 ? 'd' : null), 'b');
+  g.outline();
+  return g.rows();
+}
+
+function defineAnts() {
+  DRAW = drawAnts;
+  const march = (k, e = {}) => ({ step: k, bob: -0.6, ...e });
+  add('idle', 3, [{}, { eyes: 'closed' }, {}, { step: 1 }]);
+  add('walk', 8, [0, 1, 2, 3].map((k) => march(k)));
+  add('run', 14, [0, 1, 2, 3].map((k) => march(k, { bob: -1 })));
+  add('sit', 2, [{ low: 0.5, gap: -1 }, { low: 0.5, gap: -1, step: 1 }]);
+  add('sleep', 2, [0, 1, 2, 3].map((k) => ({ eyes: 'closed', gap: -1, bob: k % 2 ? 0.3 : 0 })));
+  add('groom', 4, [{ step: 1 }, {}, { step: 1, crumb: -1 }, {}]);
+  add('look', 2, [{}, { up: 0.5 }, {}, {}]);
+  add('stretch', 3, [{ gap: 1 }, { gap: 1.5 }, { gap: 1 }, {}], false);
+  add('pounce', 8, [{ low: 0.5 }, { up: 2 }, { up: 1 }, {}], false);
+  add('jump', 8, [{ low: 0.5 }, { up: 2 }, { up: 3 }, { up: 3 }, { up: 2 }, { up: 1 }], false);
+  add('fall', 8, [
+    { up: 2, eyes: 'open' },
+    { up: 3, eyes: 'open', step: 1 },
+  ]);
+  add('land', 10, [{ low: 0.5 }, {}], false);
+  add('climb', 8, [march(0), march(1)]);
+  add('dizzy', 6, [0, 1, 2].map((k) => ({ eyes: 'dizzy', step: k })));
+  add('held', 4, [0, 1, 2].map((k) => ({ up: 2, step: k, gap: -1 })));
+  add('eat', 6, [{ crumb: -1 }, { crumb: -1, step: 1 }, { crumb: -1 }, { crumb: -1, step: 1 }]);
+}
+
 const CRITTERS = {
   bird: defineBird,
   snake: defineSnake,
@@ -2052,6 +2335,8 @@ const CRITTERS = {
   duck: defineFowl('duck'),
   owl: defineFowl('owl'),
   frog: defineFrog,
+  octopus: defineOctopus,
+  ants: defineAnts,
 };
 for (const [id, define] of Object.entries(CRITTERS)) {
   for (const k of Object.keys(frames)) delete frames[k];

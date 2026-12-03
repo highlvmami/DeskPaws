@@ -1,0 +1,106 @@
+{
+  "id": "hedgehog",
+  "version": 1,
+  "name": {
+    "tr": "Kirpi",
+    "en": "Hedgehog"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 22,
+    "height": 16
+  },
+  "tuning": {
+    "walkSpeed": 18,
+    "runSpeed": 80,
+    "jumpHeight": 40,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 4,
+      "run": 1,
+      "sit": 3,
+      "sleep": 4,
+      "groom": 2,
+      "look": 3,
+      "stretch": 1,
+      "jump": 1,
+      "pounce": 1
+    }
+  },
+  "variants": [
+    {
+      "id": "brown",
+      "name": {
+        "tr": "Kahverengi",
+        "en": "Brown"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "b": "#c9a27a",
+        "d": "#a8825c",
+        "l": "#f0dcc0",
+        "s": "#5a4030",
+        "k": "#c9a27a",
+        "q": "#c9a27a",
+        "c": "#f0dcc0",
+        "f": "#6b4a30",
+        "t": "#c9a27a",
+        "n": "#2b1d2a",
+        "i": "#f0dcc0"
+      }
+    },
+    {
+      "id": "light",
+      "name": {
+        "tr": "Açık",
+        "en": "Light"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "b": "#ead7bd",
+        "d": "#cdb593",
+        "l": "#fff3e0",
+        "s": "#9a8068",
+        "k": "#ead7bd",
+        "q": "#ead7bd",
+        "c": "#fff3e0",
+        "f": "#8a6c50",
+        "t": "#ead7bd",
+        "n": "#2b1d2a",
+        "i": "#fff3e0"
+      }
+    },
+    {
+      "id": "dark",
+      "name": {
+        "tr": "Koyu",
+        "en": "Dark"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "b": "#a07c5c",
+        "d": "#7c5c40",
+        "l": "#d8bc98",
+        "s": "#2e221c",
+        "k": "#a07c5c",
+        "q": "#a07c5c",
+        "c": "#d8bc98",
+        "f": "#4a3020",
+        "t": "#a07c5c",
+        "n": "#2b1d2a",
+        "i": "#d8bc98"
+      }
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "unicorn",
+  "version": 1,
+  "name": {
+    "tr": "Unicorn",
+    "en": "Unicorn"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 27,
+    "height": 26
+  },
+  "tuning": {
+    "walkSpeed": 32,
+    "runSpeed": 150,
+    "jumpHeight": 90,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 4,
+      "run": 2,
+      "sit": 3,
+      "sleep": 2,
+      "groom": 2,
+      "look": 3,
+      "stretch": 1,
+      "jump": 2,
+      "pounce": 0
+    }
+  },
+  "variants": [
+    {
+      "id": "rainbow",
+      "name": {
+        "tr": "Gökkuşağı",
+        "en": "Rainbow"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "b": "#fbf6ff",
+        "d": "#e2d6f0",
+        "l": "#ffffff",
+        "s": "#e2d6f0",
+        "k": "#ff7eb6",
+        "q": "#ffd65c",
+        "c": "#ffffff",
+        "f": "#b9a6d6",
+        "t": "#fbf6ff",
+        "n": "#2b1d2a",
+        "i": "#ffffff"
+      }
+    },
+    {
+      "id": "night",
+      "name": {
+        "tr": "Gece",
+        "en": "Night"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#e08ab0",
+        "b": "#5b4b8a",
+        "d": "#463a6e",
+        "l": "#8a7cc0",
+        "s": "#463a6e",
+        "k": "#6bd0ff",
+        "q": "#fff1a8",
+        "c": "#8a7cc0",
+        "f": "#2e2650",
+        "t": "#5b4b8a",
+        "n": "#2b1d2a",
+        "i": "#8a7cc0"
+      }
+    },
+    {
+      "id": "pink",
+      "name": {
+        "tr": "Pembe",
+        "en": "Pink"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "b": "#ffd1e6",
+        "d": "#f0a8c8",
+        "l": "#fff0f7",
+        "s": "#f0a8c8",
+        "k": "#9b7bff",
+        "q": "#ffe680",
+        "c": "#fff0f7",
+        "f": "#c9879f",
+        "t": "#ffd1e6",
+        "n": "#2b1d2a",
+        "i": "#fff0f7"
+      }
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "id": "horse",
+  "version": 1,
+  "name": {
+    "tr": "At",
+    "en": "Horse"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 28,
+    "height": 24
+  },
+  "tuning": {
+    "walkSpeed": 34,
+    "runSpeed": 150,
+    "jumpHeight": 70,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 5,
+      "run": 2,
+      "sit": 2,
+      "sleep": 2,
+      "groom": 1,
+      "look": 3,
+      "stretch": 1,
+      "jump": 1,
+      "pounce": 0
+    }
+  },
+  "variants": [
+    {
+      "id": "bay",
+      "name": {
+        "tr": "Doru",
+        "en": "Bay"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "b": "#9a5b32",
+        "d": "#7a4424",
+        "l": "#c9946a",
+        "s": "#7a4424",
+        "k": "#3a2418",
+        "q": "#3a2418",
+        "c": "#c9946a",
+        "f": "#2e1f1a",
+        "t": "#9a5b32",
+        "n": "#2b1d2a",
+        "i": "#c9946a"
+      }
+    },
+    {
+      "id": "white",
+      "name": {
+        "tr": "Beyaz",
+        "en": "White"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "b": "#eeeae4",
+        "d": "#cfc8bf",
+        "l": "#ffffff",
+        "s": "#cfc8bf",
+        "k": "#b8b0a6",
+        "q": "#b8b0a6",
+        "c": "#ffffff",
+        "f": "#8f877d",
+        "t": "#eeeae4",
+        "n": "#2b1d2a",
+        "i": "#ffffff"
+      }
+    },
+    {
+      "id": "black",
+      "name": {
+        "tr": "Yağız",
+        "en": "Black"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#d97a8f",
+        "b": "#3a3340",
+        "d": "#2a2430",
+        "l": "#5a5262",
+        "s": "#2a2430",
+        "k": "#1a1620",
+        "q": "#1a1620",
+        "c": "#5a5262",
+        "f": "#141018",
+        "t": "#3a3340",
+        "n": "#2b1d2a",
+        "i": "#5a5262"
+      }
+    },
+    {
+      "id": "palomino",
+      "name": {
+        "tr": "Kula",
+        "en": "Palomino"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "b": "#e0b45c",
+        "d": "#c0923c",
+        "l": "#f4dba0",
+        "s": "#c0923c",
+        "k": "#fff4dc",
+        "q": "#fff4dc",
+        "c": "#f4dba0",
+        "f": "#7a5a30",
+        "t": "#e0b45c",
+        "n": "#2b1d2a",
+        "i": "#f4dba0"
+      }
+    }
+  ]
+}

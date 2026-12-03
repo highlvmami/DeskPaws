@@ -165,7 +165,7 @@ const tiers = (
 ): Achievement[] => list.map(([id, target]) => ({ id, icon, target, value }));
 
 /** Built-in species count (for "meet everyone"). */
-export const SPECIES_TOTAL = 19;
+export const SPECIES_TOTAL = 24;
 
 export const ACHIEVEMENTS: Achievement[] = [
   ...tiers('🐾', (s) => s.adopted, [

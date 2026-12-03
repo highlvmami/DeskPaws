@@ -80,7 +80,7 @@ export interface FunWorld {
 }
 
 const CHASERS = new Set(['cat', 'dog', 'fox', 'dragon', 'panda', 'penguin', 'bear', 'raccoon']);
-const FLEERS = new Set(['mouse', 'rabbit', 'bird', 'lizard', 'chicken', 'duck', 'frog']);
+const FLEERS = new Set(['mouse', 'rabbit', 'bird', 'lizard', 'chicken', 'duck', 'frog', 'ants']);
 const CALM = new Set(['idle', 'walk', 'sit', 'look', 'run']);
 
 export function emote(a: FunActor, kind: Emote, now: number, seconds = 1.6): void {

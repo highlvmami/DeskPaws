@@ -1,0 +1,88 @@
+{
+  "id": "ants",
+  "version": 1,
+  "name": {
+    "tr": "Karınca ailesi",
+    "en": "Ant family"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 30,
+    "height": 9
+  },
+  "tuning": {
+    "walkSpeed": 22,
+    "runSpeed": 90,
+    "jumpHeight": 30,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 7,
+      "run": 2,
+      "sit": 2,
+      "sleep": 2,
+      "groom": 2,
+      "look": 2,
+      "stretch": 1,
+      "jump": 1,
+      "pounce": 0
+    }
+  },
+  "variants": [
+    {
+      "id": "black",
+      "name": {
+        "tr": "Siyah",
+        "en": "Black"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#ffffff",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "k": "#e8c27a",
+        "b": "#3a3040",
+        "d": "#241c2a",
+        "l": "#6a6078",
+        "f": "#2b1d2a"
+      }
+    },
+    {
+      "id": "red",
+      "name": {
+        "tr": "Kırmızı",
+        "en": "Red"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#ffffff",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "k": "#e8c27a",
+        "b": "#c8463c",
+        "d": "#9a2e28",
+        "l": "#f08a7a",
+        "f": "#5a1e1a"
+      }
+    },
+    {
+      "id": "golden",
+      "name": {
+        "tr": "Altın",
+        "en": "Golden"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#ffffff",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "k": "#e8c27a",
+        "b": "#d89a3a",
+        "d": "#b07828",
+        "l": "#f4cc80",
+        "f": "#5a3c1a"
+      }
+    }
+  ]
+}
