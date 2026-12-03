@@ -227,9 +227,14 @@ let iconsAt = 0;
 let iconErrors = 0;
 let last = '';
 const WINDOW_MS = 250;
+/** While a window is being dragged, scan about once per frame so animals ride along smoothly. */
+const MOVING_MS = 16;
+const MOVING_GRACE_MS = 600;
 const ICON_MS = 2000;
+let movedAt = 0;
 
-function tick(): void {
+/** Returns true when something changed (a window moved, opened or closed). */
+function tick(): boolean {
   const now = Date.now();
   if (iconErrors < 5 && now - iconsAt > ICON_MS) {
     iconsAt = now;
@@ -245,10 +250,10 @@ function tick(): void {
   const windows = listWindows();
   const msg: Out = { type: 'surfaces', windows, icons };
   const key = JSON.stringify(msg);
-  if (key !== last) {
-    last = key;
-    send(msg);
-  }
+  if (key === last) return false;
+  last = key;
+  send(msg);
+  return true;
 }
 
 // ---- Music and notifications ----------------------------------------------------------------
@@ -338,12 +343,15 @@ if (ONCE) {
 }
 
 log('info', 'Win32 worker started');
-setInterval(() => {
+function scanLoop(): void {
   try {
-    tick();
+    if (tick()) movedAt = Date.now();
   } catch (e) {
     log('error', 'Win32 scan failed', e instanceof Error ? e.stack : String(e));
   }
-}, WINDOW_MS);
+  const moving = Date.now() - movedAt < MOVING_GRACE_MS;
+  setTimeout(scanLoop, moving ? MOVING_MS : WINDOW_MS);
+}
+scanLoop();
 setInterval(mediaTick, 250);
 setInterval(inputTick, 100);

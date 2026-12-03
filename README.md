@@ -30,6 +30,12 @@ oturup etrafına bakar, yalanır, kıvrılıp uyur (üstünde küçük "z"ler u�
 yatıp atlar. Tutup kaldırınca ensesinden sallanır, yüksekten bıraksan bile dört ayağının üstüne düşer.
 Uyurken tıklarsan uyanır, değilse sevinçle zıplar.
 
+### 🎬 Masaüstünde neler yapıyor?
+
+<p align="center">
+  <img src="docs/images/scenes.png" alt="Kediler farklı hallerde: pencerenin kenarına tırmanıyor, pencerenin üstünde oturuyor, çöp kutusunu karıştırıyor, imleci kovalıyor, yapılacaklar tabelasının yanında duruyor ve pencerenin arkasından bakıyor" width="100%" />
+</p>
+
 ### 🐶 🐧 🐉 Bütün ekip
 
 <p align="center">
