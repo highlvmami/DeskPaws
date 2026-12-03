@@ -29,7 +29,7 @@ export function DailyPanel() {
                 {t(`quests.${q.kind}`, { n: q.target })}
               </span>
               <span className="muted small">
-                {v}/{q.target} · {t('progress.points', { n: q.reward })}
+                {v}/{q.target} · {t('progress.reward', { n: q.reward })}
               </span>
             </div>
           );

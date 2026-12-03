@@ -33,7 +33,15 @@ export async function loadAnimals(): Promise<void> {
     if (!cat) return;
     const vs = cat.manifest.variants;
     const v = vs[Math.floor(Math.random() * vs.length)]!;
-    save([{ id: newId(), species: cat.manifest.id, variant: v.id, needs: FULL_NEEDS }]);
+    save([
+      {
+        id: newId(),
+        species: cat.manifest.id,
+        variant: v.id,
+        needs: FULL_NEEDS,
+        adoptedAt: Date.now(),
+      },
+    ]);
     track({ type: 'adopt', species: cat.manifest.id, animals: 1 });
     log.success(`Welcome! A ${cat.manifest.id} (${v.id}) moved in`);
     return;
@@ -48,7 +56,13 @@ export async function loadAnimals(): Promise<void> {
   const at = readSettings().careAt;
   const relaxed = !readSettings().prefs.careDecay;
   const hours = relaxed ? 0 : at ? Math.min(MAX_OFFLINE_H, (Date.now() - at) / 3_600_000) : 0;
-  save(ok.map((a) => ({ ...a, needs: decay(a.needs ?? FULL_NEEDS, hours) })));
+  save(
+    ok.map((a) => ({
+      ...a,
+      needs: decay(a.needs ?? FULL_NEEDS, hours),
+      adoptedAt: a.adoptedAt ?? Date.now(),
+    })),
+  );
   // Accessories worn before the shop existed stay owned.
   const pr = appState.get().progress;
   const worn = ok.map((a) => a.accessory).filter((x): x is Accessory => !!x && x !== 'none');
@@ -65,7 +79,7 @@ export async function addAnimal(species: string, variant: string): Promise<void>
   const pack = (await loadPacks()).find((p) => p.manifest.id === species);
   if (!pack || !pack.manifest.variants.some((v) => v.id === variant))
     throw new Error('unknown animal');
-  save([...cur, { id: newId(), species, variant, needs: FULL_NEEDS }]);
+  save([...cur, { id: newId(), species, variant, needs: FULL_NEEDS, adoptedAt: Date.now() }]);
   track({ type: 'adopt', species, animals: cur.length + 1 });
   log.success(`New friend: ${species} (${variant})`);
 }
@@ -91,7 +105,14 @@ export function customizeAnimal(
 }
 
 export function careAction(id: string, action: CareAction): void {
-  patch(id, (a) => ({ ...a, needs: applyAction(a.needs ?? FULL_NEEDS, action) }));
+  patch(id, (a) => {
+    const c = a.care ?? { feed: 0, play: 0, pet: 0 };
+    return {
+      ...a,
+      needs: applyAction(a.needs ?? FULL_NEEDS, action),
+      care: { ...c, [action]: c[action] + 1 },
+    };
+  });
   if (action !== 'pet') log.info(`Care: ${action}`);
   track({ type: action });
 }

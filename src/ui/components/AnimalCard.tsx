@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ACCESSORIES, type Accessory } from '@core/accessories';
 import { FULL_NEEDS, type CareAction, type Needs } from '@core/care';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +6,9 @@ import type { AnimalSpec, EntitySnapshot } from '@core/ipc';
 import type { AnimalPack } from '@core/pack';
 import { frameArt, frameIdFor } from '@core/packArt';
 import { rasterize } from '@core/pixelArt';
-import { bridge } from '../bridge';
+import { daysTogether, favouriteFood, traitOf } from '@core/profile';
+import { bridge, uiLog } from '../bridge';
+import { renderCard } from '../shareCard';
 import { useUi } from '../store';
 
 const STATE_KEYS = [
@@ -91,9 +93,79 @@ function NeedBar({ label, value }: { label: string; value: number }) {
   );
 }
 
-function CarePanel({ spec }: { spec: AnimalSpec }) {
+function ProfilePanel({
+  spec,
+  pack,
+  name,
+  kind,
+}: {
+  spec: AnimalSpec;
+  pack?: AnimalPack;
+  name: string;
+  kind: string;
+}) {
+  const { t } = useTranslation();
+  const [msg, setMsg] = useState<string | null>(null);
+  const days = daysTogether(spec.adoptedAt);
+  const daysText = days ? t('profile.daysN', { n: days }) : t('profile.daysToday');
+  const trait = t(`profile.traits.${traitOf(spec.id)}`);
+  const food = t(`profile.foods.${favouriteFood(spec.species)}`);
+  const care = spec.care ?? { feed: 0, play: 0, pet: 0 };
+  const counts = [
+    { label: t('profile.fed'), value: care.feed },
+    { label: t('profile.played'), value: care.play },
+    { label: t('profile.petted'), value: care.pet },
+  ];
+  const share = (): void => {
+    if (!pack) return;
+    void renderCard(spec, pack, {
+      name,
+      kind,
+      trait,
+      traitLabel: t('profile.trait'),
+      days: daysText,
+      daysLabel: t('profile.days'),
+      food,
+      foodLabel: t('profile.food'),
+      counts,
+    })
+      .then((dataUrl) => bridge.invoke('card:save', { dataUrl }))
+      .then((r) => setMsg(r ? t('profile.shared') : t('profile.shareFail')))
+      .catch((e: unknown) => {
+        uiLog('error', 'Card failed', e);
+        setMsg(t('profile.shareFail'));
+      });
+  };
+  return (
+    <div className="profile">
+      <dl className="profile-list small">
+        <dt className="muted">{t('profile.trait')}</dt>
+        <dd>{trait}</dd>
+        <dt className="muted">{t('profile.days')}</dt>
+        <dd>{daysText}</dd>
+        <dt className="muted">{t('profile.food')}</dt>
+        <dd>{food}</dd>
+        {counts.map((c) => (
+          <Fragment key={c.label}>
+            <dt className="muted">{c.label}</dt>
+            <dd>{c.value}</dd>
+          </Fragment>
+        ))}
+      </dl>
+      <div className="card-row">
+        <button className="btn small" onClick={share} disabled={!pack}>
+          {t('profile.share')}
+        </button>
+        {msg && <span className="small ok">{msg}</span>}
+      </div>
+    </div>
+  );
+}
+
+function CarePanel({ spec, profile }: { spec: AnimalSpec; profile: ReactNode }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [info, setInfo] = useState(false);
   const needs: Needs = spec.needs ?? FULL_NEEDS;
   const owned = useUi((s) => s.app?.progress.owned) ?? [];
   const act = (action: CareAction): void =>
@@ -120,10 +192,16 @@ function CarePanel({ spec }: { spec: AnimalSpec }) {
             {t('care.play')}
           </button>
         </span>
-        <button className="link-btn small" onClick={() => setOpen(!open)} aria-expanded={open}>
-          {t('care.customize')}
-        </button>
+        <span className="care-buttons">
+          <button className="link-btn small" onClick={() => setInfo(!info)} aria-expanded={info}>
+            {t('profile.title')}
+          </button>
+          <button className="link-btn small" onClick={() => setOpen(!open)} aria-expanded={open}>
+            {t('care.customize')}
+          </button>
+        </span>
       </div>
+      {info && profile}
       {open && (
         <div className="customize">
           <label className="small">
@@ -218,7 +296,12 @@ export function AnimalCard({ entity, displayId }: { entity: EntitySnapshot; disp
           {t('animals.monitor', { id: displayId })} ·{' '}
           {t('animals.position', { x: entity.x, y: entity.y })}
         </div>
-        {spec && <CarePanel spec={spec} />}
+        {spec && (
+          <CarePanel
+            spec={spec}
+            profile={<ProfilePanel spec={spec} pack={pack} name={name} kind={kind} />}
+          />
+        )}
       </div>
     </article>
   );

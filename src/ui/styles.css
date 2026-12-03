@@ -921,3 +921,25 @@ kbd {
 .quest.done .quest-name {
   color: #5fe08a;
 }
+
+/* Animal profile */
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: var(--px) solid var(--line);
+  background: var(--panel);
+}
+.profile-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  margin: 0;
+}
+.profile-list dd {
+  margin: 0;
+}
+.profile .btn {
+  white-space: nowrap;
+}

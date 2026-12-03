@@ -478,7 +478,7 @@
     }
   },
   "progress": {
-    "points": "+{{n}}",
+    "points": "{{count}} puan",
     "buy": "Satın al",
     "owned": "Sende var",
     "free": "Bedava",
@@ -508,7 +508,8 @@
     "giftOpen": "Hediyeyi aç",
     "giftDone": "Bugünün hediyesi açıldı. Yarın yine gel!",
     "giftGot": "+{{points}} puan! {{streak}}. gün üst üste.",
-    "streak": "{{n}} gün üst üste"
+    "streak": "{{n}} gün üst üste",
+    "reward": "+{{n}}"
   },
   "gallery": {
     "take": "Fotoğraf çek",
@@ -557,5 +558,38 @@
     "chase": "Hayvanlara imleci {{n}} kez kovalat",
     "customize": "Bir hayvanı süsle ya da boya",
     "todo": "{{n}} yapılacak işi bitir"
+  },
+  "profile": {
+    "title": "Profil",
+    "trait": "Karakter",
+    "food": "En sevdiği yemek",
+    "days": "Birlikte",
+    "daysN": "{{n}} gün",
+    "daysToday": "Bugün geldi",
+    "fed": "Beslendi",
+    "played": "Oynandı",
+    "petted": "Sevildi",
+    "share": "Kartı paylaş",
+    "shared": "Kart kaydedildi ve panoya kopyalandı",
+    "shareFail": "Kart kaydedilemedi",
+    "traits": {
+      "playful": "Oyunbaz",
+      "sleepy": "Uykucu",
+      "curious": "Meraklı",
+      "brave": "Cesur",
+      "shy": "Utangaç",
+      "cheerful": "Neşeli",
+      "clever": "Zeki",
+      "cuddly": "Sevgi pıtırcığı",
+      "greedy": "Obur",
+      "calm": "Sakin"
+    },
+    "foods": {
+      "fish": "Balık",
+      "bone": "Kemik",
+      "cheese": "Peynir",
+      "seed": "Tohum",
+      "egg": "Yumurta"
+    }
   }
 }

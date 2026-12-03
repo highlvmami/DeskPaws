@@ -35,6 +35,16 @@ export const animalSpecSchema = z.object({
   color: hexColor.nullable().optional(),
   accessory: z.enum(ACCESSORIES).optional(),
   needs: needsSchema.optional(),
+  /** When the animal moved in (ms). */
+  adoptedAt: z.number().int().nonnegative().optional(),
+  /** How often it was fed, played with and petted. */
+  care: z
+    .object({
+      feed: z.number().int().nonnegative(),
+      play: z.number().int().nonnegative(),
+      pet: z.number().int().nonnegative(),
+    })
+    .optional(),
 });
 export type AnimalSpec = z.infer<typeof animalSpecSchema>;
 export const MAX_ANIMALS = 6;

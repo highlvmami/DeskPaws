@@ -478,7 +478,7 @@
     }
   },
   "progress": {
-    "points": "+{{n}}",
+    "points": "{{count}} points",
     "buy": "Buy",
     "owned": "Owned",
     "free": "Free",
@@ -508,7 +508,8 @@
     "giftOpen": "Open the gift",
     "giftDone": "Today's gift is opened. Come back tomorrow!",
     "giftGot": "+{{points}} points! Day {{streak}} in a row.",
-    "streak": "{{n}} days in a row"
+    "streak": "{{n}} days in a row",
+    "reward": "+{{n}}"
   },
   "gallery": {
     "take": "Take a photo",
@@ -557,5 +558,38 @@
     "chase": "Let them chase the pointer {{n}} times",
     "customize": "Dress up or recolour an animal",
     "todo": "Finish {{n}} to-dos"
+  },
+  "profile": {
+    "title": "Profile",
+    "trait": "Personality",
+    "food": "Favourite food",
+    "days": "Together",
+    "daysN": "{{n}} days",
+    "daysToday": "Arrived today",
+    "fed": "Fed",
+    "played": "Played",
+    "petted": "Petted",
+    "share": "Share card",
+    "shared": "Card saved and copied to the clipboard",
+    "shareFail": "Could not save the card",
+    "traits": {
+      "playful": "Playful",
+      "sleepy": "Sleepy",
+      "curious": "Curious",
+      "brave": "Brave",
+      "shy": "Shy",
+      "cheerful": "Cheerful",
+      "clever": "Clever",
+      "cuddly": "Cuddly",
+      "greedy": "Greedy",
+      "calm": "Calm"
+    },
+    "foods": {
+      "fish": "Fish",
+      "bone": "Bone",
+      "cheese": "Cheese",
+      "seed": "Seeds",
+      "egg": "Egg"
+    }
   }
 }
