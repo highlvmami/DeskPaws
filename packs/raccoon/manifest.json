@@ -1,0 +1,82 @@
+{
+  "id": "raccoon",
+  "version": 1,
+  "name": {
+    "tr": "Rakun",
+    "en": "Raccoon"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 22,
+    "height": 17
+  },
+  "tuning": {
+    "walkSpeed": 38,
+    "runSpeed": 150,
+    "jumpHeight": 100,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 5,
+      "run": 2,
+      "sit": 3,
+      "sleep": 2,
+      "groom": 3,
+      "look": 3,
+      "stretch": 1,
+      "jump": 2,
+      "pounce": 1
+    }
+  },
+  "variants": [
+    {
+      "id": "grey",
+      "name": {
+        "tr": "Gri",
+        "en": "Grey"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "b": "#8d8a94",
+        "d": "#6c6874",
+        "l": "#e8e4ea",
+        "s": "#3a3540",
+        "k": "#2e2a34",
+        "q": "#2e2a34",
+        "c": "#e8e4ea",
+        "f": "#3a3540",
+        "t": "#3a3540",
+        "n": "#1a1420",
+        "i": "#d0b8c0"
+      }
+    },
+    {
+      "id": "brown",
+      "name": {
+        "tr": "Kahverengi",
+        "en": "Brown"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "b": "#9a8470",
+        "d": "#7a6656",
+        "l": "#efe4d8",
+        "s": "#3e3028",
+        "k": "#2e2420",
+        "q": "#2e2420",
+        "c": "#efe4d8",
+        "f": "#3e3028",
+        "t": "#3e3028",
+        "n": "#1a1420",
+        "i": "#d8b8a8"
+      }
+    }
+  ]
+}

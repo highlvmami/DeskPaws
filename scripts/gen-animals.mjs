@@ -186,6 +186,26 @@ const SPECIES = {
     stripes: true,
     cheek: false,
   },
+  bear: {
+    k: 1.18,
+    ears: 'round',
+    snout: 2.2,
+    tailR: 1.1,
+    tailLen: 0.15,
+    stripes: false,
+    cheek: false,
+  },
+  raccoon: {
+    k: 0.9,
+    ears: 'pointy',
+    eyePatch: true,
+    snout: 1.8,
+    tailR: 1.7,
+    tailLen: 0.95,
+    tailRot: -0.8,
+    stripes: true,
+    cheek: true,
+  },
   dragon: {
     k: 1.0,
     ears: 'horns',
@@ -1714,12 +1734,324 @@ function definePenguin() {
   ]);
 }
 
+// ---- Fowl: chicken, duck, owl (upright birds that walk) --------------------------------------
+let FOWL = 'chicken';
+function drawFowl(p) {
+  const g = new Grid();
+  const { bob = 0, lean = 0, wing = 'down', feet = 0, eyes = 'open', beak = 'shut', low = 0 } = p;
+  const owl = FOWL === 'owl';
+  const duck = FOWL === 'duck';
+  const cx = 15 + lean;
+  const by = (duck ? 23 : 22) + bob + low;
+  const rx = owl ? 6 : duck ? 7.5 : 6.5;
+  const ry = (owl ? 7.5 : duck ? 4.8 : 5.8) - low * 0.5;
+  // legs
+  if (!p.noFeet) {
+    const f1 = feet ? Math.sin(feet) * 1.4 : 0;
+    const top = Math.round(by + ry - 1);
+    for (const [lx, d] of [
+      [cx - 1.5, f1],
+      [cx + 1.5, -f1],
+    ]) {
+      if (!duck) g.rect(lx + d, top, lx + d, 29, 'f', 'feet');
+      g.rect(lx + d - (duck ? 1 : 0), 29, lx + d + (duck ? 2 : 1), 29, 'f', 'feet');
+    }
+  }
+  // tail
+  if (FOWL === 'chicken')
+    g.tri([cx - 5, by - 1], [cx - 9.5, by - 7], [cx - 4, by - 4], 'd', 'tail');
+  else if (duck) g.tri([cx - 6, by - 1], [cx - 10, by - 4], [cx - 6.5, by + 1.5], 'd', 'tail');
+  else g.tri([cx - 4, by + 4], [cx - 7, by + 7], [cx - 3, by + 6], 'd', 'tail');
+  g.ellipse(cx, by, rx, ry, 'b', 'body');
+  g.ellipse(cx + 1.5, by + 1.5, rx - 2.5, ry - 2, 'l', 'belly');
+  // head
+  const hx = owl ? cx + 1 : cx + (duck ? 5 : 4) + lean * 0.4;
+  const hy = owl ? by - ry + 1 : by - ry - (duck ? 1.5 : 1);
+  const hr = owl ? 5.2 : duck ? 3.6 : 3.4;
+  if (duck)
+    g.line(
+      [
+        [cx + 3, by - 2],
+        [hx, hy + 1],
+      ],
+      1.6,
+      'b',
+      'neck',
+    );
+  g.ellipse(hx, hy, hr, owl ? 4.4 : hr - 0.2, 'b', 'head');
+  if (owl) {
+    // ear tufts + facial disk
+    g.tri([hx - 4, hy - 3], [hx - 2, hy - 3.5], [hx - 4.5, hy - 7], 'd', 'tuft');
+    g.tri([hx + 3, hy - 3.5], [hx + 5, hy - 3], [hx + 5, hy - 7], 'd', 'tuft');
+    g.ellipse(hx - 0.8, hy + 0.3, 2.2, 2.2, 'l', 'face');
+    g.ellipse(hx + 2.8, hy + 0.3, 2.2, 2.2, 'l', 'face');
+  }
+  if (FOWL === 'chicken') {
+    g.rect(hx - 1, hy - hr - 1, hx + 1, hy - hr, 'k', 'comb');
+    g.set(hx, hy - hr - 2, 'k');
+    g.set(hx - 2, hy - hr, 'k');
+    g.rect(hx + 2, hy + 2, hx + 2, hy + 3, 'k', 'wattle');
+  }
+  // wing
+  const wy = by - 1;
+  if (wing === 'up') g.tri([cx - 2, wy], [cx + 3, wy], [cx - 6, wy - 7], 'd', 'wing');
+  else if (wing === 'out') g.tri([cx - 2, wy], [cx + 3, wy + 1], [cx - 8, wy - 1], 'd', 'wing');
+  else g.ellipse(cx - 1, wy + 0.5, owl ? 3.5 : 4, owl ? 4.5 : 2.6, 'd', 'wing');
+  // beak
+  if (owl) {
+    g.tri([hx + 0.5, hy + 1.6], [hx + 2, hy + 1.6], [hx + 1.2, hy + 3.6], 'n', 'beak');
+  } else if (duck) {
+    g.rect(hx + 2, hy + 0.5, hx + 5.5, hy + 1.6, 'n', 'beak');
+    if (beak === 'open') g.rect(hx + 3, hy + 2.4, hx + 5, hy + 2.4, 'n');
+  } else {
+    g.tri([hx + 2.5, hy - 0.4], [hx + 5.2, hy + 0.6], [hx + 2.5, hy + 1.5], 'n', 'beak');
+    if (beak === 'open') g.set(hx + 4, hy + 1.6, 'n');
+  }
+  // eyes
+  const eyeAt = owl
+    ? [
+        [Math.round(hx - 0.8), Math.round(hy)],
+        [Math.round(hx + 2.8), Math.round(hy)],
+      ]
+    : [[Math.round(hx + 1.2), Math.round(hy - 0.8)]];
+  for (const [ex, ey] of eyeAt) {
+    if (eyes === 'closed' || eyes === 'blink') {
+      g.set(ex - 1, ey + 1, 'e');
+      g.set(ex, ey + 1, 'e');
+      if (owl) g.set(ex + 1, ey + 1, 'e');
+    } else if (eyes === 'dizzy') {
+      g.set(ex, ey, 'e');
+      g.set(ex - 1, ey + 1, 'e');
+    } else if (owl) {
+      g.rect(ex - 1, ey - 1, ex + 1, ey + 1, 'e');
+      g.set(ex, ey, 'k');
+      g.set(ex - 1, ey - 1, 'w');
+    } else {
+      g.set(ex, ey, 'e');
+      if (eyes === 'wide') g.set(ex - 1, ey, 'w');
+    }
+  }
+  g.paint((x, y, part) => (part === 'body' && x < cx - 2 && y > by ? 'd' : null), 'b');
+  g.outline();
+  return g.rows();
+}
+
+function defineFowl(kind) {
+  return () => {
+    FOWL = kind;
+    DRAW = drawFowl;
+    const peck = kind === 'owl' ? {} : { lean: 1.5, bob: 1.5 };
+    add('idle', 3, [{}, { bob: -0.3 }, { eyes: 'blink' }, kind === 'owl' ? { lean: 0.4 } : peck]);
+    add(
+      'walk',
+      kind === 'duck' ? 6 : 8,
+      [0, 1, 2, 3, 4, 5].map((k) => ({ lean: k % 2 ? 0.6 : -0.4, feet: k * 1.05 })),
+    );
+    add(
+      'run',
+      12,
+      [0, 1, 2, 3, 4, 5].map((k) => ({
+        lean: k % 2 ? 1 : 0,
+        feet: k * 1.05,
+        wing: k % 2 ? 'up' : 'out',
+        eyes: 'wide',
+      })),
+    );
+    add('sit', 2, [
+      { low: 2, noFeet: true },
+      { low: 2, noFeet: true, eyes: 'blink' },
+    ]);
+    add(
+      'sleep',
+      2,
+      [0, 1, 2, 3].map((k) => ({ low: 3 + (k % 2) * 0.3, eyes: 'closed', noFeet: true })),
+    );
+    add('groom', 4, [{ wing: 'out' }, { wing: 'out', lean: -1 }, { wing: 'up' }, {}]);
+    add('look', 2, [{}, { eyes: 'wide' }, { lean: 0.6 }, {}]);
+    add(
+      'stretch',
+      3,
+      [{ wing: 'out' }, { wing: 'up', bob: -1 }, { wing: 'up', bob: -1, beak: 'open' }, {}],
+      false,
+    );
+    add('pounce', 8, [{ low: 2 }, { low: 3 }, { wing: 'up', bob: -2, eyes: 'wide' }, {}], false);
+    add(
+      'jump',
+      8,
+      [
+        { low: 2 },
+        { low: 2.5 },
+        { wing: 'up', bob: -1, eyes: 'wide' },
+        { wing: 'out', bob: -1 },
+        { wing: 'up' },
+        { wing: 'out' },
+      ],
+      false,
+    );
+    add(
+      'fall',
+      10,
+      [0, 1, 2, 3].map((k) => ({ wing: k % 2 ? 'up' : 'out', eyes: 'wide', beak: 'open' })),
+    );
+    add('land', 10, [{ low: 2 }, {}], false);
+    add(
+      'climb',
+      8,
+      [0, 1, 2, 3].map((k) => ({ wing: k % 2 ? 'up' : 'out', feet: k })),
+    );
+    add(
+      'dizzy',
+      6,
+      [0, 1, 2].map((k) => ({ eyes: 'dizzy', lean: k - 1 })),
+    );
+    add(
+      'held',
+      6,
+      [0, 1, 2].map((k) => ({ wing: k % 2 ? 'up' : 'out', eyes: 'wide', beak: 'open', feet: k })),
+    );
+    add('eat', 5, [
+      { lean: 1.5, bob: 2 },
+      { lean: 2, bob: 3, beak: 'open' },
+      { lean: 1.5, bob: 2 },
+      {},
+    ]);
+  };
+}
+
+// ---- Frog --------------------------------------------------------------------------------------
+function drawFrog(p) {
+  const g = new Grid();
+  const { bob = 0, stretch = 0, eyes = 'open', mouth = 'shut', low = 0, legOut = 0 } = p;
+  const cx = 15;
+  const by = 25 + bob + low - stretch;
+  // back leg (folded or kicked out)
+  if (legOut)
+    g.line(
+      [
+        [cx - 4, by + 1],
+        [cx - 8 - legOut, by + 3 + legOut * 0.4],
+        [cx - 10 - legOut, 29],
+      ],
+      1.3,
+      'd',
+      'leg',
+    );
+  else {
+    g.ellipse(cx - 5, by + 2, 3.2, 2.6, 'd', 'leg');
+    g.rect(cx - 7, 29, cx - 3, 29, 'f', 'foot');
+  }
+  g.ellipse(cx, by, 7, 4 + stretch * 0.5 - low * 0.3, 'b', 'body');
+  g.ellipse(cx + 1.5, by + 1.5, 4.5, 2, 'l', 'belly');
+  // front leg
+  g.line(
+    [
+      [cx + 4, by + 1],
+      [cx + 5, 29],
+    ],
+    0.9,
+    'b',
+    'arm',
+  );
+  g.rect(cx + 4, 29, cx + 7, 29, 'f', 'foot');
+  // eye bumps on top of the head
+  const ex = cx + 4;
+  const ey = Math.round(by - 4 - stretch * 0.5);
+  g.ellipse(ex, ey, 2, 2, 'b', 'bump');
+  g.ellipse(ex - 3.5, ey + 0.5, 1.6, 1.6, 'd', 'bump');
+  if (eyes === 'closed' || eyes === 'blink') {
+    g.rect(ex - 1, ey, ex + 1, ey, 'e');
+  } else if (eyes === 'dizzy') {
+    g.set(ex, ey, 'e');
+    g.set(ex + 1, ey - 1, 'e');
+  } else {
+    g.rect(ex, ey - 1, ex + 1, ey, 'e');
+    g.set(ex, ey - 1, 'w');
+  }
+  // spots
+  g.paint((x, y, part) => (part === 'body' && (x * 7 + y * 3) % 11 === 0 ? 's' : null), 'b');
+  // mouth
+  if (mouth === 'open') g.rect(cx + 3, by, cx + 7, by + 1, 'm');
+  else g.rect(cx + 3, by, cx + 6, by, 'o');
+  g.paint((x, y, part) => (part === 'body' && x < cx - 3 && y > by ? 'd' : null), 'b');
+  g.outline();
+  return g.rows();
+}
+
+function defineFrog() {
+  DRAW = drawFrog;
+  add('idle', 2, [{}, { bob: 0.3 }, { eyes: 'blink' }, { mouth: 'open', bob: -0.3 }]);
+  add('walk', 6, [
+    {},
+    { stretch: 1, legOut: 1 },
+    { stretch: 2, legOut: 2 },
+    { stretch: 1, legOut: 1 },
+  ]);
+  add('run', 10, [
+    { stretch: 1, legOut: 2 },
+    { stretch: 2, legOut: 3 },
+    { stretch: 1, legOut: 1 },
+    {},
+  ]);
+  add('sit', 2, [{ low: 1 }, { low: 1, eyes: 'blink' }]);
+  add(
+    'sleep',
+    2,
+    [0, 1, 2, 3].map((k) => ({ low: 2 + (k % 2) * 0.3, eyes: 'closed' })),
+  );
+  add('groom', 4, [{ mouth: 'open' }, {}, { mouth: 'open', bob: -0.5 }, {}]);
+  add('look', 2, [{}, { eyes: 'wide', bob: -0.5 }, {}, {}]);
+  add(
+    'stretch',
+    3,
+    [{ stretch: 1 }, { stretch: 2, legOut: 2 }, { stretch: 2, legOut: 3, mouth: 'open' }, {}],
+    false,
+  );
+  add('pounce', 8, [{ low: 1.5 }, { low: 2 }, { stretch: 2, legOut: 3 }, {}], false);
+  add(
+    'jump',
+    8,
+    [
+      { low: 1.5 },
+      { low: 2 },
+      { stretch: 2, legOut: 3 },
+      { stretch: 2, legOut: 2 },
+      { stretch: 1, legOut: 2 },
+      { legOut: 1 },
+    ],
+    false,
+  );
+  add('fall', 8, [
+    { stretch: 1, legOut: 2, eyes: 'wide' },
+    { stretch: 1, legOut: 3, eyes: 'wide', mouth: 'open' },
+  ]);
+  add('land', 10, [{ low: 1.5 }, {}], false);
+  add('climb', 8, [
+    { stretch: 1, legOut: 1 },
+    { stretch: 2, legOut: 2 },
+  ]);
+  add(
+    'dizzy',
+    6,
+    [0, 1, 2].map(() => ({ eyes: 'dizzy' })),
+  );
+  add('held', 4, [
+    { legOut: 3, stretch: 2, eyes: 'wide' },
+    { legOut: 2, stretch: 2, mouth: 'open' },
+    { legOut: 3, stretch: 2 },
+  ]);
+  add('eat', 6, [{ mouth: 'open' }, {}, { mouth: 'open', bob: -0.5 }, {}]);
+}
+
 const CRITTERS = {
   bird: defineBird,
   snake: defineSnake,
   ghost: defineGhost,
   turtle: defineTurtle,
   penguin: definePenguin,
+  chicken: defineFowl('chicken'),
+  duck: defineFowl('duck'),
+  owl: defineFowl('owl'),
+  frog: defineFrog,
 };
 for (const [id, define] of Object.entries(CRITTERS)) {
   for (const k of Object.keys(frames)) delete frames[k];

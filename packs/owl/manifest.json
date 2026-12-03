@@ -1,0 +1,94 @@
+{
+  "id": "owl",
+  "version": 1,
+  "name": {
+    "tr": "Baykuş",
+    "en": "Owl"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 16,
+    "height": 21
+  },
+  "tuning": {
+    "walkSpeed": 18,
+    "runSpeed": 80,
+    "jumpHeight": 80,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 2,
+      "run": 0,
+      "sit": 5,
+      "sleep": 4,
+      "groom": 2,
+      "look": 5,
+      "stretch": 1,
+      "jump": 3,
+      "pounce": 0
+    }
+  },
+  "variants": [
+    {
+      "id": "brown",
+      "name": {
+        "tr": "Kahverengi",
+        "en": "Brown"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "b": "#8a6a4a",
+        "d": "#664c34",
+        "l": "#e8d4b4",
+        "n": "#f2c43a",
+        "f": "#d8a84a",
+        "k": "#f2c43a",
+        "q": "#8a6a4a"
+      }
+    },
+    {
+      "id": "snowy",
+      "name": {
+        "tr": "Kar baykuşu",
+        "en": "Snowy"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "b": "#f4f1ea",
+        "d": "#cfc8b8",
+        "l": "#ffffff",
+        "n": "#3a3540",
+        "f": "#8a8070",
+        "k": "#f2c43a",
+        "q": "#f4f1ea"
+      }
+    },
+    {
+      "id": "barn",
+      "name": {
+        "tr": "Peçeli",
+        "en": "Barn"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "b": "#d8a868",
+        "d": "#b08048",
+        "l": "#fbf4e8",
+        "n": "#e8c8a0",
+        "f": "#b08048",
+        "k": "#1a1420",
+        "q": "#d8a868"
+      }
+    }
+  ]
+}

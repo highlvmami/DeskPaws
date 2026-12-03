@@ -1,0 +1,94 @@
+{
+  "id": "chicken",
+  "version": 1,
+  "name": {
+    "tr": "Tavuk",
+    "en": "Chicken"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 16,
+    "height": 19
+  },
+  "tuning": {
+    "walkSpeed": 30,
+    "runSpeed": 130,
+    "jumpHeight": 70,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 6,
+      "run": 1,
+      "sit": 2,
+      "sleep": 2,
+      "groom": 2,
+      "look": 3,
+      "stretch": 1,
+      "jump": 2,
+      "pounce": 0
+    }
+  },
+  "variants": [
+    {
+      "id": "white",
+      "name": {
+        "tr": "Beyaz",
+        "en": "White"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "b": "#fbf8f0",
+        "d": "#e2dccf",
+        "l": "#ffffff",
+        "n": "#f2a33a",
+        "f": "#f2a33a",
+        "k": "#e8344a",
+        "q": "#fbf8f0"
+      }
+    },
+    {
+      "id": "brown",
+      "name": {
+        "tr": "Kahverengi",
+        "en": "Brown"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "b": "#b8743a",
+        "d": "#8e5428",
+        "l": "#e6b47a",
+        "n": "#f2b33a",
+        "f": "#f2a33a",
+        "k": "#e8344a",
+        "q": "#b8743a"
+      }
+    },
+    {
+      "id": "chick",
+      "name": {
+        "tr": "Civciv",
+        "en": "Chick"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "b": "#ffe066",
+        "d": "#f2c84a",
+        "l": "#fff3b0",
+        "n": "#f29a3a",
+        "f": "#f29a3a",
+        "k": "#ffe066",
+        "q": "#ffe066"
+      }
+    }
+  ]
+}

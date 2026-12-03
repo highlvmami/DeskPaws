@@ -1,0 +1,88 @@
+{
+  "id": "frog",
+  "version": 1,
+  "name": {
+    "tr": "Kurbağa",
+    "en": "Frog"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 18,
+    "height": 12
+  },
+  "tuning": {
+    "walkSpeed": 20,
+    "runSpeed": 120,
+    "jumpHeight": 110,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 3,
+      "run": 1,
+      "sit": 5,
+      "sleep": 2,
+      "groom": 1,
+      "look": 3,
+      "stretch": 1,
+      "jump": 5,
+      "pounce": 1
+    }
+  },
+  "variants": [
+    {
+      "id": "green",
+      "name": {
+        "tr": "Yeşil",
+        "en": "Green"
+      },
+      "palette": {
+        "o": "#1e2a1e",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff7a8a",
+        "b": "#6cc24a",
+        "d": "#4a9a34",
+        "l": "#e8f2a8",
+        "s": "#3e8a2c",
+        "f": "#4a9a34"
+      }
+    },
+    {
+      "id": "tree",
+      "name": {
+        "tr": "Ağaç kurbağası",
+        "en": "Tree frog"
+      },
+      "palette": {
+        "o": "#1e2a1e",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff7a8a",
+        "b": "#5fe08a",
+        "d": "#2fb06a",
+        "l": "#f2f8d8",
+        "s": "#ff8a3a",
+        "f": "#2fb06a"
+      }
+    },
+    {
+      "id": "dart",
+      "name": {
+        "tr": "Mavi",
+        "en": "Blue"
+      },
+      "palette": {
+        "o": "#1e2a1e",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff7a8a",
+        "b": "#4a8af2",
+        "d": "#2a5ac8",
+        "l": "#cfe2ff",
+        "s": "#1a1420",
+        "f": "#2a5ac8"
+      }
+    }
+  ]
+}

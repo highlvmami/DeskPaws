@@ -1,0 +1,94 @@
+{
+  "id": "duck",
+  "version": 1,
+  "name": {
+    "tr": "Ördek",
+    "en": "Duck"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 18,
+    "height": 17
+  },
+  "tuning": {
+    "walkSpeed": 26,
+    "runSpeed": 110,
+    "jumpHeight": 60,
+    "landsOnFeet": true
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 6,
+      "run": 1,
+      "sit": 2,
+      "sleep": 2,
+      "groom": 2,
+      "look": 3,
+      "stretch": 1,
+      "jump": 2,
+      "pounce": 0
+    }
+  },
+  "variants": [
+    {
+      "id": "mallard",
+      "name": {
+        "tr": "Yeşilbaş",
+        "en": "Mallard"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "b": "#a89a86",
+        "d": "#7d705e",
+        "l": "#d8ccba",
+        "n": "#f2c43a",
+        "f": "#f29a3a",
+        "k": "#2f7a4a",
+        "q": "#2f7a4a"
+      }
+    },
+    {
+      "id": "white",
+      "name": {
+        "tr": "Beyaz",
+        "en": "White"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "b": "#fbf8f0",
+        "d": "#ddd6c8",
+        "l": "#ffffff",
+        "n": "#f2a33a",
+        "f": "#f2a33a",
+        "k": "#fbf8f0",
+        "q": "#fbf8f0"
+      }
+    },
+    {
+      "id": "duckling",
+      "name": {
+        "tr": "Yavru",
+        "en": "Duckling"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff9fb8",
+        "b": "#ffe066",
+        "d": "#f2c84a",
+        "l": "#fff3b0",
+        "n": "#f2a33a",
+        "f": "#f2a33a",
+        "k": "#ffe066",
+        "q": "#ffe066"
+      }
+    }
+  ]
+}

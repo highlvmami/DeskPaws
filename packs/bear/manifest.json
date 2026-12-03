@@ -1,0 +1,130 @@
+{
+  "id": "bear",
+  "version": 1,
+  "name": {
+    "tr": "Ayı",
+    "en": "Bear"
+  },
+  "sprites": "sprites.json",
+  "hitbox": {
+    "width": 26,
+    "height": 21
+  },
+  "tuning": {
+    "walkSpeed": 28,
+    "runSpeed": 100,
+    "jumpHeight": 55,
+    "landsOnFeet": false
+  },
+  "behaviour": {
+    "idle": {
+      "walk": 4,
+      "run": 1,
+      "sit": 4,
+      "sleep": 3,
+      "groom": 2,
+      "look": 3,
+      "stretch": 1,
+      "jump": 1,
+      "pounce": 0
+    }
+  },
+  "variants": [
+    {
+      "id": "brown",
+      "name": {
+        "tr": "Boz ayı",
+        "en": "Brown bear"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "b": "#8a5a36",
+        "d": "#6b4226",
+        "l": "#c49a6c",
+        "s": "#6b4226",
+        "k": "#6b4226",
+        "q": "#6b4226",
+        "c": "#c49a6c",
+        "f": "#5a3820",
+        "t": "#8a5a36",
+        "n": "#2b1d2a",
+        "i": "#c49a6c"
+      }
+    },
+    {
+      "id": "black",
+      "name": {
+        "tr": "Kara ayı",
+        "en": "Black bear"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "b": "#3a3340",
+        "d": "#2a2430",
+        "l": "#a88a6a",
+        "s": "#2a2430",
+        "k": "#2a2430",
+        "q": "#2a2430",
+        "c": "#a88a6a",
+        "f": "#241e28",
+        "t": "#3a3340",
+        "n": "#1a1420",
+        "i": "#7a6a70"
+      }
+    },
+    {
+      "id": "polar",
+      "name": {
+        "tr": "Kutup ayısı",
+        "en": "Polar bear"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "b": "#f4f1ea",
+        "d": "#d8d2c4",
+        "l": "#ffffff",
+        "s": "#d8d2c4",
+        "k": "#d8d2c4",
+        "q": "#d8d2c4",
+        "c": "#ffffff",
+        "f": "#d8d2c4",
+        "t": "#f4f1ea",
+        "n": "#2b1d2a",
+        "i": "#e8d8d0"
+      }
+    },
+    {
+      "id": "honey",
+      "name": {
+        "tr": "Bal ayısı",
+        "en": "Honey bear"
+      },
+      "palette": {
+        "o": "#2b1d2a",
+        "e": "#1a1420",
+        "w": "#ffffff",
+        "m": "#ff8fa3",
+        "b": "#d89a4a",
+        "d": "#b47a34",
+        "l": "#f2d29a",
+        "s": "#b47a34",
+        "k": "#b47a34",
+        "q": "#b47a34",
+        "c": "#f2d29a",
+        "f": "#9a6428",
+        "t": "#d89a4a",
+        "n": "#2b1d2a",
+        "i": "#f2b8a8"
+      }
+    }
+  ]
+}
