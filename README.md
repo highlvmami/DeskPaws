@@ -57,6 +57,8 @@ pencereyi sürüklersen onlar da birlikte gider.
 - 🍙 **Bakım.** Açlık, mutluluk ve enerji; besle, oyna, uyut. Aksesuar ve renk özelleştirme.
 - 🍅 **Odak modu.** Pomodoro süresince hayvanlar sessizce uyur, mola gelince haber verir.
 - 🌙 **Bilgisayarı fark eder.** Gece uyur, pil azalınca yorulur, müzik çalınca dans eder, bildirim gelince köşeye bakar (isteğe bağlı).
+- 🐾 **Canlı küçük dünya.** İmleci kovalar, pencerelere tırmanır, saat başı selam verir, özel günleri kutlar, monitörler arasında gezer.
+- 📝 **Notlar.** Hatırlatıcılar ve bir hayvanın tuttuğu yapılacaklar tabelası.
 - 🎛️ **Hızlı menü.** Sağ alt köşede, üstüne gelene kadar neredeyse görünmeyen küçük dikey menü.
 - 🔒 **Gizlilik önce.** Telemetri yok; ses, bildirim içeriği ve ekran hiçbir yere kaydedilmez.
 

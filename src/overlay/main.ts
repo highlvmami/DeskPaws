@@ -24,13 +24,26 @@ import { accessoryPos, ACCESSORY_ART, headAnchors, type HeadAnchor } from '@core
 import { FULL_NEEDS, moodOf } from '@core/care';
 import { activityWeights, DEFAULT_PREFS, type Prefs } from '@core/prefs';
 import { FOCUS_OFF, IDLE_SYSTEM, type FocusState, type SystemStatus } from '@core/system';
-import { accessories, bakeCareArt, drawBubble, icons, moodIcon, type BubbleIcon } from './care';
+import {
+  accessories,
+  bakeCareArt,
+  drawBubble,
+  drawSign,
+  emotes,
+  icons,
+  moodIcon,
+  type BubbleIcon,
+} from './care';
 import { frameIdFor } from '@core/packArt';
 import { bakePack } from './art';
 import { bridge, log } from './bridge';
 import { GameLoop } from './loop';
 import { Particles } from './particles';
 import { seasonalWeather, Weather } from './weather';
+import { isEvening, isFireflySeason, Sky } from './sky';
+import { emote, funStep, newFun, notePoke, type FunState, type FunWorld } from './fun';
+import { signLines, wrapLines, EMPTY_NOTES, type Notes } from '@core/notes';
+import { specialDay, type SpecialDay } from '@core/fun';
 
 /** Logical pixels per sprite pixel: classic 3, mini 2 (Settings → Animal size). */
 let scale = PET_SCALE.classic;
@@ -58,6 +71,7 @@ interface Actor {
   quietWait: number;
   /** Seconds until the next dance hop while music plays. */
   danceWait: number;
+  fun: FunState;
 }
 let actors: Actor[] = [];
 let packs: AnimalPack[] = [];
@@ -68,6 +82,15 @@ let interactive = false;
 let paused = false;
 const particles = new Particles();
 const weather = new Weather();
+const sky = new Sky();
+let notes: Notes = EMPTY_NOTES;
+let placement: AppState['placement'] = {};
+let typing: 0 | 1 | 2 = 0;
+const pointer = { x: -9999, y: -9999, at: -99 };
+/** Seconds since the user's "rain" started, for the rain / rainbow cycle. */
+let rainClock = 0;
+let lastHour = new Date().getHours();
+const crossAt = new Map<string, number>();
 const rng = createRng((Date.now() ^ 0x5eed) >>> 0);
 
 // Drag state
@@ -121,7 +144,9 @@ function update(dt: number): void {
   particles.update(dt);
   flash = Math.max(0, flash - dt * 4);
   weather.update(dt, window.innerWidth, window.innerHeight, rng.next);
+  skyStep(dt);
   animTime += dt;
+  hourStep();
   socialTimer -= dt;
   if (socialTimer <= 0 && actors.length > 1 && prefs.social && !quiet()) {
     socialTimer = 0.5;
@@ -134,17 +159,139 @@ function update(dt: number): void {
       log('debug', 'social', ev.text);
     }
   }
+  syncFunWorld();
   for (const a of actors) {
     careStep(a, dt);
     danceStep(a, dt);
+    funStep(a, dt, fw);
     a.prev = { x: a.pet.body.x, y: a.pet.body.y };
     for (const e of stepPet(a.pet, dt, platforms, world, rng)) {
       if (e.type === 'landed' && e.fall !== 'short') {
         particles.dust(e.x, e.y, e.fall === 'high' ? 1 : 0.5, rng.next);
         log('debug', 'physics', `${a.spec.species} landed (${e.fall} fall)`);
       }
+      if (e.type === 'recovered') emote(a, 'question', animTime, 1.6);
     }
+    edgeStep(a);
   }
+}
+
+/** Shared view of the world for the fun behaviours, rebuilt each frame. */
+const fw: FunWorld = {
+  time: 0,
+  rng,
+  particles,
+  platforms: [],
+  world: undefined as unknown as WorldBounds,
+  prefs: DEFAULT_PREFS,
+  quiet: false,
+  paused: false,
+  pointer,
+  typing: 0,
+  say: (a, icon, seconds) => say(a as Actor, icon, seconds),
+};
+function syncFunWorld(): void {
+  fw.time = animTime;
+  fw.platforms = platforms;
+  fw.world = world;
+  fw.prefs = prefs;
+  fw.quiet = quiet();
+  fw.paused = paused;
+  fw.typing = typing;
+}
+
+/** Walked off the side of the monitor: ask main to move it to the neighbouring one. */
+function edgeStep(a: Actor): void {
+  if (!prefs.roam) return;
+  const b = a.pet.body;
+  const atLeft = b.x <= world.left + b.width / 2 + 1 && a.pet.facing === -1;
+  const atRight = b.x >= world.right - b.width / 2 - 1 && a.pet.facing === 1;
+  if (!atLeft && !atRight) return;
+  if (a.pet.mode !== 'walk' && a.pet.mode !== 'run' && a.pet.mode !== 'fall') return;
+  if (animTime - (crossAt.get(a.spec.id) ?? -99) < 4) return;
+  crossAt.set(a.spec.id, animTime);
+  bridge.send('animal:cross', { id: a.spec.id, side: atLeft ? 'left' : 'right' });
+}
+
+/** Stars, fireflies and the rain / rainbow cycle. */
+function skyStep(dt: number): void {
+  const now = new Date();
+  sky.stars = prefs.sky && isEvening(now);
+  sky.fireflies = prefs.sky && isFireflySeason(now);
+  if (prefs.weather === 'rain') {
+    rainClock += dt;
+    const clear = rainClock % 330 > 240;
+    weather.set(clear ? null : 'rain');
+    sky.rainbow = clear && prefs.sky ? 1 : 0;
+  } else sky.rainbow = 0;
+  sky.update(dt, window.innerWidth, world?.groundY ?? window.innerHeight, rng.next);
+}
+
+const DAY_ICON: Record<SpecialDay, BubbleIcon> = {
+  newYear: 'star',
+  valentine: 'heart',
+  children: 'flag',
+  republic: 'flag',
+  halloween: 'pumpkin',
+  ramadan: 'candy',
+  sacrifice: 'candy',
+  birthday: 'party',
+};
+
+/** A special day: everyone shows it and some confetti flies. */
+function celebrate(): void {
+  const day = specialDay(new Date(), prefs.birthday);
+  if (!day || !actors.length || paused) return;
+  log('info', 'world', `Special day: ${day}`);
+  actors.forEach((a, i) =>
+    setTimeout(() => {
+      say(a, DAY_ICON[day], 4);
+      jump(a.pet, 0, a.pet.tuning.jumpHeight * 0.4);
+      if (day !== 'halloween')
+        particles.confetti(a.pet.body.x, a.pet.body.y - a.pet.body.height, rng.next, 24);
+    }, i * 350),
+  );
+}
+
+/** On the hour: a little hello from everyone (and the special day, if any). */
+function hourStep(): void {
+  const now = new Date();
+  const hour = now.getHours();
+  if (hour === lastHour || now.getMinutes() !== 0) return;
+  lastHour = hour;
+  if (paused || quiet() || !display?.primary) return;
+  if (specialDay(now, prefs.birthday)) return celebrate();
+  if (!prefs.hourly) return;
+  actors.forEach((a, i) =>
+    setTimeout(() => {
+      if (a.pet.mode === 'sleep') return;
+      say(a, 'clock', 3);
+      jump(a.pet, 0, a.pet.tuning.jumpHeight * 0.35);
+    }, i * 300),
+  );
+}
+
+/** Files went to the recycle bin: someone goes to rummage. */
+function trashReact(): void {
+  if (paused || !actors.length) return;
+  const awake = actors.filter((a) => a.pet.mode !== 'sleep' && a.pet.mode !== 'held');
+  const a = awake[Math.floor(rng.next() * awake.length)];
+  if (!a) return;
+  if (command(a.pet, 'eat', 2.2)) particles.dust(a.pet.body.x, a.pet.body.y, 0.4, rng.next);
+  if (prefs.bubbles) say(a, 'trash', 3);
+  emote(a, 'question', animTime + 2.2, 1.4);
+}
+
+/** A reminder is due: the sign holder (or the first animal) holds it up with a bell. */
+function reminderReact(text: string): void {
+  if (!display.primary || !actors.length) return;
+  const a = actors.find((x) => x.spec.id === notes.signHolder) ?? actors[0]!;
+  if (a.pet.mode === 'sleep') poke(a.pet);
+  say(a, 'bell', 5);
+  emote(a, 'exclaim', animTime, 2);
+  a.fun.note = { lines: wrapLines(text), until: animTime + 60 };
+  for (const o of actors)
+    if (o !== a && o.pet.mode !== 'sleep') command(o.pet, 'look', 2, a.pet.body.x);
 }
 
 function say(a: Actor, icon: BubbleIcon, seconds = 3.5): void {
@@ -174,6 +321,7 @@ function noticeReact(): void {
   p.facing = 1;
   jump(p, 0, p.tuning.jumpHeight * 0.3);
   if (prefs.bubbles) say(a, 'bell', 3);
+  emote(a, 'exclaim', animTime, 1.5);
 }
 
 /** Needs show up as behaviour: a tired animal naps, a needy one says so now and then. */
@@ -266,6 +414,7 @@ function render(alpha: number): void {
   ctx.imageSmoothingEnabled = false;
   // Integer device-pixel scale keeps pixels square at 125%/150%/175% DPI too.
   const px = Math.max(1, Math.round(scale * dpr));
+  const signs: { lines: string[]; x: number; y: number; stick: number }[] = [];
   for (const actor of actors) {
     const { pet, pack, prev, frames } = actor;
     const size = pack.sprites.size * px;
@@ -290,8 +439,31 @@ function render(alpha: number): void {
     const anchor = actor.anchors.get(frameId) ?? actor.anchor;
     actor.anchor = anchor;
 
+    const f = actor.fun;
+    const rot =
+      pet.mode === 'climb'
+        ? (-pet.facing * Math.PI) / 2
+        : f.slide > 0
+          ? (pet.facing * Math.PI) / 2
+          : 0;
+    const sink = f.hide ? Math.round((f.hide.depth * h) / px) * px : 0;
     if (frame) {
       ctx.save();
+      ctx.globalAlpha = f.alpha;
+      if (f.hide) {
+        // Peeking: everything below the window's top edge is behind the window.
+        ctx.beginPath();
+        ctx.rect(0, 0, canvas.width, Math.round(f.hide.edge * dpr));
+        ctx.clip();
+      }
+      if (rot) {
+        const cx = Math.round(x * dpr);
+        const cy = Math.round(y * dpr - h / 2);
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.translate(-cx, -cy);
+      }
+      if (sink) ctx.translate(0, sink);
       if (pet.mode === 'held') {
         // Dangling sway around the grab point.
         const sway = Math.sin(animTime * 5) * 0.1;
@@ -335,14 +507,39 @@ function render(alpha: number): void {
       const bx = anchor
         ? dx + (pet.facing === 1 ? anchor.x : pack.sprites.size - 1 - anchor.x) * px
         : x * dpr;
-      if (icon) drawBubble(ctx, icon, bx, top, px, (animTime - actor.bubble.at) / 3);
+      if (icon) drawBubble(ctx, icon, bx, top + sink, px, (animTime - actor.bubble.at) / 3);
     }
+    if (f.emote && pet.mode !== 'held' && f.alpha > 0.5) {
+      const bmp = emotes.get(f.emote.kind);
+      const t = animTime - f.emote.at;
+      if (bmp && t >= 0) {
+        const ew = bmp.width * px;
+        const eh = bmp.height * px;
+        const ex = Math.round(x * dpr + pet.facing * pet.body.width * dpr * 0.4 - ew / 2);
+        const ey = Math.round((y - pet.body.height) * dpr - eh - Math.min(t * 8, 2) * px) + sink;
+        ctx.globalAlpha = Math.min(1, (f.emote.until - animTime) * 3, t * 8);
+        ctx.drawImage(bmp, ex, ey, ew, eh);
+        ctx.globalAlpha = 1;
+      }
+    }
+    const lines =
+      f.note?.lines ?? (notes.signHolder === actor.spec.id ? signLines(notes.todos) : []);
+    if (lines.length && pet.body.standingOn && !f.hide && pet.mode !== 'climb')
+      signs.push({
+        lines,
+        x: (x + pet.facing * pet.body.width * 0.75) * dpr,
+        y: y * dpr,
+        stick: pet.body.height * dpr,
+      });
     const headY = y - pet.body.height;
     if (pet.mode === 'dizzy') drawDizzyStars(x, headY, dpr, px);
     if (pet.mode === 'sleep') drawZzz(x + (pet.facing * pet.body.width) / 3, headY, dpr, px);
   }
+  // Signs go on top of every animal so nobody covers the text.
+  for (const sg of signs) drawSign(ctx, sg.lines, sg.x, sg.y, px, dpr, sg.stick);
   particles.draw(ctx, dpr, px);
   weather.draw(ctx, dpr, px);
+  sky.draw(ctx, dpr, px, window.innerWidth);
   if (flash > 0) {
     ctx.fillStyle = `rgba(255, 255, 255, ${flash * 0.35})`;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -422,10 +619,14 @@ const loop = new GameLoop(update, render);
 let syncing = Promise.resolve();
 function syncActors(specs: AnimalSpec[]): Promise<void> {
   syncing = syncing.then(async () => {
-    const wanted = display.primary ? specs : [];
+    const here = (id: string): boolean =>
+      placement[id] ? placement[id].displayId === display.displayId : display.primary;
+    const wanted = specs.filter((s) => here(s.id));
     const gone = actors.filter((a) => !wanted.some((w) => w.id === a.spec.id));
     for (const a of gone) {
-      particles.heart(a.pet.body.x, a.pet.body.y - a.pet.body.height);
+      // Walked over to another monitor: no goodbye hearts.
+      if (!specs.some((s) => s.id === a.spec.id))
+        particles.heart(a.pet.body.x, a.pet.body.y - a.pet.body.height);
       if (grabbed === a) {
         grabbed = null;
         dragging = false;
@@ -454,6 +655,15 @@ function syncActors(specs: AnimalSpec[]): Promise<void> {
         activityWeights(m.behaviour.idle, effectiveActivity()),
       );
       const frames = await bakePack(pack, spec.variant, spec.color);
+      const enter = placement[spec.id]?.enter;
+      if (enter && Date.now() - enter.at < 8000) {
+        // Walks in from the side it came from.
+        pet.body.x =
+          enter.side === 'left' ? world.left + pet.body.width : world.right - pet.body.width;
+        pet.facing = enter.side === 'left' ? 1 : -1;
+        pet.mode = 'walk';
+        pet.timer = rng.range(1.5, 3);
+      }
       actors.push({
         spec,
         pack,
@@ -466,6 +676,7 @@ function syncActors(specs: AnimalSpec[]): Promise<void> {
         moodWait: rng.range(4, 12),
         quietWait: 0,
         danceWait: rng.range(0, 1.5),
+        fun: newFun(rng),
       });
       log('success', 'world', `A ${m.id} (${spec.variant}) arrived`);
     }
@@ -480,6 +691,8 @@ function applyPrefs(s: AppState): void {
   prefs = s.prefs;
   system = s.system;
   focus = s.focus;
+  notes = s.notes;
+  placement = s.placement;
   const level = effectiveActivity();
   if (before !== level)
     for (const a of actors) a.pet.idle = activityWeights(a.pack.manifest.behaviour.idle, level);
@@ -556,6 +769,9 @@ window.addEventListener('pointermove', (e) => {
     if (dragMoved) holdAt(pet, e.clientX, e.clientY);
     return;
   }
+  pointer.x = e.clientX;
+  pointer.y = e.clientY;
+  pointer.at = animTime;
   // While not dragging, the window is only clickable over the animal.
   setInteractive(!!hitTest(e.clientX, e.clientY));
 });
@@ -583,7 +799,8 @@ window.addEventListener('pointerup', (e) => {
     log('debug', 'physics', `Thrown (${Math.round(Math.hypot(v.vx, v.vy))} DIP/s)`);
   } else {
     // A click: a sleeping cat wakes up and stretches, others do a happy hop. Always a heart.
-    poke(pet);
+    if (notePoke(grabbed!, animTime)) jump(pet, 0, pet.tuning.jumpHeight * 0.2);
+    else poke(pet);
     particles.heart(pet.body.x, pet.body.y - pet.body.height - 6);
     say(grabbed!, 'heart', 1.8);
     bridge.send('care:petted', { id: grabbed!.spec.id });
@@ -624,7 +841,11 @@ async function boot(): Promise<void> {
   scale = PET_SCALE[s0.petSize];
   packs = await bridge.invoke('packs:list');
   await bakeCareArt();
+  notes = s0.notes;
+  placement = s0.placement;
   await syncActors(s0.animals);
+  // A special day greets you once when the animals arrive.
+  setTimeout(celebrate, 4000);
   bridge.on('overlay:display', (d) => {
     display = d;
     rebuildWorld();
@@ -644,6 +865,11 @@ async function boot(): Promise<void> {
     flash = 1;
   });
   bridge.on('world:notice', noticeReact);
+  bridge.on('world:trash', trashReact);
+  bridge.on('world:reminder', ({ text }) => reminderReact(text));
+  bridge.on('world:typing', ({ level }) => {
+    typing = level;
+  });
   bridge.on('world:say', ({ icon }) => {
     actors.forEach((a, i) =>
       setTimeout(() => {

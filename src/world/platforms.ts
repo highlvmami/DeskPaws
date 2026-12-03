@@ -14,6 +14,9 @@ export interface Platform {
   owner?: string;
   /** Left edge of the owner, to carry a standing animal along when a window is dragged. */
   ox?: number;
+  /** Width and bottom of the owner window (windows only): its sides can be climbed. */
+  ow?: number;
+  bottom?: number;
 }
 
 export const GROUND_ID = 'ground';

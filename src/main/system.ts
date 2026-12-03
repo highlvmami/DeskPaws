@@ -13,6 +13,7 @@ import { createLogger } from './logger';
 import { appState } from './state';
 import { t } from './i18n';
 import { track } from './progress';
+import { workMinutes } from '@core/fun';
 
 /**
  * Watches battery, CPU load and the clock; runs the water reminder and the focus timer.
@@ -102,6 +103,23 @@ export function toggleFocus(): void {
   }
 }
 
+// ---- Long work without a break ---------------------------------------------------------------
+let worked = 0;
+function breakCheck(): void {
+  const s = appState.get();
+  const every = s.prefs.breakEvery;
+  if (!every || s.paused || s.focus.phase !== 'off') {
+    worked = 0;
+    return;
+  }
+  const r = workMinutes(worked, powerMonitor.getSystemIdleTime(), every);
+  worked = r.minutes;
+  if (!r.remind) return;
+  log.info(`Worked ${every} min without a break`);
+  say('coffee');
+  notice(t('notify.takeBreak', { min: every }));
+}
+
 // ---- Water reminder --------------------------------------------------------------------------
 let lastWater = Date.now();
 function waterCheck(): void {
@@ -127,6 +145,7 @@ export function startSystemWatch(opts: { say: Say; notice: Notice }): void {
     lastCpu = cpus().map((c) => c.times);
     samples.length = 0;
     lastWater = Date.now();
+    worked = 0;
   });
   const night = (): void => setSystem({ night: isNight(new Date()) });
   night();
@@ -134,5 +153,6 @@ export function startSystemWatch(opts: { say: Say; notice: Notice }): void {
   setInterval(() => {
     night();
     waterCheck();
+    breakCheck();
   }, 60_000).unref();
 }

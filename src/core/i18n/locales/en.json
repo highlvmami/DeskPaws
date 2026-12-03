@@ -66,7 +66,8 @@
     "stats": "Statistics",
     "changes": "Release Notes",
     "about": "About",
-    "settings": "Settings"
+    "settings": "Settings",
+    "notes": "Notes"
   },
   "settings": {
     "general": "General",
@@ -120,8 +121,21 @@
     "weatherPetals": "Petals",
     "shortcutPhoto": "Take a photo",
     "music": "Dance when music plays",
-    "notifications": "Look up when a notification arrives",
-    "reactionsHint": "Only whether sound is playing and that a notification appeared are noticed. Sound and notification content are never read or stored."
+    "notifications": "React to notifications and the recycle bin",
+    "reactionsHint": "Only whether sound is playing and that a notification appeared are noticed. Sound and notification content are never read or stored.",
+    "fun": "Fun",
+    "chase": "Chase the mouse pointer",
+    "tricks": "Species tricks (fire, slides, vanishing)",
+    "hourly": "Say hello on the hour",
+    "typing": "Watch you type",
+    "typingHint": "Only how often keys are pressed is noticed, never which keys.",
+    "sky": "Stars, fireflies and rainbows",
+    "roam": "Walk over to other monitors",
+    "breakEvery": "Remind me to take a break",
+    "breakOff": "Off",
+    "breakAfter": "Every {{min}} minutes",
+    "birthday": "Your birthday",
+    "birthdayHint": "The animals throw a party that day. Optional."
   },
   "logs": {
     "search": "Search logs…",
@@ -159,7 +173,8 @@
     "update": "A new version is ready: v{{version}}. Click to update.",
     "focusDone": "Focus done! Take a {{min}} minute break and drink some water.",
     "breakDone": "Break over, start another focus when you are ready.",
-    "achievement": "Achievement unlocked: {{name}} (+50 points)"
+    "achievement": "Achievement unlocked: {{name}} (+50 points)",
+    "takeBreak": "You've been working for {{min}} minutes straight. Stand up, stretch, drink some water!"
   },
   "changes": {
     "current": "Installed"
@@ -287,5 +302,19 @@
     "animations": "animations",
     "user": "Added by you",
     "builtin": "Built in"
+  },
+  "notes": {
+    "reminders": "Reminders",
+    "remindersHint": "When the time comes an animal rings a bell and holds up your note. You also get a notification.",
+    "time": "Time",
+    "reminderPlaceholder": "e.g. Meeting",
+    "add": "Add",
+    "delete": "Delete",
+    "noReminders": "No reminders yet.",
+    "todos": "To-do",
+    "todosHint": "The animal you pick holds a little sign on the desktop with your open to-dos.",
+    "todoPlaceholder": "e.g. Pay the bill",
+    "holder": "Sign held by",
+    "nobody": "Nobody"
   }
 }

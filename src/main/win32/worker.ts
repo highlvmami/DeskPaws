@@ -9,13 +9,16 @@
  */
 import koffi from 'koffi';
 import { nextPlaying } from '@core/system';
-import { audioPeak, toastVisible } from './media';
+import { typingLevel } from '@core/fun';
+import { audioPeak, keyboardTick, recycleCount, toastVisible } from './media';
 
 type Rect = { x: number; y: number; width: number; height: number };
 type Out =
   | { type: 'surfaces'; windows: { id: string; rect: Rect }[]; icons: { id: string; rect: Rect }[] }
   | { type: 'media'; playing: boolean }
   | { type: 'toast' }
+  | { type: 'trash' }
+  | { type: 'typing'; level: 0 | 1 | 2 }
   | { type: 'log'; level: 'info' | 'warn' | 'error'; message: string; detail?: string };
 
 type Port = { postMessage(m: Out): void; on(e: string, f: (m: { data: unknown }) => void): void };
@@ -280,6 +283,40 @@ function mediaTick(): void {
   }
 }
 
+// Typing: how often keys are pressed (never which). Recycle bin: only its item count.
+const keys: number[] = [];
+let typing: 0 | 1 | 2 = 0;
+let keyErrors = 0;
+let bin = -1;
+let binErrors = 0;
+let binAt = 0;
+
+function inputTick(): void {
+  const now = Date.now();
+  if (keyErrors < 5) {
+    try {
+      if (keyboardTick()) keys.push(now);
+      while (keys.length && now - keys[0]! > 3000) keys.shift();
+      const level = typingLevel(keys, now);
+      if (level !== typing) send({ type: 'typing', level: (typing = level) });
+      keyErrors = 0;
+    } catch (e) {
+      if (++keyErrors === 5) log('warn', 'Typing watch unavailable', String(e));
+    }
+  }
+  if (binErrors < 5 && now - binAt > 3000) {
+    binAt = now;
+    try {
+      const n = recycleCount();
+      if (n > bin && bin >= 0) send({ type: 'trash' });
+      bin = n;
+      binErrors = 0;
+    } catch (e) {
+      if (++binErrors === 5) log('warn', 'Recycle bin watch unavailable', String(e));
+    }
+  }
+}
+
 port.on('message', (e) => {
   const m = e.data as { type?: string; ownPid?: number };
   if (m?.type === 'hello' && typeof m.ownPid === 'number') ownPid = m.ownPid;
@@ -288,7 +325,11 @@ port.on('message', (e) => {
 if (ONCE) {
   tick();
   try {
-    send({ type: 'log', level: 'info', message: `peak ${audioPeak()}, toast ${toastVisible()}` });
+    send({
+      type: 'log',
+      level: 'info',
+      message: `peak ${audioPeak()}, toast ${toastVisible()}, bin ${recycleCount()}, key ${keyboardTick()}`,
+    });
   } catch (e) {
     log('error', 'Media probe failed', e instanceof Error ? e.stack : String(e));
     process.exit(1);
@@ -305,3 +346,4 @@ setInterval(() => {
   }
 }, WINDOW_MS);
 setInterval(mediaTick, 250);
+setInterval(inputTick, 100);

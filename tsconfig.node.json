@@ -11,6 +11,7 @@
     "src/core/**/*",
     "src/core/**/*.json",
     "src/world/**/*",
+    "src/overlay/fun.ts",
     "src/care/**/*",
     "src/sync/**/*",
     "tests/**/*",

@@ -231,3 +231,42 @@ export function toastVisible(): boolean {
   }, 0);
   return found;
 }
+
+// ---- Typing (counts only) ----------------------------------------------------------------------
+const GetLastInputInfo = user32.func('bool __stdcall GetLastInputInfo(_Inout_ uint8_t *info)');
+const GetCursorPos = user32.func('bool __stdcall GetCursorPos(_Out_ uint8_t *pt)');
+let lastInput = -1;
+let lastCursor = '';
+
+/**
+ * True when there was new input since the last call while the pointer did not move: almost
+ * always a key press. Which key, or what was typed, is never known.
+ */
+export function keyboardTick(): boolean {
+  const info = Buffer.alloc(8);
+  info.writeUInt32LE(8, 0);
+  if (!GetLastInputInfo(info)) return false;
+  const t = info.readUInt32LE(4);
+  const pt = Buffer.alloc(8);
+  GetCursorPos(pt);
+  const cursor = pt.toString('hex');
+  const key = lastInput >= 0 && t !== lastInput && cursor === lastCursor;
+  lastInput = t;
+  lastCursor = cursor;
+  return key;
+}
+
+// ---- Recycle bin (item count only) --------------------------------------------------------------
+const shell32 = koffi.load('shell32.dll');
+const SHQueryRecycleBinW = shell32.func(
+  'long __stdcall SHQueryRecycleBinW(str16 root, _Inout_ uint8_t *info)',
+);
+
+/** Number of items in all recycle bins, or -1 if unknown. File names are never read. */
+export function recycleCount(): number {
+  // SHQUERYRBINFO is 24 bytes on 64-bit Windows (cbSize, padding, i64Size, i64NumItems).
+  const info = Buffer.alloc(24);
+  info.writeUInt32LE(24, 0);
+  if ((SHQueryRecycleBinW(null, info) as number) !== 0) return -1;
+  return Number(info.readBigInt64LE(16));
+}

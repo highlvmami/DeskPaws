@@ -18,6 +18,7 @@ import { ACCESSORIES } from './accessories';
 import { prefsPatchSchema, type Prefs } from './prefs';
 import type { FocusState, SystemStatus } from './system';
 import type { Progress } from './progress';
+import { notesSchema, type Notes } from './notes';
 
 const need = z.number().min(0).max(100);
 export const needsSchema = z.object({ hunger: need, happiness: need, energy: need });
@@ -57,7 +58,16 @@ export type AppState = z.infer<typeof appStateSchema> & {
   system: SystemStatus;
   focus: FocusState;
   progress: Progress;
+  notes: Notes;
+  /** Which monitor each animal is on (missing = primary), and where it walked in from. */
+  placement: Record<string, Placement>;
 };
+
+export interface Placement {
+  displayId: number;
+  /** Set when the animal just walked over from a neighbouring monitor. */
+  enter?: { side: 'left' | 'right'; at: number };
+}
 
 /** Minimal per-entity snapshot an overlay reports for the control window's live list. */
 export const entitySnapshotSchema = z.object({
@@ -128,6 +138,7 @@ export const invokeChannels = {
     req: z.object({ name: z.string().max(120).optional() }),
     res: undefined as void,
   },
+  'notes:set': { req: notesSchema.partial(), res: {} as AppState },
   'shop:buy': { req: z.object({ item: z.enum(ACCESSORIES) }), res: {} as AppState },
   'packs:import': { req: none, res: {} as { id: string | null; error?: string } },
   'packs:export': {
@@ -151,6 +162,8 @@ export const sendChannels = {
   'world:entities': worldEntitiesSchema,
   /** The user clicked (petted) an animal on the desktop. */
   'care:petted': z.object({ id: animalSpecSchema.shape.id }),
+  /** An animal walked off the edge of its monitor (multi-monitor roaming). */
+  'animal:cross': z.object({ id: animalSpecSchema.shape.id, side: z.enum(['left', 'right']) }),
   /** The overlay's photo (PNG data URL), answering 'photo:snap'. */
   'photo:data': z.object({ dataUrl: z.string().max(12_000_000) }),
 } as const;
@@ -164,9 +177,15 @@ export interface EventPayloads {
   /** Walkable surfaces (icons, window tops) on this overlay's monitor, local DIP. */
   'world:platforms': Platform[];
   /** Every animal shows this bubble (water reminder, focus break…). */
-  'world:say': { icon: 'water' | 'coffee' | 'heart' };
+  'world:say': { icon: 'water' | 'coffee' | 'heart' | 'party' };
   /** A Windows notification popped up (nothing about it is known or sent). */
   'world:notice': Record<string, never>;
+  /** Bell + a sign with the reminder text, held by one animal for a minute. */
+  'world:reminder': { text: string };
+  /** Typing level 0..2 (only how often keys are pressed, never which). */
+  'world:typing': { level: 0 | 1 | 2 };
+  /** Files went to the recycle bin (only the count changed; no names). */
+  'world:trash': Record<string, never>;
   /** Packs were added or removed: fetch packs:list again. */
   'packs:changed': undefined;
   /** Asks the overlay for a photo of its animals. */

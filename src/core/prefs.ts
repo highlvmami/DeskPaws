@@ -35,6 +35,22 @@ const fields = {
   music: z.boolean(),
   /** An animal looks up when a Windows notification arrives (content is never read). */
   notifications: z.boolean(),
+  /** Cats, dogs and friends chase the mouse pointer when it moves near them. */
+  chase: z.boolean(),
+  /** Species tricks: dragon fire, penguin slides, ghost vanishing. */
+  tricks: z.boolean(),
+  /** Everyone says hello on the hour. */
+  hourly: z.boolean(),
+  /** Animals watch you type (only how often keys are pressed, never which). */
+  typing: z.boolean(),
+  /** "Take a break" after N minutes of uninterrupted work (0 = off). */
+  breakEvery: z.union([z.literal(0), z.literal(45), z.literal(60), z.literal(90)]),
+  /** Your birthday "MM-DD" (empty = not set): a party on that day. */
+  birthday: z.union([z.literal(''), z.string().regex(/^\d{2}-\d{2}$/)]),
+  /** Stars in the evening, fireflies on summer nights, a rainbow after rain. */
+  sky: z.boolean(),
+  /** Animals may walk over to your other monitors. */
+  roam: z.boolean(),
   /** Water reminder every N minutes (0 = off). */
   water: z.union([z.literal(0), z.literal(30), z.literal(60), z.literal(90)]),
   /** Ambient weather on the desktop. 'season' follows the calendar. */
@@ -42,6 +58,7 @@ const fields = {
 };
 export const WEATHER_OPTIONS = ['off', 'season', 'snow', 'rain', 'leaves', 'petals'] as const;
 export const WATER_OPTIONS = [0, 30, 60, 90] as const;
+export const BREAK_OPTIONS = [0, 45, 60, 90] as const;
 
 const DEFAULTS = {
   language: 'tr',
@@ -58,6 +75,14 @@ const DEFAULTS = {
   quietWhenBusy: true,
   music: true,
   notifications: true,
+  chase: true,
+  tricks: true,
+  hourly: true,
+  typing: true,
+  breakEvery: 60,
+  birthday: '',
+  sky: true,
+  roam: true,
   water: 60,
   weather: 'season',
 } as const;

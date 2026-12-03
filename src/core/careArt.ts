@@ -12,7 +12,14 @@ export type BubbleIcon =
   | 'heart'
   | 'water'
   | 'coffee'
-  | 'bell';
+  | 'bell'
+  | 'party'
+  | 'clock'
+  | 'trash'
+  | 'flag'
+  | 'pumpkin'
+  | 'candy'
+  | 'star';
 
 const O = '#2b1d2a';
 export const ICONS: Record<BubbleIcon, { palette: Record<string, string>; pixels: string[] }> = {
@@ -56,10 +63,57 @@ export const ICONS: Record<BubbleIcon, { palette: Record<string, string>; pixels
     palette: { o: O, y: '#ffd65c', d: '#e0a92a' },
     pixels: ['...o...', '..oyo..', '.oyyyo.', '.oyyyo.', 'oyyyydo', 'ooooooo', '...o...'],
   },
+  party: {
+    palette: { o: O, f: '#ffd65c', w: '#fff6e0', p: '#ff8fb1', c: '#8a5a32' },
+    pixels: ['..f.f..', '..o.o..', '.owowo.', 'opppppo', 'owwwwwo', 'occccco', '.ooooo.'],
+  },
+  clock: {
+    palette: { o: O, w: '#ffffff', r: '#ff5c6c' },
+    pixels: ['.ooooo.', 'owwowwo', 'owwowwo', 'owwooro', 'owwwwwo', '.ooooo.'],
+  },
+  trash: {
+    palette: { o: O, g: '#a49cbd', d: '#6f678a', p: '#fff6e0' },
+    pixels: ['..p.p..', 'ooooooo', '.ogdgo.', '.ogdgo.', '.ogdgo.', '..ooo..'],
+  },
+  flag: {
+    palette: { o: O, r: '#e30a17', w: '#ffffff' },
+    pixels: ['orrrrrrr', 'orwwrrrr', 'orwrrwrr', 'orwwrrrr', 'orrrrrrr', 'o.......'],
+  },
+  pumpkin: {
+    palette: { o: O, g: '#5fa85a', p: '#ff8c32', d: '#c85a1a', y: '#ffd65c' },
+    pixels: ['...g...', '.oooooo', 'opypypo', 'oppppdo', 'opyyydo', '.ooooo.'],
+  },
+  candy: {
+    palette: { o: O, p: '#ff8fb1', w: '#ffffff' },
+    pixels: ['o.....o', 'oo.o.oo', '.opwpo.', 'oo.o.oo', 'o.....o'],
+  },
+  star: {
+    palette: { o: O, y: '#ffd65c' },
+    pixels: ['...o...', '..oyo..', 'ooyyyoo', '.oyyyo.', '.oyoyo.', '.o...o.'],
+  },
   coffee: {
     palette: { o: O, c: '#f3ece0', b: '#8a5a32', s: '#d8cdbb' },
     pixels: ['.s.s...', '..s.s..', 'oooooo.', 'obbbbooo', 'occcco.o', 'occccoo.', '.oooo...'],
   },
+};
+
+/** Small marks next to an animal's head: surprise, confusion, anger, joy, worry. */
+export type Emote = 'exclaim' | 'question' | 'angry' | 'sparkle' | 'sweat';
+export const EMOTES: Record<Emote, { palette: Record<string, string>; pixels: string[] }> = {
+  exclaim: { palette: { o: O, y: '#ffd65c' }, pixels: ['oo', 'yo', 'yo', 'yo', '..', 'yo'] },
+  question: {
+    palette: { o: O, w: '#ffffff' },
+    pixels: ['.www.', 'w...w', '...w.', '..w..', '.....', '..w..'],
+  },
+  angry: {
+    palette: { r: '#ff3d5a' },
+    pixels: ['.r.r.', 'rr.rr', '.....', 'rr.rr', '.r.r.'],
+  },
+  sparkle: {
+    palette: { y: '#ffd65c', w: '#ffffff' },
+    pixels: ['..y..', '..y..', 'yywyy', '..y..', '..y..'],
+  },
+  sweat: { palette: { b: '#6bb8ff', w: '#d8f0ff' }, pixels: ['.b.', 'bwb', 'bbb', '.b.'] },
 };
 
 const FOOD: Record<string, BubbleIcon> = {

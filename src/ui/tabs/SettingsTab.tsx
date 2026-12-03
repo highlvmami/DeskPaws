@@ -8,6 +8,7 @@ import {
   SHORTCUTS,
   THEMES,
   WATER_OPTIONS,
+  BREAK_OPTIONS,
   WEATHER_OPTIONS,
   type Prefs,
 } from '@core/prefs';
@@ -179,6 +180,40 @@ export function SettingsTab() {
         hint={t('settings.reactionsHint')}
       />
 
+      <h3>{t('settings.fun')}</h3>
+      <Toggle
+        label={t('settings.chase')}
+        checked={prefs.chase}
+        onChange={(v) => set({ chase: v })}
+      />
+      <Toggle
+        label={t('settings.tricks')}
+        checked={prefs.tricks}
+        onChange={(v) => set({ tricks: v })}
+      />
+      <Toggle
+        label={t('settings.hourly')}
+        checked={prefs.hourly}
+        onChange={(v) => set({ hourly: v })}
+      />
+      <Toggle
+        label={t('settings.typing')}
+        checked={prefs.typing}
+        onChange={(v) => set({ typing: v })}
+        hint={t('settings.typingHint')}
+      />
+      <Toggle label={t('settings.sky')} checked={prefs.sky} onChange={(v) => set({ sky: v })} />
+      <Toggle label={t('settings.roam')} checked={prefs.roam} onChange={(v) => set({ roam: v })} />
+      <label className="field">
+        <span>{t('settings.birthday')}</span>
+        <input
+          type="date"
+          value={prefs.birthday ? `2000-${prefs.birthday}` : ''}
+          onChange={(e) => set({ birthday: e.target.value ? e.target.value.slice(5) : '' })}
+        />
+      </label>
+      <p className="muted small hint">{t('settings.birthdayHint')}</p>
+
       <h3>{t('settings.care')}</h3>
       <Toggle
         label={t('settings.careDecay')}
@@ -197,6 +232,19 @@ export function SettingsTab() {
           {WATER_OPTIONS.map((m) => (
             <option key={m} value={m}>
               {m ? t('settings.waterEvery', { min: m }) : t('settings.waterOff')}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        <span>{t('settings.breakEvery')}</span>
+        <select
+          value={prefs.breakEvery}
+          onChange={(e) => set({ breakEvery: Number(e.target.value) as Prefs['breakEvery'] })}
+        >
+          {BREAK_OPTIONS.map((m) => (
+            <option key={m} value={m}>
+              {m ? t('settings.breakAfter', { min: m }) : t('settings.breakOff')}
             </option>
           ))}
         </select>

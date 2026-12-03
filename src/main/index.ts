@@ -3,6 +3,7 @@ import { configurePaths } from './paths';
 import { createLogger, logHub } from './logger';
 import { errorDetail } from '@core/log';
 import { appState } from './state';
+import { startLife } from './life';
 import { readSettings, writeSettings } from './settings';
 import { canSelfUpdate, checkForUpdate, installUpdate, scheduleUpdateChecks } from './updater';
 import { t } from './i18n';
@@ -178,11 +179,15 @@ async function start(): Promise<void> {
     say: (icon) => broadcastToOverlays('world:say', { icon }),
     notice: (text) => trayNotice(text, () => showControlWindow()),
   });
+  startLife({ notice: (text) => trayNotice(text, () => showControlWindow()) });
   startWin32Service((m) => {
-    if ('playing' in m) return setMusic(m.playing);
+    if (m.type === 'media') return setMusic(m.playing);
     const s = appState.get();
-    if (s.prefs.notifications && !s.paused && s.focus.phase !== 'focus')
-      broadcastToOverlays('world:notice', {});
+    if (s.paused || s.focus.phase === 'focus') return;
+    if (m.type === 'typing') {
+      if (s.prefs.typing) broadcastToOverlays('world:typing', { level: m.level });
+    } else if (s.prefs.notifications)
+      broadcastToOverlays(m.type === 'toast' ? 'world:notice' : 'world:trash', {});
   });
   createDock();
   createControlWindow(!startHidden);

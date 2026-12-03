@@ -66,7 +66,8 @@
     "stats": "İstatistikler",
     "changes": "Sürüm Notları",
     "about": "Hakkında",
-    "settings": "Ayarlar"
+    "settings": "Ayarlar",
+    "notes": "Notlar"
   },
   "settings": {
     "general": "Genel",
@@ -120,8 +121,21 @@
     "weatherPetals": "Çiçek yaprakları",
     "shortcutPhoto": "Fotoğraf çek",
     "music": "Müzik çalınca dans etsinler",
-    "notifications": "Bildirim gelince baksınlar",
-    "reactionsHint": "Yalnızca ses çalıp çalmadığına ve bildirim geldiğine bakılır. Ses ve bildirim içeriği asla okunmaz, kaydedilmez."
+    "notifications": "Bildirim ve çöp kutusuna tepki versinler",
+    "reactionsHint": "Yalnızca ses çalıp çalmadığına ve bildirim geldiğine bakılır. Ses ve bildirim içeriği asla okunmaz, kaydedilmez.",
+    "fun": "Eğlence",
+    "chase": "İmleci kovalasınlar",
+    "tricks": "Türe özel numaralar (alev, kayma, kaybolma)",
+    "hourly": "Saat başı selam versinler",
+    "typing": "Yazarken klavyeye baksınlar",
+    "typingHint": "Yalnızca tuşlara ne sıklıkla basıldığına bakılır, hangi tuş olduğu asla bilinmez.",
+    "sky": "Yıldızlar, ateş böcekleri ve gökkuşağı",
+    "roam": "Diğer monitörlere geçebilsinler",
+    "breakEvery": "Uzun çalışınca mola hatırlat",
+    "breakOff": "Kapalı",
+    "breakAfter": "{{min}} dakikada bir",
+    "birthday": "Doğum günün",
+    "birthdayHint": "O gün hayvanlar parti yapar. Boş bırakabilirsin."
   },
   "logs": {
     "search": "Loglarda ara…",
@@ -159,7 +173,8 @@
     "update": "Yeni sürüm hazır: v{{version}}. Güncellemek için tıkla.",
     "focusDone": "Odak bitti! {{min}} dakika mola ver, su içmeyi unutma.",
     "breakDone": "Mola bitti, hazır olunca yeni bir odak başlat.",
-    "achievement": "Başarım açıldı: {{name}} (+50 puan)"
+    "achievement": "Başarım açıldı: {{name}} (+50 puan)",
+    "takeBreak": "{{min}} dakikadır aralıksız çalışıyorsun. Kalk, biraz gerin, su iç!"
   },
   "changes": {
     "current": "Kurulu sürüm"
@@ -287,5 +302,19 @@
     "animations": "animasyon",
     "user": "Senin eklediğin",
     "builtin": "Hazır gelen"
+  },
+  "notes": {
+    "reminders": "Hatırlatıcılar",
+    "remindersHint": "Saati gelince bir hayvan zili çalar ve notu tabelasında gösterir. Bildirim de gelir.",
+    "time": "Saat",
+    "reminderPlaceholder": "Örneğin: Toplantı",
+    "add": "Ekle",
+    "delete": "Sil",
+    "noReminders": "Henüz hatırlatıcı yok.",
+    "todos": "Yapılacaklar",
+    "todosHint": "Seçtiğin hayvan masaüstünde küçük bir tabelayla bitmemiş işlerini gösterir.",
+    "todoPlaceholder": "Örneğin: Faturayı öde",
+    "holder": "Tabelayı tutan",
+    "nobody": "Kimse"
   }
 }

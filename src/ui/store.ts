@@ -8,6 +8,7 @@ export const UI_LOG_CAP = 5000;
 
 export const TAB_IDS = [
   'logs',
+  'notes',
   'packs',
   'store',
   'achievements',

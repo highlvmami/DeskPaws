@@ -846,3 +846,46 @@ kbd {
   border: var(--px) solid var(--line);
   padding: 2px 4px;
 }
+
+/* Notes tab */
+.notes > * {
+  max-width: 560px;
+}
+.notes-form {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+.notes-form input[type='text'],
+.notes-form input[type='time'] {
+  background: var(--panel-2);
+  color: inherit;
+  border: var(--px) solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font: inherit;
+}
+.notes .grow {
+  flex: 1;
+  min-width: 0;
+}
+.notes-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.notes-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+.notes-list li.done .grow {
+  text-decoration: line-through;
+  opacity: 0.6;
+}

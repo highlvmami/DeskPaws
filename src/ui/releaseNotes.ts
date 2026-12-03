@@ -8,6 +8,34 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.9.0',
+    date: '2026-12-03',
+    tr: [
+      'Kedi, köpek ve tilki imleci kovalar; fare ve tavşan kaçar.',
+      'İfadeler: şaşırınca ünlem, sersemleyince soru işareti, çok tıklanınca kızgınlık, sevilince ışıltı.',
+      'Numaralar: ejderha alev püskürtür, penguen karnının üstünde kayar, hayalet kaybolup başka yerde belirir.',
+      'Hayvanlar pencere kenarına tırmanır, pencerenin arkasından kafasını uzatıp bakar.',
+      'Çöp kutusuna dosya atınca biri karıştırmaya gider; saat başı herkes selam verir.',
+      'Uzun süre aralıksız çalışınca mola hatırlatması; yazarken hayvanlar klavyeye bakar.',
+      'Özel günler: yılbaşı, bayramlar, 23 Nisan, 29 Ekim, Cadılar Bayramı ve doğum günün.',
+      'Akşamları yıldızlar, yaz gecelerinde ateş böcekleri, yağmurdan sonra gökkuşağı.',
+      'Yeni Notlar sekmesi: hatırlatıcılar ve bir hayvanın tuttuğu yapılacaklar tabelası.',
+      'Birden fazla monitörde hayvanlar ekranlar arasında yürüyerek geçer.',
+    ],
+    en: [
+      'Cats, dogs and foxes chase the pointer; mice and rabbits run away.',
+      'Emotes: surprise, confusion after a fall, grumpy when clicked a lot, sparkles when petted.',
+      'Tricks: dragons breathe fire, penguins belly-slide, ghosts vanish and reappear.',
+      'Animals climb window sides and peek out from behind windows.',
+      'Someone rummages when files go to the recycle bin; everyone says hello on the hour.',
+      'Break reminder after long uninterrupted work; animals watch you type.',
+      'Special days: New Year, feasts, 23 April, 29 October, Halloween and your birthday.',
+      'Stars in the evening, fireflies on summer nights, a rainbow after the rain.',
+      'New Notes tab: reminders and a to-do sign held by an animal.',
+      'With several monitors, animals walk from one screen to the next.',
+    ],
+  },
+  {
     version: '0.8.0',
     date: '2026-12-03',
     tr: [

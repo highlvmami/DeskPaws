@@ -34,7 +34,9 @@ export type PetMode =
   | 'land'
   | 'dizzy'
   | 'held'
-  | 'eat';
+  | 'eat'
+  /** Climbing a window's side: driven by the overlay, no physics. */
+  | 'climb';
 
 export interface PetTuning {
   walkSpeed: number;
@@ -250,7 +252,7 @@ export function stepPet(
   const before = p.mode;
   p.squash = Math.max(0, p.squash - dt * 6);
   p.modeTime += dt;
-  if (p.mode === 'held') return out;
+  if (p.mode === 'held' || p.mode === 'climb') return out;
 
   // Behaviour while standing
   if (p.body.standingOn) {

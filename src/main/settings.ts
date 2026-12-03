@@ -6,6 +6,7 @@ import { PET_SIZES } from '@core/pack';
 import { animalSpecSchema, MAX_ANIMALS } from '@core/ipc';
 import { DEFAULT_PREFS, parsePrefs } from '@core/prefs';
 import { EMPTY_PROGRESS, parseProgress } from '@core/progress';
+import { EMPTY_NOTES, parseNotes } from '@core/notes';
 import { createLogger } from './logger';
 
 const log = createLogger('settings');
@@ -20,6 +21,7 @@ const settingsSchema = z.object({
   careAt: z.number().nullable().catch(null),
   prefs: z.unknown().transform(parsePrefs).catch(DEFAULT_PREFS),
   progress: z.unknown().transform(parseProgress).catch(EMPTY_PROGRESS),
+  notes: z.unknown().transform(parseNotes).catch(EMPTY_NOTES),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 

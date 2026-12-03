@@ -78,6 +78,8 @@ export function surfacesToPlatforms(
             y,
             owner: w.id,
             ox: w.rect.x,
+            ow: w.rect.width,
+            bottom: Math.round(w.rect.y + w.rect.height),
           });
       });
     }
@@ -116,6 +118,7 @@ export function toLocal(platforms: readonly Platform[], bounds: Rect): Platform[
       x2: x2 - bounds.x,
       y: p.y - bounds.y,
       ox: (p.ox ?? p.x1) - bounds.x,
+      ...(p.bottom !== undefined ? { bottom: p.bottom - bounds.y } : {}),
     });
   }
   return out;

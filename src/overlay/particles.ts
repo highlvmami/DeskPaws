@@ -2,7 +2,7 @@
  * Tiny pooled particle system (D2/D3 share it later: dust, hearts, Z, notes, snow…).
  * Particles are drawn as crisp pixel squares; no allocation per frame after warm-up.
  */
-export type ParticleKind = 'dust' | 'heart' | 'spark' | 'note';
+export type ParticleKind = 'dust' | 'heart' | 'spark' | 'note' | 'fire' | 'confetti';
 
 interface Particle {
   alive: boolean;
@@ -17,6 +17,7 @@ interface Particle {
 }
 
 const NOTE = ['..##', '..#.', '..#.', '###.', '##..'];
+const CONFETTI = ['#ff5c8a', '#ffd65c', '#6bd0ff', '#5fe08a', '#b58cff', '#ff9f43'];
 const NOTE_COLORS = ['#ffd65c', '#6bd0ff', '#ff8fb1', '#9be37a'];
 const HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
 
@@ -84,6 +85,34 @@ export class Particles {
     this.emit('note', x, y, (rand() - 0.5) * 30, -30 - rand() * 20, 1.4, Math.floor(rand() * 4));
   }
 
+  /** Dragon breath: a short cone of flame pixels toward `dir`. */
+  fire(x: number, y: number, dir: 1 | -1, rand: () => number): void {
+    for (let i = 0; i < 3; i++)
+      this.emit(
+        'fire',
+        x,
+        y + (rand() - 0.5) * 4,
+        dir * (110 + rand() * 90),
+        (rand() - 0.6) * 40,
+        0.35 + rand() * 0.25,
+        1 + Math.round(rand()),
+      );
+  }
+
+  /** A burst of party confetti falling from (x, y). */
+  confetti(x: number, y: number, rand: () => number, n = 40): void {
+    for (let i = 0; i < n; i++)
+      this.emit(
+        'confetti',
+        x + (rand() - 0.5) * 60,
+        y,
+        (rand() - 0.5) * 260,
+        -120 - rand() * 220,
+        2.2 + rand() * 1.5,
+        Math.floor(rand() * 6),
+      );
+  }
+
   update(dt: number): void {
     for (const p of this.pool) {
       if (!p.alive) continue;
@@ -94,6 +123,10 @@ export class Particles {
       }
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+      if (p.kind === 'confetti') {
+        p.vx *= Math.pow(0.3, dt);
+        p.vy = Math.min(p.vy + 260 * dt, 70);
+      } else if (p.kind === 'fire') p.vy -= 30 * dt;
       if (p.kind === 'dust') {
         p.vx *= Math.pow(0.05, dt);
         p.vy += 60 * dt;
@@ -116,6 +149,20 @@ export class Particles {
             if (c === '#') ctx.fillRect(x + (rx - 3) * s, y + ry * s, s, s);
           }),
         );
+      } else if (p.kind === 'confetti') {
+        ctx.globalAlpha = a;
+        ctx.fillStyle = CONFETTI[p.size % CONFETTI.length]!;
+        const s = Math.max(1, Math.round(px * 0.8));
+        const flip = Math.sin(p.life * 9 + p.size) > 0;
+        ctx.fillRect(x, y, s * (flip ? 2 : 1), s * (flip ? 1 : 2));
+        ctx.globalAlpha = 1;
+      } else if (p.kind === 'fire') {
+        const k = p.life / p.maxLife;
+        ctx.fillStyle = k > 0.6 ? '#fff3a0' : k > 0.3 ? '#ffb13b' : '#ff5c3a';
+        ctx.globalAlpha = Math.min(1, k * 1.6);
+        const s = px * p.size;
+        ctx.fillRect(x - s / 2, y - s / 2, s, s);
+        ctx.globalAlpha = 1;
       } else if (p.kind === 'note') {
         ctx.globalAlpha = a;
         ctx.fillStyle = NOTE_COLORS[p.size % NOTE_COLORS.length]!;
