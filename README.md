@@ -5,7 +5,6 @@
 <p align="center">
   <a href="https://github.com/highlvmami/DeskPaws/releases/latest/download/DeskPaws-Setup.exe"><b>⬇️ Kurulum sihirbazını indir (Windows, ~10 MB)</b></a>
   &nbsp;·&nbsp; <a href="#-neler-yapıyor">Özellikler</a>
-  &nbsp;·&nbsp; <a href="#-yol-haritası">Yol haritası</a>
   &nbsp;·&nbsp; <a href="PRIVACY.md">Gizlilik</a>
 </p>
 
@@ -16,8 +15,8 @@ Görev çubuğunun üstünde dolaşıyorlar, ikonların ve pencerelerin üstüne
 yanında uyukluyorlar. Onları sevip besleyebilir, isim verip süsleyebilirsin; asla hastalanmaz ya da kaçmazlar 💛
 
 <p align="center">
-  <img src="docs/images/desktop.png" alt="Masaüstünde dolaşan DeskPaws hayvanları ve sağ alttaki hızlı menü" width="100%" />
-  <br /><sub>Temsili masaüstü sahnesi: hayvanlar zeminde, pencere üstünde ve ikonların arasında. Sağ altta hızlı menü.</sub>
+  <img src="docs/images/desktop.png" alt="Masaüstünde gezen, pencere üstünde uyuyan ve ikonların arasında oturan kediler, sağ altta hızlı menü" width="100%" />
+  <br /><sub>Örnek masaüstü: kediler görev çubuğunun üstünde geziyor, pencerenin üstünde uyuyor ve ikonların arasında oturuyor. Sağ altta hızlı menü.</sub>
 </p>
 
 ## 🐱 Tanış: kediler
@@ -115,25 +114,6 @@ düğmesi çıkar. Kontrol GitHub'a tek bir istek atar, senin hakkında hiçbir 
 > [!NOTE]
 > Sürümler henüz dijital olarak imzalı değil. Windows ilk açılışta **"Windows bilgisayarınızı korudu"** diyebilir:
 > **Ek bilgi → Yine de çalıştır** demen yeterli.
-
-## 🗺️ Yol haritası
-
-- [x] **Aşama 1 — İskelet:** şeffaf overlay, tray, tek instance, kontrol paneli, renkli loglar, hızlı menü, kurulum sihirbazı
-- [x] **Aşama 2 — Fizik ve dünya:** yerçekimi, zıplama, düşme, sürükle-bırak, fırlatma, gölge
-- [x] **Aşama 3 — Pack sistemi ve ilk gerçek hayvan:** 🐱 kedi (5 renk, 16 animasyon), klasik / minyon boyut
-- [x] **Aşama 4 — Masaüstü ikonları ve pencereler:** ikonların ve pencere kenarlarının üstüne zıplama, sürüklenen pencereyle birlikte gitme
-- [x] Aşama 5 — 🐶 köpek, 🐭 fare, 🐦 kuş, 🐍 yılan, birden çok hayvan ve etkileşimler
-- [x] Aşama 6 — Bakım: açlık/mutluluk/enerji, aksesuarlar, renk özelleştirme, konuşma balonları
-- [x] Aşama 7 — Tüm ayarlar, kalıcılık, TR/EN, kısayollar
-- [x] Aşama 8 — Pil, CPU, gece modu, Pomodoro (odak modu), su hatırlatıcı · müziğe ve bildirimlere tepki sonra
-- [x] Aşama 9 — 🐰 tavşan, 🦊 tilki, 🐼 panda, 👻 hayalet, 🐢 kaplumbağa, mevsimlik süsler, hava efektleri (kar, yağmur, yaprak) · 🐧 🐉 🦎 sonra
-- [x] Aşama 10 — Açılışta başlatma, otomatik güncelleme · Microsoft Store sonra
-- [x] Aşama 11–13 — Puanlar, başarımlar, mağaza, istatistikler, fotoğraf modu, galeri
-- [x] v0.8 — 🐧 penguen, 🦎 kertenkele, 🐉 ejderha, müziğe dans, bildirime tepki, Hayvan Paketleri, isim verme
-- [x] v0.9 — İmleç kovalama, numaralar, pencereye tırmanma, saat başı selam, özel günler, gökyüzü, Notlar, monitörler arası gezinme
-- [x] v0.10 — 🐻 🦝 🐔 🦆 🦉 🐸, günlük görevler ve hediye, 65 başarım, profil ve paylaşılabilir kart, hesap ve bulut yedek, online galeri
-- [x] v0.11 — 🐴 🦄 🦔 🐙 🐜, takvim hatırlatması, galeride beğeni, Almanca ve İspanyolca
-- [ ] Microsoft Store, dijital imza, web sitesi
 
 ## 🛠️ Geliştirme
 
