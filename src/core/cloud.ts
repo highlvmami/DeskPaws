@@ -49,8 +49,13 @@ export interface GalleryItem {
   name: { tr: string; en: string };
   author: string;
   downloads: number;
+  likes: number;
+  liked: boolean;
   mine: boolean;
   installed: boolean;
   /** { manifest, sprites } as shared (validated again before installing). */
   data: unknown;
 }
+
+export const GALLERY_SORTS = ['popular', 'new'] as const;
+export type GallerySort = (typeof GALLERY_SORTS)[number];

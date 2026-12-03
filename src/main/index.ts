@@ -5,6 +5,7 @@ import { errorDetail } from '@core/log';
 import { appState } from './state';
 import { startLife } from './life';
 import { startAutoBackup } from './cloud';
+import { startCalendar } from './calendar';
 import { readSettings, writeSettings } from './settings';
 import { canSelfUpdate, checkForUpdate, installUpdate, scheduleUpdateChecks } from './updater';
 import { t } from './i18n';
@@ -210,6 +211,7 @@ async function start(): Promise<void> {
     notice: (text) => trayNotice(text, () => showControlWindow()),
   });
   startLife({ notice: (text) => trayNotice(text, () => showControlWindow()) });
+  startCalendar({ notice: (text) => trayNotice(text, () => showControlWindow()) });
   startAutoBackup();
   startWin32Service((m) => {
     if (m.type === 'media') return setMusic(m.playing);

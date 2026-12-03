@@ -30,7 +30,7 @@ export function AnimalPicker({ onClose }: { onClose: () => void }) {
   const packs = useUi((s) => s.packs);
   const setApp = useUi((s) => s.setApp);
   const [species, setSpecies] = useState(packs[0]?.manifest.id ?? '');
-  const lang = i18n.language === 'en' ? 'en' : 'tr';
+  const lang = i18n.language === 'tr' ? 'tr' : 'en';
   const pack = packs.find((p) => p.manifest.id === species);
 
   const add = (variant: string): void => {

@@ -23,7 +23,7 @@ export function NotesTab() {
   const notes: Notes = app?.notes ?? EMPTY_NOTES;
   const animals = app?.animals ?? [];
   const packs = useUi((s) => s.packs);
-  const lang = i18n.language === 'en' ? 'en' : 'tr';
+  const lang = i18n.language === 'tr' ? 'tr' : 'en';
   const [time, setTime] = useState('');
   const [text, setText] = useState('');
   const [todo, setTodo] = useState('');
@@ -44,7 +44,7 @@ export function NotesTab() {
     setTodo('');
   };
   const when = (at: number): string =>
-    new Date(at).toLocaleString(i18n.language === 'en' ? 'en-GB' : 'tr-TR', {
+    new Date(at).toLocaleString(i18n.language === 'tr' ? 'tr-TR' : i18n.language, {
       weekday: 'short',
       hour: '2-digit',
       minute: '2-digit',

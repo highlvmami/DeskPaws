@@ -1,7 +1,7 @@
-import { cloudError, type CloudError, type GalleryItem } from '@core/cloud';
+import { cloudError, type CloudError, type GalleryItem, type GallerySort } from '@core/cloud';
 import { parsePack } from '@core/pack';
 import { cloud } from './cloud';
-import type { Json } from './database.types';
+import type { Database, Json } from './database.types';
 import { createLogger } from './logger';
 import { installPackData, loadPacks } from './packs';
 
@@ -17,16 +17,38 @@ const fail = (e: unknown, what: string): Result => {
   return { ok: false, error };
 };
 
-export async function listGallery(): Promise<{ items: GalleryItem[]; error?: CloudError }> {
+export async function listGallery(
+  sort: GallerySort = 'popular',
+): Promise<{ items: GalleryItem[]; error?: CloudError }> {
   try {
     const [{ data: s }, packs] = await Promise.all([cloud().auth.getSession(), loadPacks()]);
     const me = s.session?.user.id;
-    const { data, error } = await cloud()
-      .from('gallery_packs')
-      .select('id, pack_id, name_tr, name_en, author, downloads, owner, data')
-      .order('downloads', { ascending: false })
-      .limit(40);
+    const query = (withLikes: boolean) => {
+      const q = cloud()
+        .from('gallery_packs')
+        .select(
+          withLikes
+            ? 'id, pack_id, name_tr, name_en, author, downloads, likes, owner, data'
+            : 'id, pack_id, name_tr, name_en, author, downloads, owner, data',
+        );
+      if (sort === 'new') return q.order('created_at', { ascending: false }).limit(40);
+      return (withLikes ? q.order('likes', { ascending: false }) : q)
+        .order('downloads', { ascending: false })
+        .limit(40);
+    };
+    let res = await query(true);
+    // A server without likes yet (older schema) still lists packs.
+    if (res.error?.code === '42703') res = await query(false);
+    const { data, error } = res as unknown as {
+      data: (Database['public']['Tables']['gallery_packs']['Row'] & { likes?: number })[] | null;
+      error: { code?: string; message?: string } | null;
+    };
     if (error) return { items: [], error: cloudError(error) };
+    let liked = new Set<string>();
+    if (me) {
+      const l = await cloud().from('gallery_likes').select('pack').eq('user_id', me);
+      liked = new Set((l.data ?? []).map((r) => r.pack));
+    }
     const items = (data ?? []).flatMap((r): GalleryItem[] => {
       try {
         const o = r.data as { manifest?: unknown; sprites?: unknown };
@@ -41,6 +63,8 @@ export async function listGallery(): Promise<{ items: GalleryItem[]; error?: Clo
           name: { tr: r.name_tr, en: r.name_en },
           author: r.author,
           downloads: r.downloads,
+          likes: r.likes ?? 0,
+          liked: liked.has(r.id),
           mine: !!me && r.owner === me,
           installed: packs.some((p) => p.manifest.id === r.pack_id),
           data: r.data,
@@ -101,5 +125,21 @@ export async function deleteFromGallery(id: string): Promise<Result> {
     return { ok: true };
   } catch (e) {
     return fail(e, 'Gallery delete');
+  }
+}
+
+/** Likes or unlikes a gallery pack (one like per account). */
+export async function likePack(id: string, like: boolean): Promise<Result> {
+  try {
+    const { data: s } = await cloud().auth.getSession();
+    const me = s.session?.user.id;
+    if (!me) return { ok: false, error: 'invalid' };
+    const { error } = like
+      ? await cloud().from('gallery_likes').insert({ pack: id })
+      : await cloud().from('gallery_likes').delete().eq('pack', id).eq('user_id', me);
+    if (error && error.code !== '23505') return fail(error, 'Gallery like');
+    return { ok: true };
+  } catch (e) {
+    return fail(e, 'Gallery like');
   }
 }

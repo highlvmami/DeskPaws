@@ -971,3 +971,16 @@ kbd {
   align-self: flex-start;
   margin-bottom: 8px;
 }
+.like-btn {
+  font: inherit;
+  font-size: 13px;
+  background: none;
+  border: var(--px) solid var(--line);
+  color: var(--muted);
+  padding: 2px 8px;
+  cursor: pointer;
+}
+.like-btn.on {
+  color: #ff6f91;
+  border-color: #ff6f91;
+}

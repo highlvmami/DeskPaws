@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { AccountSection } from '../components/AccountSection';
+import { CalendarSection } from '../components/CalendarSection';
 import { useTranslation } from 'react-i18next';
 import { SUPPORTED_LANGUAGES, type Language } from '@core/i18n';
 import { PET_SIZES, type PetSize } from '@core/pack';
@@ -72,6 +73,13 @@ function Toggle({
 
 const keyLabel = (accel: string): string => accel.replace('CommandOrControl', 'Ctrl');
 
+const LANGUAGE_NAMES: Record<Language, string> = {
+  tr: 'Türkçe',
+  en: 'English',
+  de: 'Deutsch',
+  es: 'Español',
+};
+
 export function SettingsTab() {
   const { t } = useTranslation();
   const { app, setApp } = useUi();
@@ -108,7 +116,7 @@ export function SettingsTab() {
         >
           {SUPPORTED_LANGUAGES.map((l) => (
             <option key={l} value={l}>
-              {l === 'tr' ? 'Türkçe' : 'English'}
+              {LANGUAGE_NAMES[l]}
             </option>
           ))}
         </select>
@@ -224,6 +232,8 @@ export function SettingsTab() {
         onChange={(v) => set({ careDecay: v })}
         hint={t('settings.careDecayHint')}
       />
+
+      <CalendarSection prefs={prefs} />
 
       <h3>{t('settings.health')}</h3>
       <label className="field">

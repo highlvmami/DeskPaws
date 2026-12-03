@@ -29,6 +29,7 @@ export type Database = {
           downloads: number;
           hidden: boolean;
           id: string;
+          likes: number;
           name_en: string;
           name_tr: string;
           owner: string;
@@ -52,6 +53,12 @@ export type Database = {
           name_en?: string;
           name_tr?: string;
         };
+        Relationships: [];
+      };
+      gallery_likes: {
+        Row: { pack: string; user_id: string; created_at: string };
+        Insert: { pack: string; user_id?: string; created_at?: string };
+        Update: { pack?: string };
         Relationships: [];
       };
     };

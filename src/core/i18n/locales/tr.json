@@ -635,6 +635,26 @@
     "shared": "Paket galeride paylaşıldı.",
     "got": "Paket yüklendi. Hayvan Ekle'den sahiplenebilirsin.",
     "needLogin": "Paylaşmak için önce Ayarlar'dan giriş yap.",
-    "hint": "Galerideki paketler herkesin paylaştığı paketlerdir. Yüklemeden önce kontrol edilir."
+    "hint": "Galerideki paketler herkesin paylaştığı paketlerdir. Yüklemeden önce kontrol edilir.",
+    "like": "Beğen",
+    "likeLogin": "Beğenmek için önce Ayarlar'dan giriş yap.",
+    "sort": {
+      "popular": "Popüler",
+      "new": "En yeni"
+    }
+  },
+  "calendar": {
+    "title": "Takvim",
+    "hint": "Google ya da Outlook takviminin \"gizli iCal adresini\" yapıştır. Toplantıdan birkaç dakika önce hayvanlar zil çalıp haber verir. Bağlantı sadece bu bilgisayarda okunur, hiçbir yere gönderilmez.",
+    "placeholder": "https://… .ics ya da webcal://…",
+    "lead": "Ne kadar önce",
+    "minutes": "{{n}} dakika",
+    "titles": "Toplantı adını göster",
+    "remove": "Takvimi kaldır",
+    "ok": "Takvim okundu: önümüzdeki 7 günde {{n}} etkinlik.",
+    "fail": "Takvim okunamadı. Bağlantıyı kontrol et.",
+    "badLink": "Bağlantı https:// ya da webcal:// ile başlamalı.",
+    "soon": "{{n}} dakika sonra toplantın var!",
+    "soonTitle": "{{n}} dakika sonra: {{title}}"
   }
 }

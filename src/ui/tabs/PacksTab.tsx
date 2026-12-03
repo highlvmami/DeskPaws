@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AnimalPack } from '@core/pack';
-import type { GalleryItem } from '@core/cloud';
+import { GALLERY_SORTS, type GalleryItem, type GallerySort } from '@core/cloud';
 import { frameArt } from '@core/packArt';
 import { rasterize } from '@core/pixelArt';
 import { bridge } from '../bridge';
@@ -27,19 +27,35 @@ function PackThumb({ pack }: { pack: AnimalPack }) {
 
 function OnlineGallery() {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language === 'en' ? 'en' : 'tr';
+  const lang = i18n.language === 'tr' ? 'tr' : 'en';
   const [items, setItems] = useState<GalleryItem[] | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [sort, setSort] = useState<GallerySort>('popular');
   const load = useCallback(
     () =>
-      void bridge.invoke('gallery:list').then((r) => {
+      void bridge.invoke('gallery:list', { sort }).then((r) => {
         setItems(r.items);
         if (r.error) setNote(t(`account.err.${r.error}`));
       }),
-    [t],
+    [t, sort],
   );
   useEffect(load, [load]);
+  const like = (g: GalleryItem): void => {
+    // Show it right away; the server keeps the real count.
+    setItems(
+      (list) =>
+        list?.map((x) =>
+          x.id === g.id ? { ...x, liked: !g.liked, likes: x.likes + (g.liked ? -1 : 1) } : x,
+        ) ?? null,
+    );
+    void bridge.invoke('gallery:like', { id: g.id, like: !g.liked }).then((r) => {
+      if (!r.ok) {
+        setNote(r.error === 'invalid' ? t('cloudPacks.likeLogin') : t(`account.err.${r.error}`));
+        load();
+      }
+    });
+  };
   const act = (id: string, kind: 'gallery:install' | 'gallery:delete', okText: string): void => {
     setBusy(id);
     void bridge
@@ -52,7 +68,22 @@ function OnlineGallery() {
   };
   return (
     <>
-      <span className="muted small">{note ?? t('cloudPacks.hint')}</span>
+      <div className="gallery-head">
+        <div className="segmented" role="radiogroup">
+          {GALLERY_SORTS.map((v) => (
+            <button
+              key={v}
+              role="radio"
+              aria-checked={sort === v}
+              className={sort === v ? 'active' : ''}
+              onClick={() => setSort(v)}
+            >
+              {t(`cloudPacks.sort.${v}`)}
+            </button>
+          ))}
+        </div>
+        <span className="muted small">{note ?? t('cloudPacks.hint')}</span>
+      </div>
       <div className="pack-list">
         {items === null && <span className="muted">{t('cloudPacks.loading')}</span>}
         {items?.length === 0 && <span className="muted">{t('cloudPacks.empty')}</span>}
@@ -67,6 +98,14 @@ function OnlineGallery() {
               </span>
             </div>
             <div className="pack-actions">
+              <button
+                className={`like-btn ${g.liked ? 'on' : ''}`}
+                aria-pressed={g.liked}
+                title={t('cloudPacks.like')}
+                onClick={() => like(g)}
+              >
+                {g.liked ? '♥' : '♡'} {g.likes}
+              </button>
               {g.installed ? (
                 <span className="small ok">✓ {t('cloudPacks.have')}</span>
               ) : (
@@ -101,7 +140,7 @@ export function PacksTab() {
   const setApp = useUi((s) => s.setApp);
   const [note, setNote] = useState<string | null>(null);
   const [view, setView] = useState<'installed' | 'online'>('installed');
-  const lang = i18n.language === 'en' ? 'en' : 'tr';
+  const lang = i18n.language === 'tr' ? 'tr' : 'en';
   const [author, setAuthor] = useState(() => {
     try {
       return window.localStorage.getItem('deskpaws-author') ?? '';

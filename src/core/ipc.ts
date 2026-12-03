@@ -15,7 +15,7 @@ import { PET_SIZES, type AnimalPack } from './pack';
 import type { Platform } from '@world/platforms';
 import { CARE_ACTIONS } from './care';
 import { ACCESSORIES } from './accessories';
-import type { AccountStatus, CloudError, GalleryItem } from './cloud';
+import { GALLERY_SORTS, type AccountStatus, type CloudError, type GalleryItem } from './cloud';
 import { prefsPatchSchema, type Prefs } from './prefs';
 import type { FocusState, SystemStatus } from './system';
 import { FUN_EVENTS, type Progress } from './progress';
@@ -167,13 +167,18 @@ export const invokeChannels = {
   'account:sign-out': { req: none, res: {} as AccountStatus },
   'account:backup': { req: none, res: {} as CloudResult },
   'account:restore': { req: none, res: {} as CloudResult },
-  'gallery:list': { req: none, res: {} as { items: GalleryItem[]; error?: CloudError } },
+  'gallery:list': {
+    req: z.object({ sort: z.enum(GALLERY_SORTS) }),
+    res: {} as { items: GalleryItem[]; error?: CloudError },
+  },
+  'gallery:like': { req: z.object({ id: z.uuid(), like: z.boolean() }), res: {} as CloudResult },
   'gallery:install': { req: z.object({ id: z.uuid() }), res: {} as CloudResult },
   'gallery:share': {
     req: z.object({ packId: animalSpecSchema.shape.species, author: z.string().trim().max(30) }),
     res: {} as CloudResult,
   },
   'gallery:delete': { req: z.object({ id: z.uuid() }), res: {} as CloudResult },
+  'calendar:test': { req: none, res: {} as { ok: boolean; count: number } },
   'gift:open': { req: none, res: null as { points: number; streak: number } | null },
   'packs:import': { req: none, res: {} as { id: string | null; error?: string } },
   'packs:export': {

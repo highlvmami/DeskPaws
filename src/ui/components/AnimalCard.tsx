@@ -257,7 +257,7 @@ export function AnimalCard({ entity, displayId }: { entity: EntitySnapshot; disp
   const pack = useUi((s) => s.packs.find((p) => p.manifest.id === entity.kind));
   const spec = useUi((s) => s.app?.animals.find((a) => a.id === entity.id));
   const stateKey = (STATE_KEYS as readonly string[]).includes(entity.state) ? entity.state : 'idle';
-  const lang = i18n.language === 'en' ? 'en' : 'tr';
+  const lang = i18n.language === 'tr' ? 'tr' : 'en';
   const variant = pack?.manifest.variants.find((v) => v.id === entity.name);
   const name = spec?.name || (variant ? variant.name[lang] : entity.name);
   const kind = pack ? pack.manifest.name[lang] : entity.kind;

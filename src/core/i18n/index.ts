@@ -1,12 +1,14 @@
 import i18next, { type i18n } from 'i18next';
 import tr from './locales/tr.json';
 import en from './locales/en.json';
+import de from './locales/de.json';
+import es from './locales/es.json';
 
 /**
  * Adding a language = adding a JSON file here (and to SUPPORTED_LANGUAGES).
  * A unit test makes sure every locale has exactly the same key set as Turkish.
  */
-export const RESOURCES = { tr, en } as const;
+export const RESOURCES = { tr, en, de, es } as const;
 export type Language = keyof typeof RESOURCES;
 export const SUPPORTED_LANGUAGES = Object.keys(RESOURCES) as Language[];
 export const DEFAULT_LANGUAGE: Language = 'tr';

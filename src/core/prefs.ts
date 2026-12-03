@@ -9,7 +9,7 @@ export const ACTIVITY = ['calm', 'normal', 'lively'] as const;
 export const THEMES = ['dark', 'light', 'system'] as const;
 
 const fields = {
-  language: z.enum(['tr', 'en']),
+  language: z.enum(['tr', 'en', 'de', 'es']),
   theme: z.enum(THEMES),
   /** Start DeskPaws when Windows starts (hidden, in the tray). */
   startWithWindows: z.boolean(),
@@ -53,12 +53,26 @@ const fields = {
   roam: z.boolean(),
   /** Water reminder every N minutes (0 = off). */
   water: z.union([z.literal(0), z.literal(30), z.literal(60), z.literal(90)]),
+  /** Private iCal (.ics) link of the user's calendar ('' = off). Only read on this PC. */
+  calendarUrl: z.union([
+    z.literal(''),
+    z
+      .string()
+      .trim()
+      .max(2000)
+      .regex(/^(https|webcal):\/\/\S+$/i),
+  ]),
+  /** Minutes before a meeting the animals give a heads-up. */
+  calendarLead: z.union([z.literal(5), z.literal(10), z.literal(15)]),
+  /** Show the meeting title in the reminder (off: just "a meeting starts soon"). */
+  calendarTitles: z.boolean(),
   /** Ambient weather on the desktop. 'season' follows the calendar. */
   weather: z.enum(['off', 'season', 'snow', 'rain', 'leaves', 'petals']),
 };
 export const WEATHER_OPTIONS = ['off', 'season', 'snow', 'rain', 'leaves', 'petals'] as const;
 export const WATER_OPTIONS = [0, 30, 60, 90] as const;
 export const BREAK_OPTIONS = [0, 45, 60, 90] as const;
+export const CALENDAR_LEADS = [5, 10, 15] as const;
 
 const DEFAULTS = {
   language: 'tr',
@@ -84,6 +98,9 @@ const DEFAULTS = {
   sky: true,
   roam: true,
   water: 60,
+  calendarUrl: '',
+  calendarLead: 10,
+  calendarTitles: true,
   weather: 'season',
 } as const;
 

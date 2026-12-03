@@ -16,7 +16,7 @@ export function ChangesTab() {
             {n.version === version && <span className="badge">{t('changes.current')}</span>}
           </h3>
           <ul>
-            {(language === 'en' ? n.en : n.tr).map((line) => (
+            {(language === 'tr' ? n.tr : n.en).map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>

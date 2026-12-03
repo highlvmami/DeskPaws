@@ -635,6 +635,26 @@
     "shared": "Pack shared to the gallery.",
     "got": "Pack installed. Adopt it from Add Animal.",
     "needLogin": "Sign in from Settings first to share.",
-    "hint": "Gallery packs are shared by everyone. They are checked before installing."
+    "hint": "Gallery packs are shared by everyone. They are checked before installing.",
+    "like": "Like",
+    "likeLogin": "Sign in from Settings first to like packs.",
+    "sort": {
+      "popular": "Popular",
+      "new": "Newest"
+    }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "hint": "Paste the \"secret iCal address\" of your Google or Outlook calendar. A few minutes before a meeting the animals ring a bell. The link is only read on this PC and never sent anywhere.",
+    "placeholder": "https://… .ics or webcal://…",
+    "lead": "How early",
+    "minutes": "{{n}} minutes",
+    "titles": "Show the meeting title",
+    "remove": "Remove calendar",
+    "ok": "Calendar read: {{n}} events in the next 7 days.",
+    "fail": "Could not read the calendar. Check the link.",
+    "badLink": "The link must start with https:// or webcal://.",
+    "soon": "A meeting starts in {{n}} minutes!",
+    "soonTitle": "In {{n}} minutes: {{title}}"
   }
 }
