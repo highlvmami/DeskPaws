@@ -519,16 +519,19 @@ function drawCat(p) {
     return (part === 'body' || part === 'head') && dx * dx + dy * dy <= 1 ? 'c' : null;
   }, 'bds');
   // Calico patches: A on the back, B on the head/ear and tail base.
-  if (!SPEC.noPatch) g.paint((x, y, part) => {
-    const a =
-      ((x - (bcx - brx * 0.25)) / (brx * 0.55)) ** 2 + ((y - (bcy - bry * 0.4)) / (bry * 0.8)) ** 2;
-    if (part === 'body' && a <= 1) return 'k';
-    const b =
-      ((x - (hcx - hrx * 0.45)) / (hrx * 0.6)) ** 2 + ((y - (hcy - hry * 0.6)) / (hry * 0.75)) ** 2;
-    if (part === 'head' && b <= 1) return 'q';
-    if (part === 'tail') return 'k';
-    return null;
-  }, 'bds');
+  if (!SPEC.noPatch)
+    g.paint((x, y, part) => {
+      const a =
+        ((x - (bcx - brx * 0.25)) / (brx * 0.55)) ** 2 +
+        ((y - (bcy - bry * 0.4)) / (bry * 0.8)) ** 2;
+      if (part === 'body' && a <= 1) return 'k';
+      const b =
+        ((x - (hcx - hrx * 0.45)) / (hrx * 0.6)) ** 2 +
+        ((y - (hcy - hry * 0.6)) / (hry * 0.75)) ** 2;
+      if (part === 'head' && b <= 1) return 'q';
+      if (part === 'tail') return 'k';
+      return null;
+    }, 'bds');
 
   if (SPEC.mane) {
     // Horse / unicorn: a mane from the top of the head down the neck.
@@ -2210,22 +2213,74 @@ function drawOctopus(p) {
 function defineOctopus() {
   DRAW = drawOctopus;
   const wave = (k, extra = {}) => ({ phase: k / 4, ...extra });
-  add('idle', 3, [0, 1, 2, 3].map((k) => wave(k, { bob: k % 2 ? 0.4 : 0, eyes: k === 2 ? 'blink' : 'open' })));
-  add('walk', 7, [0, 1, 2, 3].map((k) => wave(k, { bob: k % 2 ? -0.5 : 0 })));
-  add('run', 12, [0, 1, 2, 3].map((k) => wave(k, { bob: k % 2 ? -1 : 0, squash: k % 2 ? 0 : 0.6 })));
-  add('sit', 2, [0, 1].map((k) => wave(k, { low: 1.5, squash: 0.8 })));
-  add('sleep', 2, [0, 1, 2, 3].map((k) => wave(k / 2, { low: 2, squash: 1 + (k % 2) * 0.3, eyes: 'closed', mouth: 'none' })));
-  add('groom', 4, [0, 1, 2, 3].map((k) => wave(k, { mouth: k % 2 ? 'open' : 'smile', up: k % 2 ? 0.4 : 0 })));
-  add('look', 2, [0, 1, 2, 3].map((k) => wave(k, { eyes: k === 1 ? 'wide' : 'open', bob: k === 1 ? -0.5 : 0 })));
+  add(
+    'idle',
+    3,
+    [0, 1, 2, 3].map((k) => wave(k, { bob: k % 2 ? 0.4 : 0, eyes: k === 2 ? 'blink' : 'open' })),
+  );
+  add(
+    'walk',
+    7,
+    [0, 1, 2, 3].map((k) => wave(k, { bob: k % 2 ? -0.5 : 0 })),
+  );
+  add(
+    'run',
+    12,
+    [0, 1, 2, 3].map((k) => wave(k, { bob: k % 2 ? -1 : 0, squash: k % 2 ? 0 : 0.6 })),
+  );
+  add(
+    'sit',
+    2,
+    [0, 1].map((k) => wave(k, { low: 1.5, squash: 0.8 })),
+  );
+  add(
+    'sleep',
+    2,
+    [0, 1, 2, 3].map((k) =>
+      wave(k / 2, { low: 2, squash: 1 + (k % 2) * 0.3, eyes: 'closed', mouth: 'none' }),
+    ),
+  );
+  add(
+    'groom',
+    4,
+    [0, 1, 2, 3].map((k) => wave(k, { mouth: k % 2 ? 'open' : 'smile', up: k % 2 ? 0.4 : 0 })),
+  );
+  add(
+    'look',
+    2,
+    [0, 1, 2, 3].map((k) => wave(k, { eyes: k === 1 ? 'wide' : 'open', bob: k === 1 ? -0.5 : 0 })),
+  );
   add('stretch', 3, [{ squash: 1 }, { up: 0.6 }, { up: 1, mouth: 'open' }, {}], false);
   add('pounce', 8, [{ squash: 1.2 }, { squash: 1.5 }, { up: 1 }, {}], false);
-  add('jump', 8, [{ squash: 1.2 }, { squash: 1.5 }, { up: 1 }, { up: 0.8 }, { up: 0.5 }, { up: 0.2 }], false);
-  add('fall', 8, [wave(0, { up: 1, eyes: 'wide' }), wave(2, { up: 1, eyes: 'wide', mouth: 'open' })]);
+  add(
+    'jump',
+    8,
+    [{ squash: 1.2 }, { squash: 1.5 }, { up: 1 }, { up: 0.8 }, { up: 0.5 }, { up: 0.2 }],
+    false,
+  );
+  add('fall', 8, [
+    wave(0, { up: 1, eyes: 'wide' }),
+    wave(2, { up: 1, eyes: 'wide', mouth: 'open' }),
+  ]);
   add('land', 10, [{ squash: 1.5 }, {}], false);
   add('climb', 8, [wave(0, { up: 0.6 }), wave(2, { up: 0.6 })]);
-  add('dizzy', 6, [0, 1, 2].map((k) => wave(k, { eyes: 'dizzy', mouth: 'open' })));
-  add('held', 4, [0, 1, 2].map((k) => wave(k, { up: 1, eyes: k === 1 ? 'wide' : 'open', mouth: k === 1 ? 'open' : 'smile' })));
-  add('eat', 6, [0, 1, 2, 3].map((k) => wave(k, { mouth: k % 2 ? 'open' : 'smile', bob: k % 2 ? -0.5 : 0 })));
+  add(
+    'dizzy',
+    6,
+    [0, 1, 2].map((k) => wave(k, { eyes: 'dizzy', mouth: 'open' })),
+  );
+  add(
+    'held',
+    4,
+    [0, 1, 2].map((k) =>
+      wave(k, { up: 1, eyes: k === 1 ? 'wide' : 'open', mouth: k === 1 ? 'open' : 'smile' }),
+    ),
+  );
+  add(
+    'eat',
+    6,
+    [0, 1, 2, 3].map((k) => wave(k, { mouth: k % 2 ? 'open' : 'smile', bob: k % 2 ? -0.5 : 0 })),
+  );
 }
 
 // ---- Ant family: three ants marching in a row --------------------------------------------------
@@ -2305,10 +2360,25 @@ function defineAnts() {
   DRAW = drawAnts;
   const march = (k, e = {}) => ({ step: k, bob: -0.6, ...e });
   add('idle', 3, [{}, { eyes: 'closed' }, {}, { step: 1 }]);
-  add('walk', 8, [0, 1, 2, 3].map((k) => march(k)));
-  add('run', 14, [0, 1, 2, 3].map((k) => march(k, { bob: -1 })));
-  add('sit', 2, [{ low: 0.5, gap: -1 }, { low: 0.5, gap: -1, step: 1 }]);
-  add('sleep', 2, [0, 1, 2, 3].map((k) => ({ eyes: 'closed', gap: -1, bob: k % 2 ? 0.3 : 0 })));
+  add(
+    'walk',
+    8,
+    [0, 1, 2, 3].map((k) => march(k)),
+  );
+  add(
+    'run',
+    14,
+    [0, 1, 2, 3].map((k) => march(k, { bob: -1 })),
+  );
+  add('sit', 2, [
+    { low: 0.5, gap: -1 },
+    { low: 0.5, gap: -1, step: 1 },
+  ]);
+  add(
+    'sleep',
+    2,
+    [0, 1, 2, 3].map((k) => ({ eyes: 'closed', gap: -1, bob: k % 2 ? 0.3 : 0 })),
+  );
   add('groom', 4, [{ step: 1 }, {}, { step: 1, crumb: -1 }, {}]);
   add('look', 2, [{}, { up: 0.5 }, {}, {}]);
   add('stretch', 3, [{ gap: 1 }, { gap: 1.5 }, { gap: 1 }, {}], false);
@@ -2320,8 +2390,16 @@ function defineAnts() {
   ]);
   add('land', 10, [{ low: 0.5 }, {}], false);
   add('climb', 8, [march(0), march(1)]);
-  add('dizzy', 6, [0, 1, 2].map((k) => ({ eyes: 'dizzy', step: k })));
-  add('held', 4, [0, 1, 2].map((k) => ({ up: 2, step: k, gap: -1 })));
+  add(
+    'dizzy',
+    6,
+    [0, 1, 2].map((k) => ({ eyes: 'dizzy', step: k })),
+  );
+  add(
+    'held',
+    4,
+    [0, 1, 2].map((k) => ({ up: 2, step: k, gap: -1 })),
+  );
   add('eat', 6, [{ crumb: -1 }, { crumb: -1, step: 1 }, { crumb: -1 }, { crumb: -1, step: 1 }]);
 }
 
