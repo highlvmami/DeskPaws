@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AnimalPack } from '@core/pack';
+import type { GalleryItem } from '@core/cloud';
 import { frameArt } from '@core/packArt';
 import { rasterize } from '@core/pixelArt';
 import { bridge } from '../bridge';
@@ -24,12 +25,106 @@ function PackThumb({ pack }: { pack: AnimalPack }) {
   return <canvas ref={ref} className="pixel" aria-hidden="true" />;
 }
 
+function OnlineGallery() {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language === 'en' ? 'en' : 'tr';
+  const [items, setItems] = useState<GalleryItem[] | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const load = useCallback(
+    () =>
+      void bridge.invoke('gallery:list').then((r) => {
+        setItems(r.items);
+        if (r.error) setNote(t(`account.err.${r.error}`));
+      }),
+    [t],
+  );
+  useEffect(load, [load]);
+  const act = (id: string, kind: 'gallery:install' | 'gallery:delete', okText: string): void => {
+    setBusy(id);
+    void bridge
+      .invoke(kind, { id })
+      .then((r) => setNote(r.ok ? okText : t(`account.err.${r.error}`)))
+      .finally(() => {
+        setBusy(null);
+        load();
+      });
+  };
+  return (
+    <>
+      <span className="muted small">{note ?? t('cloudPacks.hint')}</span>
+      <div className="pack-list">
+        {items === null && <span className="muted">{t('cloudPacks.loading')}</span>}
+        {items?.length === 0 && <span className="muted">{t('cloudPacks.empty')}</span>}
+        {items?.map((g) => (
+          <div key={g.id} className="pack-row">
+            <PackThumb pack={g.data as AnimalPack} />
+            <div className="pack-info">
+              <strong>{g.name[lang]}</strong>
+              <span className="muted small">
+                {g.author ? `${t('cloudPacks.by', { author: g.author })} · ` : ''}
+                {t('cloudPacks.downloads', { n: g.downloads })}
+              </span>
+            </div>
+            <div className="pack-actions">
+              {g.installed ? (
+                <span className="small ok">✓ {t('cloudPacks.have')}</span>
+              ) : (
+                <button
+                  className="btn small"
+                  disabled={busy === g.id}
+                  onClick={() => act(g.id, 'gallery:install', t('cloudPacks.got'))}
+                >
+                  {t('cloudPacks.get')}
+                </button>
+              )}
+              {g.mine && (
+                <button
+                  className="link-btn small"
+                  disabled={busy === g.id}
+                  onClick={() => act(g.id, 'gallery:delete', t('cloudPacks.delete'))}
+                >
+                  {t('cloudPacks.delete')}
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
 export function PacksTab() {
   const { t, i18n } = useTranslation();
   const packs = useUi((s) => s.packs);
   const setApp = useUi((s) => s.setApp);
   const [note, setNote] = useState<string | null>(null);
+  const [view, setView] = useState<'installed' | 'online'>('installed');
   const lang = i18n.language === 'en' ? 'en' : 'tr';
+  const [author, setAuthor] = useState(() => {
+    try {
+      return window.localStorage.getItem('deskpaws-author') ?? '';
+    } catch {
+      return '';
+    }
+  });
+  const share = (id: string): void => {
+    try {
+      window.localStorage.setItem('deskpaws-author', author);
+    } catch {
+      /* only a convenience */
+    }
+    void bridge.invoke('gallery:share', { packId: id, author }).then((r) => {
+      setNote(
+        r.ok
+          ? t('cloudPacks.shared')
+          : r.error === 'invalid'
+            ? t('cloudPacks.needLogin')
+            : t(`account.err.${r.error}`),
+      );
+    });
+  };
   const doImport = (): void => {
     setNote(null);
     void bridge.invoke('packs:import').then(({ id, error }) => {
@@ -39,49 +134,82 @@ export function PacksTab() {
   };
   return (
     <div className="packs">
-      <div className="gallery-head">
-        <button className="btn btn-primary" onClick={doImport}>
-          ＋ {t('packs.import')}
-        </button>
-        <span className="muted small">{note ?? t('packs.hint')}</span>
-      </div>
-      <div className="pack-list">
-        {packs.map((p) => (
-          <div key={p.manifest.id} className="pack-row">
-            <PackThumb pack={p} />
-            <div className="pack-info">
-              <strong>{p.manifest.name[lang]}</strong>
-              <span className="muted small">
-                {t('packs.variants', { count: p.manifest.variants.length })} ·{' '}
-                {Object.keys(p.sprites.animations).length} {t('packs.animations')} ·{' '}
-                {p.source === 'user' ? t('packs.user') : t('packs.builtin')}
-              </span>
-            </div>
-            <div className="pack-actions">
-              <button
-                className="link-btn small"
-                onClick={() =>
-                  void bridge.invoke('packs:export', { id: p.manifest.id }).then((path) => {
-                    if (path) setNote(t('packs.exported', { path }));
-                  })
-                }
-              >
-                {t('packs.export')}
-              </button>
-              {p.source === 'user' && (
-                <button
-                  className="link-btn small"
-                  onClick={() =>
-                    void bridge.invoke('packs:remove', { id: p.manifest.id }).then(setApp)
-                  }
-                >
-                  {t('packs.remove')}
-                </button>
-              )}
-            </div>
-          </div>
+      <div className="segmented" role="tablist">
+        {(['installed', 'online'] as const).map((v) => (
+          <button
+            key={v}
+            role="tab"
+            aria-selected={view === v}
+            className={view === v ? 'active' : ''}
+            onClick={() => setView(v)}
+          >
+            {t(`cloudPacks.${v}`)}
+          </button>
         ))}
       </div>
+      {view === 'online' ? (
+        <OnlineGallery />
+      ) : (
+        <>
+          <div className="gallery-head">
+            <button className="btn btn-primary" onClick={doImport}>
+              ＋ {t('packs.import')}
+            </button>
+            <span className="muted small">{note ?? t('packs.hint')}</span>
+          </div>
+          {packs.some((p) => p.source === 'user') && (
+            <input
+              className="name-input"
+              maxLength={30}
+              placeholder={t('cloudPacks.author')}
+              value={author}
+              onChange={(e) => setAuthor(e.target.value)}
+            />
+          )}
+          <div className="pack-list">
+            {packs.map((p) => (
+              <div key={p.manifest.id} className="pack-row">
+                <PackThumb pack={p} />
+                <div className="pack-info">
+                  <strong>{p.manifest.name[lang]}</strong>
+                  <span className="muted small">
+                    {t('packs.variants', { count: p.manifest.variants.length })} ·{' '}
+                    {Object.keys(p.sprites.animations).length} {t('packs.animations')} ·{' '}
+                    {p.source === 'user' ? t('packs.user') : t('packs.builtin')}
+                  </span>
+                </div>
+                <div className="pack-actions">
+                  <button
+                    className="link-btn small"
+                    onClick={() =>
+                      void bridge.invoke('packs:export', { id: p.manifest.id }).then((path) => {
+                        if (path) setNote(t('packs.exported', { path }));
+                      })
+                    }
+                  >
+                    {t('packs.export')}
+                  </button>
+                  {p.source === 'user' && (
+                    <button className="link-btn small" onClick={() => share(p.manifest.id)}>
+                      {t('cloudPacks.share')}
+                    </button>
+                  )}
+                  {p.source === 'user' && (
+                    <button
+                      className="link-btn small"
+                      onClick={() =>
+                        void bridge.invoke('packs:remove', { id: p.manifest.id }).then(setApp)
+                      }
+                    >
+                      {t('packs.remove')}
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

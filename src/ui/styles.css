@@ -943,3 +943,31 @@ kbd {
 .profile .btn {
   white-space: nowrap;
 }
+
+/* Account */
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+}
+.account input {
+  font: inherit;
+  padding: 6px 8px;
+  background: var(--panel-2);
+  color: var(--text);
+  border: var(--px) solid var(--line);
+}
+.account-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.err {
+  color: var(--lvl-error);
+}
+.packs > .segmented {
+  align-self: flex-start;
+  margin-bottom: 8px;
+}

@@ -81,8 +81,13 @@ export async function importPack(win: BrowserWindow | null): Promise<string | nu
   const file = res.filePaths[0];
   if (res.canceled || !file) return null;
   if ((await stat(file)).size > MAX_FILE) throw new Error('file too large');
-  const raw = JSON.parse(await readFile(file, 'utf8')) as { manifest?: unknown; sprites?: unknown };
-  const pack = parsePack(raw.manifest, raw.sprites);
+  return installPackData(JSON.parse(await readFile(file, 'utf8')));
+}
+
+/** Validates a { manifest, sprites } object and installs it as a user pack. */
+export async function installPackData(raw: unknown): Promise<string> {
+  const o = (raw ?? {}) as { manifest?: unknown; sprites?: unknown };
+  const pack = parsePack(o.manifest, o.sprites);
   const existing = (await loadPacks()).find((p) => p.manifest.id === pack.manifest.id);
   if (existing?.source === 'builtin') throw new Error('an animal with this id already exists');
   const dir = join(userPacksDir(), pack.manifest.id);

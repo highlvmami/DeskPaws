@@ -15,6 +15,7 @@ import { PET_SIZES, type AnimalPack } from './pack';
 import type { Platform } from '@world/platforms';
 import { CARE_ACTIONS } from './care';
 import { ACCESSORIES } from './accessories';
+import type { AccountStatus, CloudError, GalleryItem } from './cloud';
 import { prefsPatchSchema, type Prefs } from './prefs';
 import type { FocusState, SystemStatus } from './system';
 import { FUN_EVENTS, type Progress } from './progress';
@@ -22,6 +23,12 @@ import { notesSchema, type Notes } from './notes';
 
 const need = z.number().min(0).max(100);
 export const needsSchema = z.object({ hunger: need, happiness: need, energy: need });
+const credentials = z.object({
+  email: z.email().max(200),
+  password: z.string().min(6).max(200),
+});
+type CloudResult = { ok: true } | { ok: false; error: CloudError };
+
 const hexColor = z.string().regex(/^#[0-9a-f]{6}$/i);
 
 /** One animal living on the desktop (persisted). */
@@ -154,6 +161,19 @@ export const invokeChannels = {
     req: z.object({ dataUrl: z.string().max(12_000_000) }),
     res: null as string | null,
   },
+  'account:status': { req: none, res: {} as AccountStatus },
+  'account:sign-up': { req: credentials, res: {} as CloudResult },
+  'account:sign-in': { req: credentials, res: {} as CloudResult },
+  'account:sign-out': { req: none, res: {} as AccountStatus },
+  'account:backup': { req: none, res: {} as CloudResult },
+  'account:restore': { req: none, res: {} as CloudResult },
+  'gallery:list': { req: none, res: {} as { items: GalleryItem[]; error?: CloudError } },
+  'gallery:install': { req: z.object({ id: z.uuid() }), res: {} as CloudResult },
+  'gallery:share': {
+    req: z.object({ packId: animalSpecSchema.shape.species, author: z.string().trim().max(30) }),
+    res: {} as CloudResult,
+  },
+  'gallery:delete': { req: z.object({ id: z.uuid() }), res: {} as CloudResult },
   'gift:open': { req: none, res: null as { points: number; streak: number } | null },
   'packs:import': { req: none, res: {} as { id: string | null; error?: string } },
   'packs:export': {

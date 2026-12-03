@@ -591,5 +591,50 @@
       "seed": "Seeds",
       "egg": "Egg"
     }
+  },
+  "account": {
+    "title": "Account and cloud backup",
+    "hint": "Sign in to back up your animals, points, achievements, notes and settings. Sign in on another computer to restore them. Nothing about your screen, files or apps is ever sent.",
+    "email": "Email",
+    "password": "Password (at least 6 characters)",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "signOut": "Sign out",
+    "signedIn": "Signed in as",
+    "welcome": "Welcome! You are signed in.",
+    "created": "Account created and first backup saved.",
+    "backup": "Back up now",
+    "backedUp": "Backed up.",
+    "restore": "Restore from cloud",
+    "restoreConfirm": "Sure? Data here will be replaced. Click again.",
+    "restoring": "Restoring, the app restarts...",
+    "lastBackup": "Last backup: {{when}} (automatic every 20 minutes)",
+    "noBackup": "No backup yet.",
+    "err": {
+      "invalid": "Wrong email or password.",
+      "exists": "An account with this email already exists. Try signing in.",
+      "weak": "Password is too weak. Pick a longer one.",
+      "email": "That email address is not valid.",
+      "network": "Could not connect. Check your internet.",
+      "none": "No backup found in the cloud.",
+      "other": "Something went wrong. Try again in a bit."
+    }
+  },
+  "cloudPacks": {
+    "installed": "Installed packs",
+    "online": "Online gallery",
+    "loading": "Loading...",
+    "empty": "No packs in the gallery yet. Be the first to share one!",
+    "by": "shared by {{author}}",
+    "downloads": "{{n}} downloads",
+    "get": "Download",
+    "have": "Installed",
+    "delete": "Remove from gallery",
+    "share": "Share to gallery",
+    "author": "Your name (optional)",
+    "shared": "Pack shared to the gallery.",
+    "got": "Pack installed. Adopt it from Add Animal.",
+    "needLogin": "Sign in from Settings first to share.",
+    "hint": "Gallery packs are shared by everyone. They are checked before installing."
   }
 }

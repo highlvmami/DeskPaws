@@ -43,6 +43,8 @@ import { buyItem, claimGift, track } from './progress';
 import { deletePhoto, listPhotos, openPhoto, saveCard, savePhoto, takePhoto } from './photos';
 import { addAnimal, careAction, customizeAnimal, dropSpecies, removeAnimal } from './animals';
 import { exportPack, importPack, removePack } from './packs';
+import { accountStatus, backupNow, restoreNow, signIn, signOut, signUp } from './cloud';
+import { deleteFromGallery, installFromGallery, listGallery, shareToGallery } from './gallery';
 import { checkForUpdate, lastCheckOk } from './updater';
 import { currentPlatforms } from './win32/service';
 import { toLocal } from '@world/surfaces';
@@ -173,6 +175,23 @@ export function registerIpc(deps: IpcDeps): void {
   handle('photos:delete', ({ name }) => deletePhoto(name));
   handle('photos:open', ({ name }) => openPhoto(name));
   handle('gift:open', () => claimGift());
+  handle('account:status', () => accountStatus());
+  handle('account:sign-up', ({ email, password }) => signUp(email, password));
+  handle('account:sign-in', ({ email, password }) => signIn(email, password));
+  handle('account:sign-out', async () => {
+    await signOut();
+    return accountStatus();
+  });
+  handle('account:backup', () => backupNow());
+  handle('account:restore', () => restoreNow());
+  handle('gallery:list', () => listGallery());
+  handle('gallery:install', async ({ id }) => {
+    const r = await installFromGallery(id);
+    if (r.ok) packsChanged();
+    return r;
+  });
+  handle('gallery:share', ({ packId, author }) => shareToGallery(packId, author));
+  handle('gallery:delete', ({ id }) => deleteFromGallery(id));
   handle('card:save', ({ dataUrl }) => saveCard(dataUrl));
   handle('notes:set', (patch) => {
     setNotes(patch);

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { AccountSection } from '../components/AccountSection';
 import { useTranslation } from 'react-i18next';
 import { SUPPORTED_LANGUAGES, type Language } from '@core/i18n';
 import { PET_SIZES, type PetSize } from '@core/pack';
@@ -123,6 +124,8 @@ export function SettingsTab() {
         checked={prefs.startWithWindows}
         onChange={(v) => set({ startWithWindows: v })}
       />
+
+      <AccountSection />
 
       <h3>{t('settings.animals')}</h3>
       <Segmented

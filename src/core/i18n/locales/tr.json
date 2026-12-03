@@ -591,5 +591,50 @@
       "seed": "Tohum",
       "egg": "Yumurta"
     }
+  },
+  "account": {
+    "title": "Hesap ve bulut yedek",
+    "hint": "Giriş yaparsan hayvanların, puanların, başarımların, notların ve ayarların buluta yedeklenir. Başka bir bilgisayarda giriş yapıp geri yükleyebilirsin. Ekranın, dosyaların ya da uygulamaların hakkında hiçbir şey gönderilmez.",
+    "email": "E-posta",
+    "password": "Şifre (en az 6 karakter)",
+    "signIn": "Giriş yap",
+    "signUp": "Hesap oluştur",
+    "signOut": "Çıkış yap",
+    "signedIn": "Giriş yapıldı:",
+    "welcome": "Hoş geldin! Giriş yapıldı.",
+    "created": "Hesap oluşturuldu ve ilk yedek alındı.",
+    "backup": "Şimdi yedekle",
+    "backedUp": "Yedeklendi.",
+    "restore": "Buluttan geri yükle",
+    "restoreConfirm": "Emin misin? Buradaki veriler değişecek. Tekrar tıkla.",
+    "restoring": "Geri yükleniyor, uygulama yeniden başlıyor...",
+    "lastBackup": "Son yedek: {{when}} (20 dakikada bir otomatik yedeklenir)",
+    "noBackup": "Henüz yedek yok.",
+    "err": {
+      "invalid": "E-posta ya da şifre yanlış.",
+      "exists": "Bu e-posta ile zaten bir hesap var. Giriş yapmayı dene.",
+      "weak": "Şifre çok zayıf. Daha uzun bir şifre seç.",
+      "email": "E-posta adresi geçersiz.",
+      "network": "Bağlantı kurulamadı. İnternetini kontrol et.",
+      "none": "Bulutta yedek bulunamadı.",
+      "other": "Bir şeyler ters gitti. Biraz sonra tekrar dene."
+    }
+  },
+  "cloudPacks": {
+    "installed": "Yüklü paketler",
+    "online": "Online galeri",
+    "loading": "Yükleniyor...",
+    "empty": "Galeride henüz paket yok. İlk paylaşan sen ol!",
+    "by": "{{author}} paylaştı",
+    "downloads": "{{n}} indirme",
+    "get": "İndir",
+    "have": "Yüklü",
+    "delete": "Galeriden kaldır",
+    "share": "Galeride paylaş",
+    "author": "Paylaşan adı (isteğe bağlı)",
+    "shared": "Paket galeride paylaşıldı.",
+    "got": "Paket yüklendi. Hayvan Ekle'den sahiplenebilirsin.",
+    "needLogin": "Paylaşmak için önce Ayarlar'dan giriş yap.",
+    "hint": "Galerideki paketler herkesin paylaştığı paketlerdir. Yüklemeden önce kontrol edilir."
   }
 }

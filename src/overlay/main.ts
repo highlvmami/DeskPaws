@@ -904,4 +904,70 @@ async function boot(): Promise<void> {
   applyPaused(s.paused);
 }
 
+// ---- A file dragged onto an animal --------------------------------------------------------
+// The animal "eats" it for fun. The file itself is never read, opened or moved: we only look at
+// where it is dropped, and the drop is cancelled for the system (nothing happens to the file).
+let dropTarget: Actor | null = null;
+window.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  const a = hitTest(e.clientX, e.clientY);
+  if (e.dataTransfer) e.dataTransfer.dropEffect = a ? 'copy' : 'none';
+  if (a && a !== dropTarget && a.pet.mode !== 'held') {
+    emote(a, 'sparkle', animTime, 1);
+    command(a.pet, 'look', 1, a.pet.body.x + a.pet.facing);
+  }
+  dropTarget = a;
+  setInteractive(!!a);
+});
+window.addEventListener('dragleave', () => {
+  dropTarget = null;
+});
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  const a = hitTest(e.clientX, e.clientY);
+  dropTarget = null;
+  if (!a) return;
+  const p = a.pet;
+  command(p, 'eat', 2.4);
+  say(a, 'heart', 2.5);
+  particles.heart(p.body.x, p.body.y - p.body.height - 6);
+  fw.count('drop');
+});
+
+// ---- Battery: sleepy on low battery, happy when the charger goes in -----------------------
+type BatteryLike = EventTarget & { charging: boolean; level: number };
+function batteryReact(b: BatteryLike, plugged: boolean): void {
+  if (paused || !actors.length) return;
+  actors.forEach((a, i) =>
+    window.setTimeout(() => {
+      const p = a.pet;
+      if (plugged) {
+        if (p.mode === 'sleep') poke(p);
+        else jump(p, 0, p.tuning.jumpHeight * 0.7);
+        emote(a, 'sparkle', animTime, 1.6);
+      } else if (b.level < 0.2 && !b.charging) {
+        say(a, 'tired', 4);
+        if (p.mode === 'idle' || p.mode === 'sit' || p.mode === 'walk')
+          command(p, 'sleep', rng.range(20, 40));
+      }
+    }, i * 350),
+  );
+}
+const nav = navigator as Navigator & { getBattery?: () => Promise<BatteryLike> };
+void nav
+  .getBattery?.()
+  .then((b) => {
+    let low = false;
+    b.addEventListener('chargingchange', () => {
+      if (b.charging) batteryReact(b, true);
+      low = false;
+    });
+    b.addEventListener('levelchange', () => {
+      const now = b.level < 0.2 && !b.charging;
+      if (now && !low) batteryReact(b, false);
+      low = now;
+    });
+  })
+  .catch(() => undefined);
+
 boot().catch((e) => log('error', 'overlay', 'Overlay boot failed', e));

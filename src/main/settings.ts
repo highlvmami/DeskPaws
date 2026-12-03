@@ -12,7 +12,7 @@ import { createLogger } from './logger';
 const log = createLogger('settings');
 
 /** Persisted user settings (the full settings system arrives in Stage 7). */
-const settingsSchema = z.object({
+export const settingsSchema = z.object({
   petSize: z.enum(PET_SIZES).catch('classic'),
   autoUpdate: z.boolean().catch(true),
   /** null = first start: one random cat is adopted. */
