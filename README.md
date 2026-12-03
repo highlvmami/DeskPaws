@@ -34,13 +34,14 @@ Uyurken tıklarsan uyanır, değilse sevinçle zıplar.
 ### 🐶 🐧 🐉 Bütün ekip
 
 <p align="center">
-  <img src="docs/images/friends.png" alt="Köpek, fare, kuş, yılan, tavşan, tilki, panda, hayalet, kaplumbağa, penguen, kertenkele ve ejderha" width="100%" />
+  <img src="docs/images/friends.png" alt="Köpek, fare, kuş, yılan, tavşan, tilki, panda, hayalet, kaplumbağa, penguen, kertenkele, ejderha, ayı, rakun, tavuk, ördek, baykuş ve kurbağa" width="100%" />
 </p>
 
 Kontrol panelindeki (ya da tepsideki) **Hayvan Ekle** ile 6 hayvana kadar kalabalık bir masaüstü kurabilirsin:
-köpek, fare, kuş, yılan, tavşan, tilki, panda, hayalet, kaplumbağa, penguen, kertenkele ve ejderha; her
+köpek, fare, kuş, yılan, tavşan, tilki, panda, hayalet, kaplumbağa, penguen, kertenkele, ejderha, ayı, rakun,
+tavuk, ördek, baykuş ve kurbağa; her
 birinin birkaç renk çeşidi var ve hepsine isim verebilirsin. **Hayvan Paketleri** sekmesinden tek dosyalık
-paketlerle yeni hayvan ekleyip paylaşabilirsin. Birbirleriyle
+paketlerle yeni hayvan ekleyip paylaşabilir, **Online galeri**den başkalarının paketlerini indirebilirsin. Birbirleriyle
 karşılaşınca kedi fareye pusu kurar, fare kaçar; köpek kediyi kovalar, kedi bir pencerenin üstüne
 sıçrar; aynı türden ikisi buluşunca oturup kalp gönderir.
 
@@ -59,8 +60,11 @@ pencereyi sürüklersen onlar da birlikte gider.
 - 🌙 **Bilgisayarı fark eder.** Gece uyur, pil azalınca yorulur, müzik çalınca dans eder, bildirim gelince köşeye bakar (isteğe bağlı).
 - 🐾 **Canlı küçük dünya.** İmleci kovalar, pencerelere tırmanır, saat başı selam verir, özel günleri kutlar, monitörler arasında gezer.
 - 📝 **Notlar.** Hatırlatıcılar ve bir hayvanın tuttuğu yapılacaklar tabelası.
+- 🎯 **Günlük görevler ve hediye.** Her gün 3 görev, seriyle büyüyen günlük hediye, 65 başarım ve mağazada 14 aksesuar.
+- 🪪 **Profil kartı.** Her hayvanın karakteri, en sevdiği yemeği ve birlikte geçen günleri; paylaşılabilir kart resmi.
+- ☁️ **Hesap ve bulut yedek.** E-posta ve şifreyle giriş yap; hayvanların, puanların ve notların buluta yedeklenir.
 - 🎛️ **Hızlı menü.** Sağ alt köşede, üstüne gelene kadar neredeyse görünmeyen küçük dikey menü.
-- 🔒 **Gizlilik önce.** Telemetri yok; ses, bildirim içeriği ve ekran hiçbir yere kaydedilmez.
+- 🔒 **Gizlilik önce.** Telemetri yok; ses, bildirim içeriği, ekran ve dosyaların hiçbir yere kaydedilmez. Hayvanın üstüne sürüklediğin dosyaya dokunulmaz.
 
 ## 🖼️ Ekran görüntüleri
 

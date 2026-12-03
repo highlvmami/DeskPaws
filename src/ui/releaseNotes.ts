@@ -8,6 +8,30 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.10.0',
+    date: '2026-12-03',
+    tr: [
+      'Yeni türler: ayı, rakun, tavuk, ördek, baykuş ve kurbağa.',
+      'Günlük görevler: her gün 3 görev, hepsi bitince +50 bonus. Günlük hediye seriyle büyür.',
+      'Başarımlar 65 oldu; mağazaya parti şapkası, kep, kulaklık, papyon, atkı, hale, cadı ve korsan şapkası geldi.',
+      'Hayvan profili: karakteri, en sevdiği yemek, birlikte geçen günler; paylaşılabilir kart resmi.',
+      'Bir dosyayı hayvanın üstüne sürükleyince "yer" (dosyaya hiç dokunulmaz).',
+      'Pil azalınca hayvanlar yorulur, şarja takınca sevinir.',
+      'Hesap: e-posta ve şifreyle giriş yap, verilerin buluta yedeklensin; başka bilgisayarda geri yükle.',
+      'Hayvan Paketleri sekmesinde Online galeri: paketleri indir ya da kendi paketini paylaş.',
+    ],
+    en: [
+      'New species: bear, raccoon, chicken, duck, owl and frog.',
+      'Daily quests: 3 a day, +50 bonus when all are done. The daily gift grows with your streak.',
+      '65 achievements; new store items: party hat, cap, headphones, bow tie, scarf, halo, witch and pirate hats.',
+      'Animal profile: personality, favourite food, days together; a shareable card image.',
+      'Drag a file onto an animal and it "eats" it (the file is never touched).',
+      'Animals get tired on low battery and cheer when you plug in.',
+      'Account: sign in with email and password to back up to the cloud and restore on another PC.',
+      'Online gallery in Animal Packs: download packs or share your own.',
+    ],
+  },
+  {
     version: '0.9.0',
     date: '2026-12-03',
     tr: [
