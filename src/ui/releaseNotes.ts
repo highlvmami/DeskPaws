@@ -8,6 +8,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.1',
+    date: '2026-12-03',
+    tr: ['Bir pencereyi sürüklerken üstündeki hayvan artık pencereyle birlikte anında gidiyor.'],
+    en: ['Animals standing on a window now ride along instantly while you drag it.'],
+  },
+  {
     version: '0.11.0',
     date: '2026-12-03',
     tr: [
