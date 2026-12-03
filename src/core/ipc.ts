@@ -17,7 +17,7 @@ import { CARE_ACTIONS } from './care';
 import { ACCESSORIES } from './accessories';
 import { prefsPatchSchema, type Prefs } from './prefs';
 import type { FocusState, SystemStatus } from './system';
-import type { Progress } from './progress';
+import { FUN_EVENTS, type Progress } from './progress';
 import { notesSchema, type Notes } from './notes';
 
 const need = z.number().min(0).max(100);
@@ -140,6 +140,11 @@ export const invokeChannels = {
   },
   'notes:set': { req: notesSchema.partial(), res: {} as AppState },
   'shop:buy': { req: z.object({ item: z.enum(ACCESSORIES) }), res: {} as AppState },
+  'card:save': {
+    req: z.object({ dataUrl: z.string().max(12_000_000) }),
+    res: null as string | null,
+  },
+  'gift:open': { req: none, res: null as { points: number; streak: number } | null },
   'packs:import': { req: none, res: {} as { id: string | null; error?: string } },
   'packs:export': {
     req: z.object({ id: animalSpecSchema.shape.species }),
@@ -162,6 +167,8 @@ export const sendChannels = {
   'world:entities': worldEntitiesSchema,
   /** The user clicked (petted) an animal on the desktop. */
   'care:petted': z.object({ id: animalSpecSchema.shape.id }),
+  /** Something fun happened on the desktop (counted for quests and achievements). */
+  'progress:fun': z.object({ kind: z.enum(FUN_EVENTS) }),
   /** An animal walked off the edge of its monitor (multi-monitor roaming). */
   'animal:cross': z.object({ id: animalSpecSchema.shape.id, side: z.enum(['left', 'right']) }),
   /** The overlay's photo (PNG data URL), answering 'photo:snap'. */

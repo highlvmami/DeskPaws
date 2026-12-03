@@ -1,4 +1,14 @@
 import type { Accessory } from './accessories';
+import {
+  countQuest,
+  dayKey,
+  EMPTY_GIFT,
+  QUEST_KINDS,
+  type Daily,
+  type Gift,
+  type Quest,
+  type QuestKind,
+} from './daily';
 
 /**
  * Points, statistics and achievements. Everything stays on this computer (settings.json).
@@ -18,6 +28,23 @@ export interface Stats {
   maxAnimals: number;
   water: number;
   customized: number;
+  photos: number;
+  /** Daily gifts opened, and the longest run of days in a row. */
+  gifts: number;
+  bestStreak: number;
+  quests: number;
+  chases: number;
+  tricks: number;
+  climbs: number;
+  todos: number;
+  reminders: number;
+  /** Minutes the animals danced to music. */
+  dances: number;
+  /** Files dropped on an animal. */
+  drops: number;
+  bought: number;
+  /** Points ever earned. */
+  earned: number;
 }
 
 export interface Progress {
@@ -26,6 +53,8 @@ export interface Progress {
   /** Achievement id → unlock time (ms). */
   unlocked: Record<string, number>;
   owned: Accessory[];
+  daily: Daily | null;
+  gift: Gift;
 }
 
 export const EMPTY_STATS: Stats = {
@@ -39,6 +68,19 @@ export const EMPTY_STATS: Stats = {
   maxAnimals: 0,
   water: 0,
   customized: 0,
+  photos: 0,
+  gifts: 0,
+  bestStreak: 0,
+  quests: 0,
+  chases: 0,
+  tricks: 0,
+  climbs: 0,
+  todos: 0,
+  reminders: 0,
+  dances: 0,
+  drops: 0,
+  bought: 0,
+  earned: 0,
 };
 /** Free from the start. */
 export const STARTER_ITEMS: Accessory[] = ['bow', 'flower'];
@@ -47,6 +89,8 @@ export const EMPTY_PROGRESS: Progress = {
   points: 0,
   unlocked: {},
   owned: STARTER_ITEMS,
+  daily: null,
+  gift: EMPTY_GIFT,
 };
 
 /** Shop prices (points). Seasonal items are free in their season. */
@@ -65,8 +109,15 @@ export function priceOf(item: Accessory, month = new Date().getMonth()): number 
   return s.season?.includes(month) ? 0 : s.price;
 }
 
+/** Little things the overlay notices (counted for quests and achievements). */
+export const FUN_EVENTS = ['chase', 'trick', 'climb', 'drop', 'dance'] as const;
+export type FunEvent = (typeof FUN_EVENTS)[number];
+
 export type ProgressEvent =
   | { type: 'feed' | 'play' | 'pet' | 'focus' | 'water' | 'customize' }
+  | { type: 'photo' | 'todo' | 'reminder' | 'buy' }
+  | { type: FunEvent }
+  | { type: 'gift'; points: number; streak: number }
   | { type: 'minute'; animals: number }
   | { type: 'adopt'; species: string; animals: number };
 
@@ -79,6 +130,16 @@ const POINTS: Record<ProgressEvent['type'], number> = {
   customize: 0,
   minute: 0,
   adopt: 10,
+  photo: 5,
+  todo: 5,
+  reminder: 2,
+  buy: 0,
+  chase: 1,
+  trick: 1,
+  climb: 2,
+  drop: 1,
+  dance: 0,
+  gift: 0,
 };
 const ACHIEVEMENT_POINTS = 50;
 
@@ -89,27 +150,135 @@ export interface Achievement {
   value: (s: Stats) => number;
 }
 
+const tiers = (
+  icon: string,
+  value: (s: Stats) => number,
+  list: [string, number][],
+): Achievement[] => list.map(([id, target]) => ({ id, icon, target, value }));
+
+/** Built-in species count (for "meet everyone"). */
+export const SPECIES_TOTAL = 19;
+
 export const ACHIEVEMENTS: Achievement[] = [
-  { id: 'firstFriend', icon: '🐾', target: 1, value: (s) => s.adopted },
-  { id: 'fullHouse', icon: '🏠', target: 6, value: (s) => s.maxAnimals },
-  { id: 'zoo', icon: '🦁', target: 5, value: (s) => s.species.length },
-  { id: 'collector', icon: '📚', target: 10, value: (s) => s.species.length },
-  { id: 'chef', icon: '🍳', target: 50, value: (s) => s.feeds },
-  { id: 'bestFriend', icon: '💗', target: 100, value: (s) => s.pets },
-  { id: 'playful', icon: '🎾', target: 30, value: (s) => s.plays },
-  { id: 'focused', icon: '🎯', target: 1, value: (s) => s.focusRounds },
-  { id: 'deepFocus', icon: '🧘', target: 20, value: (s) => s.focusRounds },
-  { id: 'hydrated', icon: '💧', target: 10, value: (s) => s.water },
-  { id: 'stylist', icon: '🎀', target: 5, value: (s) => s.customized },
-  { id: 'firstHour', icon: '⏰', target: 60, value: (s) => s.minutes },
-  { id: 'longFriends', icon: '🏅', target: 1200, value: (s) => s.minutes },
+  ...tiers('🐾', (s) => s.adopted, [
+    ['firstFriend', 1],
+    ['adopter', 10],
+    ['adopter2', 25],
+  ]),
+  ...tiers('🏠', (s) => s.maxAnimals, [
+    ['pair', 2],
+    ['fullHouse', 6],
+  ]),
+  ...tiers('🦁', (s) => s.species.length, [
+    ['zoo', 5],
+    ['collector', 10],
+    ['allSpecies', SPECIES_TOTAL],
+  ]),
+  ...tiers('🍳', (s) => s.feeds, [
+    ['snack', 10],
+    ['chef', 50],
+    ['gourmet', 200],
+    ['feast', 1000],
+  ]),
+  ...tiers('💗', (s) => s.pets, [
+    ['gentle', 10],
+    ['bestFriend', 100],
+    ['cuddler', 500],
+    ['loveMachine', 2000],
+  ]),
+  ...tiers('🎾', (s) => s.plays, [
+    ['playtime', 10],
+    ['playful', 30],
+    ['gamer', 150],
+    ['champion', 500],
+  ]),
+  ...tiers('🎯', (s) => s.focusRounds, [
+    ['focused', 1],
+    ['focus5', 5],
+    ['deepFocus', 20],
+    ['focus100', 100],
+  ]),
+  ...tiers('⏰', (s) => s.minutes, [
+    ['firstHour', 60],
+    ['tenHours', 600],
+    ['longFriends', 1200],
+    ['hundredHours', 6000],
+  ]),
+  ...tiers('💧', (s) => s.water, [
+    ['hydrated', 10],
+    ['hydrated2', 50],
+    ['hydrated3', 200],
+  ]),
+  ...tiers('🎀', (s) => s.customized, [
+    ['stylist', 5],
+    ['stylist2', 20],
+  ]),
+  ...tiers('📸', (s) => s.photos, [
+    ['photographer', 1],
+    ['photographer2', 10],
+    ['photographer3', 50],
+  ]),
+  ...tiers('🎁', (s) => s.bestStreak, [
+    ['streak3', 3],
+    ['streak7', 7],
+    ['streak30', 30],
+    ['streak100', 100],
+  ]),
+  ...tiers('🎀', (s) => s.gifts, [
+    ['gifts7', 7],
+    ['gifts30', 30],
+  ]),
+  ...tiers('📜', (s) => s.quests, [
+    ['quest1', 1],
+    ['quest10', 10],
+    ['quest50', 50],
+    ['quest200', 200],
+  ]),
+  ...tiers('🖱️', (s) => s.chases, [
+    ['chaser', 10],
+    ['chaser2', 100],
+  ]),
+  ...tiers('✨', (s) => s.tricks, [
+    ['tricks', 5],
+    ['tricks2', 50],
+  ]),
+  ...tiers('🧗', (s) => s.climbs, [
+    ['climber', 1],
+    ['climber2', 25],
+  ]),
+  ...tiers('✅', (s) => s.todos, [
+    ['todo1', 1],
+    ['todo25', 25],
+    ['todo100', 100],
+  ]),
+  ...tiers('🔔', (s) => s.reminders, [
+    ['reminder1', 1],
+    ['reminder20', 20],
+  ]),
+  ...tiers('🎵', (s) => s.dances, [
+    ['dancer', 10],
+    ['dancer2', 120],
+  ]),
+  ...tiers('📄', (s) => s.drops, [
+    ['drop1', 1],
+    ['drop25', 25],
+  ]),
+  ...tiers('🛍️', (s) => s.bought, [
+    ['shopper', 1],
+    ['shopper2', 5],
+  ]),
+  ...tiers('💰', (s) => s.earned, [
+    ['rich', 1000],
+    ['rich2', 5000],
+    ['rich3', 20000],
+  ]),
 ];
 
 export function record(
   p: Progress,
   e: ProgressEvent,
   now = Date.now(),
-): { progress: Progress; unlocked: Achievement[] } {
+): { progress: Progress; unlocked: Achievement[]; quests: Quest[] } {
   const s: Stats = { ...p.stats };
   switch (e.type) {
     case 'feed':
@@ -139,15 +308,69 @@ export function record(
       if (!s.species.includes(e.species)) s.species = [...s.species, e.species];
       s.maxAnimals = Math.max(s.maxAnimals, e.animals);
       break;
+    case 'photo':
+      s.photos++;
+      break;
+    case 'todo':
+      s.todos++;
+      break;
+    case 'reminder':
+      s.reminders++;
+      break;
+    case 'buy':
+      s.bought++;
+      break;
+    case 'chase':
+      s.chases++;
+      break;
+    case 'trick':
+      s.tricks++;
+      break;
+    case 'climb':
+      s.climbs++;
+      break;
+    case 'drop':
+      s.drops++;
+      break;
+    case 'dance':
+      s.dances++;
+      break;
+    case 'gift':
+      s.gifts++;
+      s.bestStreak = Math.max(s.bestStreak, e.streak);
+      break;
   }
-  const unlocked = ACHIEVEMENTS.filter((a) => !p.unlocked[a.id] && a.value(s) >= a.target);
+  // Daily quests
+  let daily = p.daily;
+  let questPoints = 0;
+  let quests: Quest[] = [];
+  if ((QUEST_KINDS as readonly string[]).includes(e.type)) {
+    const r = countQuest(p.daily, e.type as QuestKind, dayKey(new Date(now)));
+    daily = r.daily;
+    questPoints = r.points;
+    quests = r.completed;
+    s.quests += r.completed.length;
+  }
+  const unlocked: Achievement[] = [];
+  let gained = POINTS[e.type] + (e.type === 'gift' ? e.points : 0) + questPoints;
+  // Unlocking can earn points that unlock "rich" tiers, so loop until stable.
+  for (;;) {
+    s.earned = p.stats.earned + gained;
+    const more = ACHIEVEMENTS.filter(
+      (a) => !p.unlocked[a.id] && !unlocked.includes(a) && a.value(s) >= a.target,
+    );
+    if (!more.length) break;
+    unlocked.push(...more);
+    gained += more.length * ACHIEVEMENT_POINTS;
+  }
   const progress: Progress = {
     ...p,
     stats: s,
-    points: p.points + POINTS[e.type] + unlocked.length * ACHIEVEMENT_POINTS,
+    daily,
+    points: p.points + gained,
     unlocked: { ...p.unlocked, ...Object.fromEntries(unlocked.map((a) => [a.id, now])) },
   };
-  return { progress, unlocked };
+  return { progress, unlocked, quests };
 }
 
 export function buy(
@@ -185,5 +408,38 @@ export function parseProgress(raw: unknown): Progress {
   const owned = Array.isArray(r.owned)
     ? [...new Set([...STARTER_ITEMS, ...r.owned.filter((x) => SHOP.some((s) => s.item === x))])]
     : STARTER_ITEMS;
-  return { stats, points: num(r.points), unlocked, owned: owned as Accessory[] };
+  return {
+    stats,
+    points: num(r.points),
+    unlocked,
+    owned: owned as Accessory[],
+    daily: parseDaily(r.daily),
+    gift: parseGift(r.gift),
+  };
+}
+
+function parseDaily(raw: unknown): Daily | null {
+  const d = raw as Partial<Daily> | null;
+  if (!d || typeof d.date !== 'string' || !Array.isArray(d.quests)) return null;
+  const quests = d.quests.filter(
+    (q): q is Quest =>
+      !!q &&
+      (QUEST_KINDS as readonly string[]).includes(q.kind) &&
+      typeof q.target === 'number' &&
+      typeof q.reward === 'number' &&
+      typeof q.done === 'boolean',
+  );
+  if (quests.length !== 3) return null;
+  const counts = Object.fromEntries(
+    Object.entries(d.counts ?? {}).filter(
+      ([k, v]) => (QUEST_KINDS as readonly string[]).includes(k) && typeof v === 'number',
+    ),
+  );
+  return { date: d.date, quests, counts, bonus: d.bonus === true };
+}
+
+function parseGift(raw: unknown): Gift {
+  const g = raw as Partial<Gift> | null;
+  if (!g || typeof g.last !== 'string' || typeof g.streak !== 'number') return EMPTY_GIFT;
+  return { last: g.last, streak: Math.max(0, Math.floor(g.streak)) };
 }

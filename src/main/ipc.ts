@@ -39,8 +39,8 @@ import { loadPacks } from './packs';
 import { resetPrefs, setPrefs } from './prefs';
 import { toggleFocus } from './system';
 import { crossMonitor, setNotes } from './life';
-import { buyItem } from './progress';
-import { deletePhoto, listPhotos, openPhoto, savePhoto, takePhoto } from './photos';
+import { buyItem, claimGift, track } from './progress';
+import { deletePhoto, listPhotos, openPhoto, saveCard, savePhoto, takePhoto } from './photos';
 import { addAnimal, careAction, customizeAnimal, dropSpecies, removeAnimal } from './animals';
 import { exportPack, importPack, removePack } from './packs';
 import { checkForUpdate, lastCheckOk } from './updater';
@@ -172,6 +172,8 @@ export function registerIpc(deps: IpcDeps): void {
   handle('photos:list', () => listPhotos());
   handle('photos:delete', ({ name }) => deletePhoto(name));
   handle('photos:open', ({ name }) => openPhoto(name));
+  handle('gift:open', () => claimGift());
+  handle('card:save', ({ dataUrl }) => saveCard(dataUrl));
   handle('notes:set', (patch) => {
     setNotes(patch);
     return appState.get();
@@ -239,6 +241,7 @@ export function registerIpc(deps: IpcDeps): void {
   on('care:petted', ({ id }) => {
     if (appState.get().animals.some((a) => a.id === id)) careAction(id, 'pet');
   });
+  on('progress:fun', ({ kind }) => track({ type: kind }));
   on('animal:cross', ({ id, side }, e) => crossMonitor(e.sender.id, id, side));
   on('dock:action', ({ action }) => deps.dockAction(action));
   on('photo:data', ({ dataUrl }) => void savePhoto(dataUrl));

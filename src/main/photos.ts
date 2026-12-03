@@ -1,4 +1,5 @@
-import { app, nativeImage, shell } from 'electron';
+import { app, clipboard, ClipboardItem, nativeImage, shell } from 'electron';
+import { track } from './progress';
 import { mkdir, readdir, stat, unlink, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { createLogger } from './logger';
@@ -46,7 +47,27 @@ export async function savePhoto(dataUrl: string): Promise<void> {
   const name = `deskpaws-${new Date().toISOString().replace(/[:.]/g, '-')}.png`;
   await writeFile(join(photoDir(), name), buf);
   log.success('Photo saved', name);
+  track({ type: 'photo' });
   done?.(true);
+}
+
+/**
+ * Saves an animal card (made in the control window) next to the photos and copies it to the
+ * clipboard so it can be pasted straight into a chat.
+ */
+export async function saveCard(dataUrl: string): Promise<string | null> {
+  const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
+  const buf = m ? Buffer.from(m[1]!, 'base64') : null;
+  const img = buf && buf.length <= MAX_BYTES ? nativeImage.createFromBuffer(buf) : null;
+  if (!buf || !img || img.isEmpty()) return null;
+  await mkdir(photoDir(), { recursive: true });
+  const name = `deskpaws-card-${new Date().toISOString().replace(/[:.]/g, '-')}.png`;
+  await writeFile(join(photoDir(), name), buf);
+  void clipboard
+    .write([new ClipboardItem({ 'image/png': new Blob([buf], { type: 'image/png' }) })])
+    .catch(() => undefined);
+  log.success('Animal card saved and copied', name);
+  return name;
 }
 
 export interface PhotoInfo {

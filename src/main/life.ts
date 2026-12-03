@@ -2,6 +2,7 @@ import { screen } from 'electron';
 import { dueReminders, type Notes } from '@core/notes';
 import type { Placement } from '@core/ipc';
 import { createLogger } from './logger';
+import { track } from './progress';
 import { appState } from './state';
 import { readSettings, writeSettings } from './settings';
 import { broadcastToOverlays, overlayDisplayFor } from './windows/overlays';
@@ -26,7 +27,11 @@ export function setNotes(patch: Partial<Notes>): void {
   if (next.signHolder && !appState.get().animals.some((a) => a.id === next.signHolder))
     next.signHolder = null;
   next.reminders = [...next.reminders].sort((a, b) => a.at - b.at);
+  // Newly ticked to-dos count for quests and achievements.
+  const before = new Set(cur.todos.filter((t) => t.done).map((t) => t.id));
+  const ticked = next.todos.filter((t) => t.done && !before.has(t.id)).length;
   saveNotes(next);
+  for (let i = 0; i < ticked; i++) track({ type: 'todo' });
 }
 
 function checkReminders(): void {
@@ -38,6 +43,7 @@ function checkReminders(): void {
     log.info('Reminder');
     broadcastToOverlays('world:reminder', { text: r.text });
     notice(r.text);
+    track({ type: 'reminder' });
   }
   saveNotes({ ...notes, reminders: rest });
 }

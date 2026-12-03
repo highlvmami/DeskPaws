@@ -174,7 +174,9 @@
     "focusDone": "Focus done! Take a {{min}} minute break and drink some water.",
     "breakDone": "Break over, start another focus when you are ready.",
     "achievement": "Achievement unlocked: {{name}} (+50 points)",
-    "takeBreak": "You've been working for {{min}} minutes straight. Stand up, stretch, drink some water!"
+    "takeBreak": "You've been working for {{min}} minutes straight. Stand up, stretch, drink some water!",
+    "quest": "Quest done: {{name}} (+{{points}} points)",
+    "gift": "Your daily gift is ready! Click to open."
   },
   "changes": {
     "current": "Installed"
@@ -253,10 +255,222 @@
     "longFriends": {
       "name": "Old friends",
       "desc": "20 hours with your animals"
+    },
+    "adopter": {
+      "name": "Adopter",
+      "desc": "Adopt 10 animals"
+    },
+    "adopter2": {
+      "name": "Shelter hero",
+      "desc": "Adopt 25 animals"
+    },
+    "pair": {
+      "name": "A pair",
+      "desc": "2 animals at once"
+    },
+    "allSpecies": {
+      "name": "Met everyone",
+      "desc": "Adopt every species"
+    },
+    "snack": {
+      "name": "Snack time",
+      "desc": "Feed 10 times"
+    },
+    "gourmet": {
+      "name": "Gourmet",
+      "desc": "Feed 200 times"
+    },
+    "feast": {
+      "name": "Feast",
+      "desc": "Feed 1000 times"
+    },
+    "gentle": {
+      "name": "Gentle",
+      "desc": "Pet 10 times"
+    },
+    "cuddler": {
+      "name": "Cuddler",
+      "desc": "Pet 500 times"
+    },
+    "loveMachine": {
+      "name": "Love machine",
+      "desc": "Pet 2000 times"
+    },
+    "playtime": {
+      "name": "Playtime",
+      "desc": "Play 10 times"
+    },
+    "gamer": {
+      "name": "Game master",
+      "desc": "Play 150 times"
+    },
+    "champion": {
+      "name": "Champion",
+      "desc": "Play 500 times"
+    },
+    "focus5": {
+      "name": "Hard worker",
+      "desc": "Finish 5 focus rounds"
+    },
+    "focus100": {
+      "name": "Focus legend",
+      "desc": "Finish 100 focus rounds"
+    },
+    "tenHours": {
+      "name": "Ten hours",
+      "desc": "10 hours together"
+    },
+    "hundredHours": {
+      "name": "A hundred hours",
+      "desc": "100 hours together"
+    },
+    "hydrated2": {
+      "name": "Well watered",
+      "desc": "50 water reminders"
+    },
+    "hydrated3": {
+      "name": "Ocean",
+      "desc": "200 water reminders"
+    },
+    "stylist2": {
+      "name": "Fashion icon",
+      "desc": "Dress up or recolour 20 times"
+    },
+    "photographer": {
+      "name": "Click!",
+      "desc": "Take your first photo"
+    },
+    "photographer2": {
+      "name": "Photographer",
+      "desc": "Take 10 photos"
+    },
+    "photographer3": {
+      "name": "Album",
+      "desc": "Take 50 photos"
+    },
+    "streak3": {
+      "name": "Three days",
+      "desc": "Open the gift 3 days in a row"
+    },
+    "streak7": {
+      "name": "One week",
+      "desc": "Open the gift 7 days in a row"
+    },
+    "streak30": {
+      "name": "One month",
+      "desc": "Open the gift 30 days in a row"
+    },
+    "streak100": {
+      "name": "Loyal friend",
+      "desc": "Open the gift 100 days in a row"
+    },
+    "gifts7": {
+      "name": "Gift hunter",
+      "desc": "Open 7 daily gifts"
+    },
+    "gifts30": {
+      "name": "Gift collector",
+      "desc": "Open 30 daily gifts"
+    },
+    "quest1": {
+      "name": "First quest",
+      "desc": "Finish a daily quest"
+    },
+    "quest10": {
+      "name": "On duty",
+      "desc": "Finish 10 daily quests"
+    },
+    "quest50": {
+      "name": "Adventurer",
+      "desc": "Finish 50 daily quests"
+    },
+    "quest200": {
+      "name": "Legend",
+      "desc": "Finish 200 daily quests"
+    },
+    "chaser": {
+      "name": "Catch me",
+      "desc": "Animals chase the pointer 10 times"
+    },
+    "chaser2": {
+      "name": "Cat and mouse",
+      "desc": "Animals chase the pointer 100 times"
+    },
+    "tricks": {
+      "name": "Magician",
+      "desc": "See 5 tricks"
+    },
+    "tricks2": {
+      "name": "Circus",
+      "desc": "See 50 tricks"
+    },
+    "climber": {
+      "name": "Climber",
+      "desc": "An animal climbs a window"
+    },
+    "climber2": {
+      "name": "Summit",
+      "desc": "25 climbs"
+    },
+    "todo1": {
+      "name": "Done!",
+      "desc": "Finish a to-do"
+    },
+    "todo25": {
+      "name": "Organised",
+      "desc": "Finish 25 to-dos"
+    },
+    "todo100": {
+      "name": "Productive",
+      "desc": "Finish 100 to-dos"
+    },
+    "reminder1": {
+      "name": "Not forgotten",
+      "desc": "Your first reminder went off"
+    },
+    "reminder20": {
+      "name": "Calendar",
+      "desc": "20 reminders"
+    },
+    "dancer": {
+      "name": "Rhythm",
+      "desc": "Dance for 10 minutes"
+    },
+    "dancer2": {
+      "name": "Party",
+      "desc": "Dance for 2 hours"
+    },
+    "drop1": {
+      "name": "Bon appétit",
+      "desc": "Drop a file on an animal"
+    },
+    "drop25": {
+      "name": "Paper monster",
+      "desc": "Drop 25 files"
+    },
+    "shopper": {
+      "name": "Shopping",
+      "desc": "Buy something in the store"
+    },
+    "shopper2": {
+      "name": "Regular",
+      "desc": "Buy 5 things in the store"
+    },
+    "rich": {
+      "name": "Savings",
+      "desc": "Earn 1000 points in total"
+    },
+    "rich2": {
+      "name": "Rich",
+      "desc": "Earn 5000 points in total"
+    },
+    "rich3": {
+      "name": "Treasure",
+      "desc": "Earn 20000 points in total"
     }
   },
   "progress": {
-    "points": "{{count}} points",
+    "points": "+{{n}}",
     "buy": "Buy",
     "owned": "Owned",
     "free": "Free",
@@ -278,7 +492,15 @@
       "points": "Points",
       "achievements": "Achievements"
     },
-    "hours": "{{h}} h {{m}} min"
+    "hours": "{{h}} h {{m}} min",
+    "daily": "Daily quests",
+    "dailyHint": "3 new quests every day. Finish all for a +50 bonus.",
+    "bonus": "All done! +50 bonus",
+    "gift": "Daily gift",
+    "giftOpen": "Open the gift",
+    "giftDone": "Today's gift is opened. Come back tomorrow!",
+    "giftGot": "+{{points}} points! Day {{streak}} in a row.",
+    "streak": "{{n}} days in a row"
   },
   "gallery": {
     "take": "Take a photo",
@@ -316,5 +538,16 @@
     "todoPlaceholder": "e.g. Pay the bill",
     "holder": "Sign held by",
     "nobody": "Nobody"
+  },
+  "quests": {
+    "feed": "Feed {{n}} times",
+    "play": "Play {{n}} times",
+    "pet": "Pet {{n}} times",
+    "photo": "Take {{n}} photo",
+    "focus": "Finish {{n}} focus round",
+    "water": "{{n}} water reminders",
+    "chase": "Let them chase the pointer {{n}} times",
+    "customize": "Dress up or recolour an animal",
+    "todo": "Finish {{n}} to-dos"
   }
 }

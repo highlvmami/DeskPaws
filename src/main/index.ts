@@ -11,7 +11,7 @@ import { startWin32Service } from './win32/service';
 import { careAction, careTick, loadAnimals } from './animals';
 import { loadPrefs } from './prefs';
 import { setMusic, startSystemWatch, toggleFocus } from './system';
-import { loadProgress } from './progress';
+import { isGiftReady, loadProgress, track } from './progress';
 import { takePhoto } from './photos';
 import { registerIpc } from './ipc';
 import { createTray, destroyTray, trayNotice } from './tray';
@@ -160,19 +160,48 @@ async function start(): Promise<void> {
       app.quit();
     },
   });
-  loadProgress((id) => {
-    broadcastToOverlays('world:say', { icon: 'heart' });
-    trayNotice(t('notify.achievement', { name: t(`achievements.${id}.name`) }), () => {
+  loadProgress(
+    (id) => {
+      broadcastToOverlays('world:say', { icon: 'heart' });
+      trayNotice(t('notify.achievement', { name: t(`achievements.${id}.name`) }), () => {
+        showControlWindow();
+        getControlWindow()?.webContents.send('ui:navigate', { tab: 'achievements' });
+      });
+    },
+    (q) => {
+      broadcastToOverlays('world:say', { icon: 'party' });
+      trayNotice(
+        t('notify.quest', { name: t(`quests.${q.kind}`, { n: q.target }), points: q.reward }),
+        () => {
+          showControlWindow();
+          getControlWindow()?.webContents.send('ui:navigate', { tab: 'achievements' });
+        },
+      );
+    },
+  );
+  // Daily gift: a nudge once a day (at start, and when the date changes while running).
+  let giftNoticeDay = '';
+  const giftNudge = (): void => {
+    const day = new Date().toDateString();
+    if (!isGiftReady() || giftNoticeDay === day) return;
+    giftNoticeDay = day;
+    trayNotice(t('notify.gift'), () => {
       showControlWindow();
       getControlWindow()?.webContents.send('ui:navigate', { tab: 'achievements' });
     });
-  });
+  };
+  setTimeout(giftNudge, 20_000);
+  setInterval(giftNudge, 30 * 60_000).unref();
   await loadAnimals();
   setInterval(() => {
     const sleeping = new Set(
       allEntities().flatMap((d) => d.entities.filter((e) => e.state === 'sleep').map((e) => e.id)),
     );
     careTick(1, sleeping);
+    // A minute of music while the animals dance.
+    const st = appState.get();
+    if (st.system.music && st.prefs.music && !st.paused && st.animals.length)
+      track({ type: 'dance' });
   }, 60_000).unref();
   createAllOverlays();
   startSystemWatch({

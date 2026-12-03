@@ -174,7 +174,9 @@
     "focusDone": "Odak bitti! {{min}} dakika mola ver, su içmeyi unutma.",
     "breakDone": "Mola bitti, hazır olunca yeni bir odak başlat.",
     "achievement": "Başarım açıldı: {{name}} (+50 puan)",
-    "takeBreak": "{{min}} dakikadır aralıksız çalışıyorsun. Kalk, biraz gerin, su iç!"
+    "takeBreak": "{{min}} dakikadır aralıksız çalışıyorsun. Kalk, biraz gerin, su iç!",
+    "quest": "Görev tamam: {{name}} (+{{points}} puan)",
+    "gift": "Günlük hediyen hazır! Açmak için tıkla."
   },
   "changes": {
     "current": "Kurulu sürüm"
@@ -253,10 +255,222 @@
     "longFriends": {
       "name": "Eski dostlar",
       "desc": "Hayvanlarla 20 saat"
+    },
+    "adopter": {
+      "name": "Sahiplenici",
+      "desc": "10 hayvan sahiplen"
+    },
+    "adopter2": {
+      "name": "Barınak kahramanı",
+      "desc": "25 hayvan sahiplen"
+    },
+    "pair": {
+      "name": "İkili",
+      "desc": "Aynı anda 2 hayvan"
+    },
+    "allSpecies": {
+      "name": "Herkesle tanıştım",
+      "desc": "Bütün türleri sahiplen"
+    },
+    "snack": {
+      "name": "Atıştırmalık",
+      "desc": "10 kez besle"
+    },
+    "gourmet": {
+      "name": "Gurme",
+      "desc": "200 kez besle"
+    },
+    "feast": {
+      "name": "Ziyafet",
+      "desc": "1000 kez besle"
+    },
+    "gentle": {
+      "name": "Şefkatli",
+      "desc": "10 kez sev"
+    },
+    "cuddler": {
+      "name": "Sarılgan",
+      "desc": "500 kez sev"
+    },
+    "loveMachine": {
+      "name": "Sevgi makinesi",
+      "desc": "2000 kez sev"
+    },
+    "playtime": {
+      "name": "Oyun vakti",
+      "desc": "10 kez oyna"
+    },
+    "gamer": {
+      "name": "Oyun ustası",
+      "desc": "150 kez oyna"
+    },
+    "champion": {
+      "name": "Şampiyon",
+      "desc": "500 kez oyna"
+    },
+    "focus5": {
+      "name": "Çalışkan",
+      "desc": "5 odak turu bitir"
+    },
+    "focus100": {
+      "name": "Odak efsanesi",
+      "desc": "100 odak turu bitir"
+    },
+    "tenHours": {
+      "name": "On saat",
+      "desc": "10 saat birlikte"
+    },
+    "hundredHours": {
+      "name": "Yüz saat",
+      "desc": "100 saat birlikte"
+    },
+    "hydrated2": {
+      "name": "Bol su",
+      "desc": "50 su hatırlatıcısı"
+    },
+    "hydrated3": {
+      "name": "Okyanus",
+      "desc": "200 su hatırlatıcısı"
+    },
+    "stylist2": {
+      "name": "Moda ikonu",
+      "desc": "20 kez süsle ya da boya"
+    },
+    "photographer": {
+      "name": "Klik!",
+      "desc": "İlk fotoğrafını çek"
+    },
+    "photographer2": {
+      "name": "Fotoğrafçı",
+      "desc": "10 fotoğraf çek"
+    },
+    "photographer3": {
+      "name": "Albüm",
+      "desc": "50 fotoğraf çek"
+    },
+    "streak3": {
+      "name": "Üç gün",
+      "desc": "3 gün üst üste hediye aç"
+    },
+    "streak7": {
+      "name": "Bir hafta",
+      "desc": "7 gün üst üste hediye aç"
+    },
+    "streak30": {
+      "name": "Bir ay",
+      "desc": "30 gün üst üste hediye aç"
+    },
+    "streak100": {
+      "name": "Sadık dost",
+      "desc": "100 gün üst üste hediye aç"
+    },
+    "gifts7": {
+      "name": "Hediye avcısı",
+      "desc": "7 günlük hediye aç"
+    },
+    "gifts30": {
+      "name": "Hediye koleksiyoncusu",
+      "desc": "30 günlük hediye aç"
+    },
+    "quest1": {
+      "name": "İlk görev",
+      "desc": "Bir günlük görevi bitir"
+    },
+    "quest10": {
+      "name": "Görevli",
+      "desc": "10 günlük görev bitir"
+    },
+    "quest50": {
+      "name": "Maceracı",
+      "desc": "50 günlük görev bitir"
+    },
+    "quest200": {
+      "name": "Efsane",
+      "desc": "200 günlük görev bitir"
+    },
+    "chaser": {
+      "name": "Kovala beni",
+      "desc": "Hayvanlar imleci 10 kez kovalasın"
+    },
+    "chaser2": {
+      "name": "Kedi fare",
+      "desc": "Hayvanlar imleci 100 kez kovalasın"
+    },
+    "tricks": {
+      "name": "Sihirbaz",
+      "desc": "5 numara gör"
+    },
+    "tricks2": {
+      "name": "Sirk",
+      "desc": "50 numara gör"
+    },
+    "climber": {
+      "name": "Dağcı",
+      "desc": "Bir hayvan pencereye tırmansın"
+    },
+    "climber2": {
+      "name": "Zirve",
+      "desc": "25 tırmanış"
+    },
+    "todo1": {
+      "name": "İş bitti",
+      "desc": "Bir yapılacak işi tamamla"
+    },
+    "todo25": {
+      "name": "Düzenli",
+      "desc": "25 yapılacak işi tamamla"
+    },
+    "todo100": {
+      "name": "Verimli",
+      "desc": "100 yapılacak işi tamamla"
+    },
+    "reminder1": {
+      "name": "Unutmadım",
+      "desc": "İlk hatırlatıcı çaldı"
+    },
+    "reminder20": {
+      "name": "Takvim",
+      "desc": "20 hatırlatıcı"
+    },
+    "dancer": {
+      "name": "Ritim",
+      "desc": "10 dakika dans"
+    },
+    "dancer2": {
+      "name": "Parti",
+      "desc": "2 saat dans"
+    },
+    "drop1": {
+      "name": "Afiyet olsun",
+      "desc": "Bir hayvana dosya bırak"
+    },
+    "drop25": {
+      "name": "Kâğıt canavarı",
+      "desc": "25 dosya bırak"
+    },
+    "shopper": {
+      "name": "Alışveriş",
+      "desc": "Mağazadan bir şey al"
+    },
+    "shopper2": {
+      "name": "Müşteri",
+      "desc": "Mağazadan 5 şey al"
+    },
+    "rich": {
+      "name": "Birikim",
+      "desc": "Toplam 1000 puan kazan"
+    },
+    "rich2": {
+      "name": "Zengin",
+      "desc": "Toplam 5000 puan kazan"
+    },
+    "rich3": {
+      "name": "Hazine",
+      "desc": "Toplam 20000 puan kazan"
     }
   },
   "progress": {
-    "points": "{{count}} puan",
+    "points": "+{{n}}",
     "buy": "Satın al",
     "owned": "Sende var",
     "free": "Bedava",
@@ -278,7 +492,15 @@
       "points": "Puan",
       "achievements": "Başarım"
     },
-    "hours": "{{h}} sa {{m}} dk"
+    "hours": "{{h}} sa {{m}} dk",
+    "daily": "Günlük görevler",
+    "dailyHint": "Her gün 3 yeni görev. Hepsini bitirince +50 bonus.",
+    "bonus": "Hepsi bitti! +50 bonus",
+    "gift": "Günlük hediye",
+    "giftOpen": "Hediyeyi aç",
+    "giftDone": "Bugünün hediyesi açıldı. Yarın yine gel!",
+    "giftGot": "+{{points}} puan! {{streak}}. gün üst üste.",
+    "streak": "{{n}} gün üst üste"
   },
   "gallery": {
     "take": "Fotoğraf çek",
@@ -316,5 +538,16 @@
     "todoPlaceholder": "Örneğin: Faturayı öde",
     "holder": "Tabelayı tutan",
     "nobody": "Kimse"
+  },
+  "quests": {
+    "feed": "{{n}} kez besle",
+    "play": "{{n}} kez oyna",
+    "pet": "{{n}} kez sev",
+    "photo": "{{n}} fotoğraf çek",
+    "focus": "{{n}} odak turu bitir",
+    "water": "{{n}} su hatırlatıcısı",
+    "chase": "Hayvanlara imleci {{n}} kez kovalat",
+    "customize": "Bir hayvanı süsle ya da boya",
+    "todo": "{{n}} yapılacak işi bitir"
   }
 }

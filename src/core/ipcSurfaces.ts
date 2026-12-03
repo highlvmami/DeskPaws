@@ -22,6 +22,8 @@ export const SURFACES = {
       'focus:toggle',
       'shop:buy',
       'notes:set',
+      'gift:open',
+      'card:save',
       'photo:take',
       'photos:list',
       'photos:delete',
@@ -56,6 +58,7 @@ export const SURFACES = {
       'care:petted',
       'photo:data',
       'animal:cross',
+      'progress:fun',
     ],
     events: [
       'app:state',
