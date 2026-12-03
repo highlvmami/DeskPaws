@@ -75,6 +75,8 @@ export interface FunWorld {
   pointer: { x: number; y: number; at: number };
   typing: 0 | 1 | 2;
   say(a: FunActor, icon: BubbleIcon, seconds?: number): void;
+  /** Counts a fun moment toward quests and achievements. */
+  count(kind: 'chase' | 'trick' | 'climb' | 'drop'): void;
 }
 
 const CHASERS = new Set(['cat', 'dog', 'fox', 'dragon', 'panda', 'penguin', 'bear', 'raccoon']);
@@ -135,9 +137,11 @@ function chaseStep(a: FunActor, dt: number, w: FunWorld): void {
     if (CHASERS.has(sp) && dist < 260 && !w.quiet) {
       f.chase = w.rng.range(3, 6);
       emote(a, 'exclaim', w.time, 1);
+      w.count('chase');
     } else if (FLEERS.has(sp) && dist < 110) {
       f.chase = -1.4;
       emote(a, 'exclaim', w.time, 1);
+      w.count('chase');
     } else return;
   }
   if (f.chase < 0) {
@@ -168,6 +172,7 @@ function trickStep(a: FunActor, dt: number, w: FunWorld): void {
   if (f.trickWait > 0 || !p.body.standingOn || !CALM.has(p.mode) || f.chase !== 0) return;
   f.trickWait = w.rng.range(25, 55);
   const sp = a.spec.species;
+  if (sp === 'dragon' || sp === 'penguin' || sp === 'ghost') w.count('trick');
   if (sp === 'dragon') {
     if (command(p, 'look', 1.3)) f.fire = 1;
   } else if (sp === 'penguin') {
@@ -248,6 +253,7 @@ function climbStep(a: FunActor, dt: number, w: FunWorld): boolean {
     b.standingOn = q.id;
     b.apexY = b.y;
     a.fun.climb = null;
+    w.count('climb');
     p.mode = 'idle';
     p.timer = w.rng.range(0.6, 1.5);
     p.modeTime = 0;

@@ -201,7 +201,15 @@
     "crown": "Taç",
     "flower": "Çiçek",
     "glasses": "Gözlük",
-    "santa": "Noel şapkası"
+    "santa": "Noel şapkası",
+    "party": "Parti şapkası",
+    "cap": "Kep",
+    "headphones": "Kulaklık",
+    "bowtie": "Papyon",
+    "scarf": "Atkı",
+    "halo": "Hale",
+    "witch": "Cadı şapkası",
+    "pirate": "Korsan şapkası"
   },
   "achievements": {
     "firstFriend": {

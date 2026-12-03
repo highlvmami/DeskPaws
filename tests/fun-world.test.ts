@@ -29,6 +29,7 @@ function setup(species: string, rng: Rng, extra: Platform[] = []) {
     pointer: { x: -999, y: -999, at: -99 },
     typing: 0,
     say: () => undefined,
+    count: () => undefined,
   };
   const step = (n: number): void => {
     for (let i = 0; i < n; i++) {

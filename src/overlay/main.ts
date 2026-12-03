@@ -189,6 +189,7 @@ const fw: FunWorld = {
   pointer,
   typing: 0,
   say: (a, icon, seconds) => say(a as Actor, icon, seconds),
+  count: (kind) => bridge.send('progress:fun', { kind }),
 };
 function syncFunWorld(): void {
   fw.time = animTime;

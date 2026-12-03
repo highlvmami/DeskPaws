@@ -101,6 +101,14 @@ export const SHOP: { item: Exclude<Accessory, 'none'>; price: number; season?: n
   { item: 'glasses', price: 90 },
   { item: 'crown', price: 250 },
   { item: 'santa', price: 40, season: [11, 0] },
+  { item: 'party', price: 80 },
+  { item: 'cap', price: 70 },
+  { item: 'bowtie', price: 100 },
+  { item: 'scarf', price: 120 },
+  { item: 'headphones', price: 150 },
+  { item: 'pirate', price: 200 },
+  { item: 'witch', price: 60, season: [9] },
+  { item: 'halo', price: 400 },
 ];
 
 export function priceOf(item: Accessory, month = new Date().getMonth()): number {

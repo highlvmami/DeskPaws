@@ -201,7 +201,15 @@
     "crown": "Crown",
     "flower": "Flower",
     "glasses": "Glasses",
-    "santa": "Santa hat"
+    "santa": "Santa hat",
+    "party": "Party hat",
+    "cap": "Cap",
+    "headphones": "Headphones",
+    "bowtie": "Bow tie",
+    "scarf": "Scarf",
+    "halo": "Halo",
+    "witch": "Witch hat",
+    "pirate": "Pirate hat"
   },
   "achievements": {
     "firstFriend": {

@@ -889,3 +889,35 @@ kbd {
   text-decoration: line-through;
   opacity: 0.6;
 }
+
+/* Daily quests + gift (Achievements tab) */
+.daily {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.daily-quests,
+.daily-gift {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: var(--px) solid var(--line);
+  background: var(--panel-2);
+}
+.daily-quests {
+  flex: 2 1 280px;
+}
+.daily-gift {
+  flex: 1 1 160px;
+  align-items: flex-start;
+}
+.quest {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.quest.done .quest-name {
+  color: #5fe08a;
+}
