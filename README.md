@@ -55,7 +55,7 @@ pencereyi sürüklersen onlar da birlikte gider.
 - 🏠 **Masaüstünde yaşar.** Şeffaf bir katmanda gezer; hayvanın dışındaki her yer tıklanabilir kalır, masaüstün aynen çalışır.
 - 🪟 **Yükseklik algısı.** Zemin görev çubuğunun üstü; ikonlar ve pencere üst kenarları platform olur. Düşünce yükseklik kadar sevimli bir iniş yapar (asla zarar görmez).
 - 🧸 **Sürükle, fırlat, sev.** Tut-bırak, fırlatma, tıklayınca türe özel tepki.
-- 🍙 **Bakım.** Açlık, mutluluk ve enerji; besle, oyna, uyut. Aksesuar ve renk özelleştirme.
+- 🍙 **Bakım.** Açlık, mutluluk ve enerji; besle, oyna, uyut. Aksesuar ve renk özelleştirme. Bir dosyayı hayvanın üstüne sürüklersen "yer" (dosyaya dokunulmaz).
 - 🍅 **Odak modu.** Pomodoro süresince hayvanlar sessizce uyur, mola gelince haber verir.
 - 🌙 **Bilgisayarı fark eder.** Gece uyur, pil azalınca yorulur, müzik çalınca dans eder, bildirim gelince köşeye bakar (isteğe bağlı).
 - 🐾 **Canlı küçük dünya.** İmleci kovalar, pencerelere tırmanır, saat başı selam verir, özel günleri kutlar, monitörler arasında gezer.
@@ -63,18 +63,24 @@ pencereyi sürüklersen onlar da birlikte gider.
 - 🌍 **Dört dil.** Türkçe, İngilizce, Almanca ve İspanyolca.
 - 🎯 **Günlük görevler ve hediye.** Her gün 3 görev, seriyle büyüyen günlük hediye, 65 başarım ve mağazada 14 aksesuar.
 - 🪪 **Profil kartı.** Her hayvanın karakteri, en sevdiği yemeği ve birlikte geçen günleri; paylaşılabilir kart resmi.
-- ☁️ **Hesap ve bulut yedek.** E-posta ve şifreyle giriş yap; hayvanların, puanların ve notların buluta yedeklenir.
+- ☁️ **Hesap ve bulut yedek.** E-posta ve şifreyle giriş yap; hayvanların, puanların ve notların buluta yedeklenir, başka bilgisayarda geri yüklenir.
+- 🌐 **Online paket galerisi.** Başkalarının paylaştığı hayvanları indir, beğen, kendi paketini paylaş.
 - 🎛️ **Hızlı menü.** Sağ alt köşede, üstüne gelene kadar neredeyse görünmeyen küçük dikey menü.
 - 🔒 **Gizlilik önce.** Telemetri yok; ses, bildirim içeriği, ekran ve dosyaların hiçbir yere kaydedilmez. Hayvanın üstüne sürüklediğin dosyaya dokunulmaz.
 
 ## 🖼️ Ekran görüntüleri
 
-| Kontrol paneli (koyu)                                                                        | Kontrol paneli (açık)                                                        |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| <img src="docs/images/control-dark.png" alt="Koyu temalı kontrol paneli ve renkli loglar" /> | <img src="docs/images/control-light.png" alt="Açık temalı kontrol paneli" /> |
+| Günlük görevler ve başarımlar (koyu)                                                                      | Mağaza ve hayvan profili (açık)                                                              |
+| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| <img src="docs/images/control-dark.png" alt="Koyu temada günlük görevler, günlük hediye ve başarımlar" /> | <img src="docs/images/control-light.png" alt="Açık temada mağaza ve bir hayvanın profili" /> |
 
-Solda ekrandaki hayvanların canlı kartları, sağda sekmeler: Ayarlar, renkli canlı **Loglar**,
-Hayvan Paketleri, Mağaza, Başarımlar, Galeri, İstatistikler ve Hakkında.
+Solda ekrandaki hayvanların canlı kartları, sağda sekmeler: Loglar, Notlar, Hayvan Paketleri, Mağaza,
+Başarımlar, Galeri, İstatistikler, Sürüm Notları, Hakkında ve Ayarlar.
+
+<p align="center">
+  <img src="docs/images/card.png" alt="Paylaşılabilir hayvan kartı: adı, türü, karakteri, birlikte geçen günler ve en sevdiği yemek" width="60%" />
+  <br /><sub>Profil → <b>Kartı paylaş</b>: hayvanının kartı Resimler/DeskPaws klasörüne kaydedilir ve panoya kopyalanır.</sub>
+</p>
 
 ## 🎛️ Hızlı menü
 
@@ -122,7 +128,12 @@ düğmesi çıkar. Kontrol GitHub'a tek bir istek atar, senin hakkında hiçbir 
 - [x] Aşama 8 — Pil, CPU, gece modu, Pomodoro (odak modu), su hatırlatıcı · müziğe ve bildirimlere tepki sonra
 - [x] Aşama 9 — 🐰 tavşan, 🦊 tilki, 🐼 panda, 👻 hayalet, 🐢 kaplumbağa, mevsimlik süsler, hava efektleri (kar, yağmur, yaprak) · 🐧 🐉 🦎 sonra
 - [x] Aşama 10 — Açılışta başlatma, otomatik güncelleme · Microsoft Store sonra
-- [x] Aşama 11–13 — Puanlar, başarımlar, mağaza, istatistikler, fotoğraf modu, galeri · bulut yedek ve web sitesi sonra
+- [x] Aşama 11–13 — Puanlar, başarımlar, mağaza, istatistikler, fotoğraf modu, galeri
+- [x] v0.8 — 🐧 penguen, 🦎 kertenkele, 🐉 ejderha, müziğe dans, bildirime tepki, Hayvan Paketleri, isim verme
+- [x] v0.9 — İmleç kovalama, numaralar, pencereye tırmanma, saat başı selam, özel günler, gökyüzü, Notlar, monitörler arası gezinme
+- [x] v0.10 — 🐻 🦝 🐔 🦆 🦉 🐸, günlük görevler ve hediye, 65 başarım, profil ve paylaşılabilir kart, hesap ve bulut yedek, online galeri
+- [x] v0.11 — 🐴 🦄 🦔 🐙 🐜, takvim hatırlatması, galeride beğeni, Almanca ve İspanyolca
+- [ ] Microsoft Store, dijital imza, web sitesi
 
 ## 🛠️ Geliştirme
 
@@ -136,8 +147,9 @@ npm run check      # typecheck + lint + test
 npm run build      # uygulama klasörü (win-unpacked) + portable exe → release/
 ```
 
-**Yeni sürüm yayınlamak:** `package.json` içindeki sürümü artır, sonra `git tag v0.2.2 && git push --tags`.
-GitHub Actions kurulum ve portable exe'yi derleyip otomatik olarak Releases sayfasına koyar.
+**Yeni sürüm yayınlamak:** `package.json` içindeki sürümü artır, `src/ui/releaseNotes.ts`'e notları ekle, sonra
+GitHub'da **Actions → Release → Run workflow** de (ya da `v*` etiketi it). Kurulum, uygulama paketi ve portable exe
+derlenip otomatik olarak Releases sayfasına konur.
 
 Mimari ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
@@ -145,19 +157,21 @@ Mimari ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 Her hayvan `packs/<id>/` altında bir **paket** klasörüdür, kod yok, sadece veri:
 
-- `manifest.json`: ad (TR/EN), çarpışma kutusu, hızlar, zıplama yüksekliği, ayak üstüne düşme,
+- `manifest.json`: ad (TR/EN; diğer dillerde İngilizce gösterilir), çarpışma kutusu, hızlar, zıplama yüksekliği, ayak üstüne düşme,
   davranış ağırlıkları ve renk varyantları (her varyant bir palet).
 - `sprites.json`: 32×32 kareler (palet harfleriyle yazılmış satırlar, `"."` şeffaf) ve animasyonlar
   (`idle`, `walk`, `run`, `sit`, `sleep`, `groom`, `look`, `jump`, `fall`, `land`, `climb`, `pounce`,
   `stretch`, `dizzy`, `held`, `eat`). Sadece `idle`, `walk`, `fall` ve `held` zorunlu; eksikler benzerine düşer.
 
-Paketler açılışta doğrulanır; hatalı bir paket loglara yazılır ve atlanır. Kedinin kareleri
-`npm run gen:cat` ile [scripts/gen-cat.mjs](scripts/gen-cat.mjs) içinden üretilir.
+Paketler açılışta doğrulanır; hatalı bir paket loglara yazılır ve atlanır. Hazır hayvanların kareleri
+`npm run gen:animals` ile [scripts/gen-animals.mjs](scripts/gen-animals.mjs) içinden üretilir. Kendi paketini
+**Hayvan Paketleri → Online galeri**de herkesle paylaşabilirsin.
 
 ## 🔒 Gizlilik
 
-Telemetri yok. Loglar yalnızca kendi diskinde durur. Bulut ve paylaşım isteğe bağlıdır ve varsayılan
-olarak kapalıdır. Ayrıntılar: [PRIVACY.md](PRIVACY.md)
+Telemetri yok. Loglar yalnızca kendi diskinde durur. Hesap, bulut yedek, galeri ve takvim isteğe bağlıdır ve
+varsayılan olarak kapalıdır. Giriş yaparsan yalnızca hayvanların, puanların, notların ve ayarların yedeklenir;
+ekranın, dosyaların ya da uygulamaların hakkında hiçbir şey gönderilmez. Ayrıntılar: [PRIVACY.md](PRIVACY.md)
 
 ---
 
