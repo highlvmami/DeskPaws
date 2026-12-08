@@ -218,6 +218,8 @@ export interface EventPayloads {
   'world:entities': DisplayEntities[];
   /** Walkable surfaces (icons, window tops) on this overlay's monitor, local DIP. */
   'world:platforms': Platform[];
+  /** Cursor position in the overlay's local DIP coordinates (hover fallback). */
+  'overlay:cursor': { x: number; y: number };
   /** Every animal shows this bubble (water reminder, focus break…). */
   'world:say': { icon: 'water' | 'coffee' | 'heart' | 'party' };
   /** A Windows notification popped up (nothing about it is known or sent). */

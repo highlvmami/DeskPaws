@@ -30,6 +30,7 @@ import {
   broadcastToOverlays,
   createAllOverlays,
   destroyAllOverlays,
+  startCursorWatch,
 } from './windows/overlays';
 
 // ---- Must happen before ready -------------------------------------------------------------
@@ -206,6 +207,7 @@ async function start(): Promise<void> {
       track({ type: 'dance' });
   }, 60_000).unref();
   createAllOverlays();
+  startCursorWatch();
   startSystemWatch({
     say: (icon) => broadcastToOverlays('world:say', { icon }),
     notice: (text) => trayNotice(text, () => showControlWindow()),

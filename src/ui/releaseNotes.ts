@@ -8,6 +8,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.2',
+    date: '2026-12-08',
+    tr: ['Hayvanların bazen tutulup sürüklenememesi düzeltildi.'],
+    en: ['Fixed animals sometimes not being grabbable or draggable.'],
+  },
+  {
     version: '0.11.1',
     date: '2026-12-03',
     tr: ['Bir pencereyi sürüklerken üstündeki hayvan artık pencereyle birlikte anında gidiyor.'],

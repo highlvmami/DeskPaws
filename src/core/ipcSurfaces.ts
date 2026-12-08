@@ -76,6 +76,7 @@ export const SURFACES = {
       'app:state',
       'overlay:display',
       'world:platforms',
+      'overlay:cursor',
       'world:say',
       'world:notice',
       'world:reminder',

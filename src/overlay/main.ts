@@ -813,6 +813,15 @@ document.addEventListener('mouseleave', () => {
   if (!dragging) setInteractive(false);
 });
 
+// Hover fallback from the main process (works even if forwarded mouse moves stop arriving).
+bridge.on('overlay:cursor', ({ x, y }) => {
+  if (dragging) return;
+  pointer.x = x;
+  pointer.y = y;
+  pointer.at = animTime;
+  setInteractive(!!hitTest(x, y));
+});
+
 // ---- Entity snapshot for the control window (2 Hz, tiny payload) ---------------------------
 setInterval(() => {
   bridge.send('world:entities', {

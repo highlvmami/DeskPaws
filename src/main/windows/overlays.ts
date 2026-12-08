@@ -145,3 +145,24 @@ export function sendPerOverlay<T>(channel: string, build: (d: OverlayDisplay) =>
     if (!win.isDestroyed()) win.webContents.send(channel, build(display));
   }
 }
+
+/**
+ * Hover fallback: Windows can silently drop the mouse hook that forwards moves to click-through
+ * windows (e.g. after the system was busy), and then animals could no longer be grabbed. The
+ * main process watches the cursor itself and tells the overlay under it where it is.
+ */
+let lastCursor = '';
+export function startCursorWatch(): void {
+  setInterval(() => {
+    const pt = screen.getCursorScreenPoint();
+    const key = `${pt.x},${pt.y}`;
+    if (key === lastCursor) return;
+    lastCursor = key;
+    for (const { win, display } of overlays.values()) {
+      const b = display.bounds;
+      if (pt.x < b.x || pt.y < b.y || pt.x >= b.x + b.width || pt.y >= b.y + b.height) continue;
+      if (!win.isDestroyed())
+        win.webContents.send('overlay:cursor', { x: pt.x - b.x, y: pt.y - b.y });
+    }
+  }, 33).unref();
+}
