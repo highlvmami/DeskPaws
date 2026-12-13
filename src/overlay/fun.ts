@@ -31,6 +31,10 @@ export interface FunState {
   alpha: number;
   vanish: 0 | 1 | 2;
   climb: { platformId: string; top: number } | null;
+  /** Seconds until the animal next goes looking for a window side to climb. */
+  climbWait: number;
+  /** Walking towards a window side to climb it: the side's x and seconds left to get there. */
+  seek: { edge: number; left: number } | null;
   /** Peeking from behind a window top: how far it sank (0..1) and seconds left. */
   hide: { edge: number; depth: number; left: number } | null;
   pokes: number[];
@@ -50,6 +54,8 @@ export const newFun = (rng: Rng): FunState => ({
   alpha: 1,
   vanish: 0,
   climb: null,
+  climbWait: rng.range(8, 20),
+  seek: null,
   hide: null,
   pokes: [],
   emote: null,
@@ -114,7 +120,19 @@ export function funStep(a: FunActor, dt: number, w: FunWorld): void {
   if (w.quiet) return;
   trickStep(a, dt, w);
   typingStep(a, dt, w);
-  if (w.prefs.climb && b.standingOn && p.mode === 'walk' && f.chase === 0) {
+  if (!w.prefs.climb || f.chase !== 0) {
+    f.seek = null;
+    return;
+  }
+  if (f.seek) seekStep(a, dt, w);
+  else if (b.standingOn && CALM.has(p.mode)) {
+    f.climbWait -= dt;
+    if (f.climbWait <= 0) {
+      f.climbWait = w.rng.range(15, 35);
+      startSeek(a, w);
+    }
+  }
+  if (b.standingOn && p.mode === 'walk' && !f.seek) {
     if (w.rng.chance(dt * 0.5)) startClimb(a, w);
     else if (b.standingOn !== GROUND_ID && w.rng.chance(dt * 0.05)) startHide(a, w);
   }
@@ -206,16 +224,57 @@ function ghostStep(a: FunActor, dt: number, w: FunWorld): void {
 }
 
 // ---- Climbing a window's side ----------------------------------------------------------------
+/** A window side the animal could climb from where it stands (its top is high enough above). */
+function climbable(q: Platform, p: FunActor['pet']): boolean {
+  if (q.kind !== 'window' || q.bottom === undefined || q.ox === undefined || !q.ow) return false;
+  const b = p.body;
+  const up = b.y - q.y;
+  // The side has to come down to about where the animal stands (a short hop is fine).
+  return up >= p.tuning.jumpHeight * 0.9 && q.bottom >= b.y - p.tuning.jumpHeight * 0.8;
+}
+
+/** Picks a visible window side nearby and walks over to it. */
+function startSeek(a: FunActor, w: FunWorld): void {
+  const p = a.pet;
+  const b = p.body;
+  const options: number[] = [];
+  for (const q of w.platforms) {
+    if (!climbable(q, p)) continue;
+    for (const edge of [q.ox!, q.ox! + q.ow!]) {
+      const visible = edge === q.ox ? q.x1 <= edge + 2 : q.x2 >= edge - 2;
+      const dist = Math.abs(edge - b.x);
+      if (visible && dist > b.width && dist < 600) options.push(edge);
+    }
+  }
+  if (!options.length) return;
+  const edge = options[w.rng.int(0, options.length - 1)]!;
+  if (command(p, 'walk', 12, edge)) a.fun.seek = { edge, left: 12 };
+}
+
+function seekStep(a: FunActor, dt: number, w: FunWorld): void {
+  const s = a.fun.seek!;
+  const p = a.pet;
+  const b = p.body;
+  s.left -= dt;
+  const gap = (s.edge - b.x) * p.facing;
+  if (p.mode !== 'walk' || !b.standingOn || s.left <= 0 || gap < 0) {
+    a.fun.seek = null;
+    return;
+  }
+  if (gap < b.width * 0.9) {
+    a.fun.seek = null;
+    startClimb(a, w);
+  }
+}
+
 function startClimb(a: FunActor, w: FunWorld): void {
   const p = a.pet;
   const b = p.body;
   for (const q of w.platforms) {
-    if (q.kind !== 'window' || q.bottom === undefined || q.ox === undefined || !q.ow) continue;
-    const up = b.y - q.y;
-    if (up < p.tuning.jumpHeight * 0.9 || q.bottom < b.y - 4) continue;
-    const edge = p.facing === 1 ? q.ox : q.ox + q.ow;
+    if (!climbable(q, p)) continue;
+    const edge = p.facing === 1 ? q.ox! : q.ox! + q.ow!;
     const gap = (edge - b.x) * p.facing;
-    if (gap < b.width * 0.2 || gap > b.width * 0.9) continue;
+    if (gap < b.width * 0.05 || gap > b.width * 0.9) continue;
     // The edge must be visible (not under another window).
     if (p.facing === 1 ? q.x1 > edge + 2 : q.x2 < edge - 2) continue;
     if (!command(p, 'climb', 99)) return;

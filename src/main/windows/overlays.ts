@@ -111,6 +111,9 @@ export function setOverlayInteractive(webContentsId: number, interactive: boolea
   const id = byWebContents.get(webContentsId);
   const rec = id === undefined ? undefined : overlays.get(id);
   if (!rec) return;
+  // Another top-most window (a game, a video player, explorer restarting) can push the overlay
+  // down: put it back on top before the user tries to grab an animal.
+  if (interactive) rec.win.setAlwaysOnTop(true, 'screen-saver');
   if (interactive) rec.win.setIgnoreMouseEvents(false);
   else rec.win.setIgnoreMouseEvents(true, { forward: true });
 }

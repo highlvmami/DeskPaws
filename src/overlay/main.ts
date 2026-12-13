@@ -95,6 +95,8 @@ const rng = createRng((Date.now() ^ 0x5eed) >>> 0);
 
 // Drag state
 let dragging = false;
+/** Last pointermove seen during a drag (to notice a release that never arrived). */
+let dragMoveAt = 0;
 let dragMoved = false;
 let samples: PointerSample[] = [];
 
@@ -735,8 +737,8 @@ function applyPaused(p: boolean): void {
 }
 
 // ---- Click-through hit-testing + drag & throw ----------------------------------------------
-function setInteractive(on: boolean): void {
-  if (on === interactive) return;
+function setInteractive(on: boolean, force = false): void {
+  if (on === interactive && !force) return;
   interactive = on;
   bridge.send('overlay:set-interactive', { interactive: on });
 }
@@ -761,6 +763,7 @@ function hitTest(clientX: number, clientY: number): Actor | null {
 window.addEventListener('pointermove', (e) => {
   const pet = grabbed?.pet;
   if (dragging && pet) {
+    dragMoveAt = performance.now();
     samples.push({ x: e.clientX, y: e.clientY, t: performance.now() });
     if (samples.length > 12) samples.shift();
     if (!dragMoved && Math.hypot(e.clientX - samples[0]!.x, e.clientY - samples[0]!.y) > 4) {
@@ -785,6 +788,7 @@ window.addEventListener('pointerdown', (e) => {
   actors = [...actors.filter((a) => a !== hit), hit];
   dragging = true;
   dragMoved = false;
+  dragMoveAt = performance.now();
   samples = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
   canvas.setPointerCapture(e.pointerId);
 });
@@ -813,13 +817,33 @@ document.addEventListener('mouseleave', () => {
   if (!dragging) setInteractive(false);
 });
 
+// If Windows swallows the button release (pointer captured elsewhere, focus change, a window
+// popping up), the drag must not stay stuck: that left animals unclickable until a restart.
+function endStuckDrag(): void {
+  if (!dragging) return;
+  dragging = false;
+  const pet = grabbed?.pet;
+  if (pet && pet.mode === 'held') release(pet, 0, 0);
+  setInteractive(false, true);
+}
+window.addEventListener('pointercancel', endStuckDrag);
+canvas.addEventListener('lostpointercapture', endStuckDrag);
+window.addEventListener('blur', endStuckDrag);
+
 // Hover fallback from the main process (works even if forwarded mouse moves stop arriving).
+let lastForce = 0;
 bridge.on('overlay:cursor', ({ x, y }) => {
+  // The cursor keeps moving but the drag hears nothing: its release was lost, so end it.
+  if (dragging && performance.now() - dragMoveAt > 1500) endStuckDrag();
   if (dragging) return;
   pointer.x = x;
   pointer.y = y;
   pointer.at = animTime;
-  setInteractive(!!hitTest(x, y));
+  // Re-send now and then so the window's click-through state can never drift out of step.
+  const now = performance.now();
+  const force = now - lastForce > 500;
+  if (force) lastForce = now;
+  setInteractive(!!hitTest(x, y), force);
 });
 
 // ---- Entity snapshot for the control window (2 Hz, tiny payload) ---------------------------
