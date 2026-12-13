@@ -106,6 +106,8 @@
     "water": "Trink-Erinnerung",
     "waterOff": "Aus",
     "waterEvery": "{{min}} Min.",
+    "sounds": "Soundeffekte",
+    "soundsHint": "Die Tiere machen kleine Geräusche beim Streicheln, Springen, Fressen und bei Erinnerungen. Sie sind kurz und leise.",
     "batterySaver": "Akkusparmodus",
     "batterySaverHint": "Im Akkubetrieb werden weniger Bilder gezeichnet und die Tiere werden ruhiger.",
     "nightMode": "Nachtmodus (müde 23:00–07:00)",

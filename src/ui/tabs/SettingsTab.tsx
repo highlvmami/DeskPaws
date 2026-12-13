@@ -273,6 +273,12 @@ export function SettingsTab() {
         onChange={(v) => set({ quietWhenBusy: v })}
       />
       <Toggle
+        label={t('settings.sounds')}
+        checked={prefs.sounds}
+        onChange={(v) => set({ sounds: v })}
+        hint={t('settings.soundsHint')}
+      />
+      <Toggle
         label={t('settings.batterySaver')}
         checked={prefs.batterySaver}
         onChange={(v) => set({ batterySaver: v })}

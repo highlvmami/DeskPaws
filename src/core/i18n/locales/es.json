@@ -106,6 +106,8 @@
     "water": "Recordatorio de agua",
     "waterOff": "Desactivado",
     "waterEvery": "{{min}} min",
+    "sounds": "Efectos de sonido",
+    "soundsHint": "Los animales hacen pequeños sonidos al acariciarlos, saltar, comer y en los recordatorios. Son breves y suaves.",
     "batterySaver": "Ahorro de batería",
     "batterySaverHint": "Con batería se dibujan menos fotogramas y los animales se calman.",
     "nightMode": "Modo noche (con sueño 23:00–07:00)",

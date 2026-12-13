@@ -20,6 +20,7 @@ import {
   type Pet,
 } from '@world/pet';
 import { PET_SCALE, type AnimalPack, type PetSize } from '@core/pack';
+import { playSound, type SoundKind } from './sound';
 import { accessoryPos, ACCESSORY_ART, headAnchors, type HeadAnchor } from '@core/accessories';
 import { FULL_NEEDS, moodOf } from '@core/care';
 import { activityWeights, DEFAULT_PREFS, type Prefs } from '@core/prefs';
@@ -167,6 +168,8 @@ function update(dt: number): void {
     danceStep(a, dt);
     funStep(a, dt, fw);
     a.prev = { x: a.pet.body.x, y: a.pet.body.y };
+    if (a.pet.mode === 'jump' && lastMode.get(a) !== 'jump') sfx('jump', a);
+    lastMode.set(a, a.pet.mode);
     for (const e of stepPet(a.pet, dt, platforms, world, rng)) {
       if (e.type === 'landed' && e.fall !== 'short') {
         particles.dust(e.x, e.y, e.fall === 'high' ? 1 : 0.5, rng.next);
@@ -291,11 +294,19 @@ function reminderReact(text: string): void {
   const a = actors.find((x) => x.spec.id === notes.signHolder) ?? actors[0]!;
   if (a.pet.mode === 'sleep') poke(a.pet);
   say(a, 'bell', 5);
+  sfx('bell', a);
   emote(a, 'exclaim', animTime, 2);
   a.fun.note = { lines: wrapLines(text), until: animTime + 60 };
   for (const o of actors)
     if (o !== a && o.pet.mode !== 'sleep') command(o.pet, 'look', 2, a.pet.body.x);
 }
+
+/** One sound effect (only on the main monitor, only when the player turned sounds on). */
+function sfx(kind: SoundKind, a: Actor): void {
+  if (prefs.sounds && !paused && display.primary) playSound(kind, a.spec.species);
+}
+
+const lastMode = new WeakMap<Actor, string>();
 
 function say(a: Actor, icon: BubbleIcon, seconds = 3.5): void {
   a.bubble = { icon, at: animTime, until: animTime + seconds };
@@ -358,11 +369,13 @@ function careReact(a: Actor, before: AnimalSpec['needs'], after: AnimalSpec['nee
   if (after.hunger - before.hunger > 10) {
     command(p, 'eat', 2.4);
     say(a, 'heart', 2.5);
+    sfx('eat', a);
     particles.heart(p.body.x, p.body.y - p.body.height - 6);
   } else if (after.happiness - before.happiness > 10) {
     if (p.mode === 'sleep') poke(p);
     else jump(p, 0, p.tuning.jumpHeight * 0.6);
     say(a, 'heart', 2.5);
+    sfx('pet', a);
     particles.heart(p.body.x, p.body.y - p.body.height - 6);
   }
 }
@@ -808,6 +821,7 @@ window.addEventListener('pointerup', (e) => {
     else poke(pet);
     particles.heart(pet.body.x, pet.body.y - pet.body.height - 6);
     say(grabbed!, 'heart', 1.8);
+    sfx('pet', grabbed!);
     bridge.send('care:petted', { id: grabbed!.spec.id });
   }
   setInteractive(!!hitTest(e.clientX, e.clientY));
@@ -963,6 +977,7 @@ window.addEventListener('drop', (e) => {
   const p = a.pet;
   command(p, 'eat', 2.4);
   say(a, 'heart', 2.5);
+  sfx('eat', a);
   particles.heart(p.body.x, p.body.y - p.body.height - 6);
   fw.count('drop');
 });

@@ -8,6 +8,18 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.4',
+    date: '2026-12-13',
+    tr: [
+      'Aksesuarlar artık kafanın ortasına düzgün oturuyor, çizimler büyüdü. Atkı ve papyon boyna taşındı.',
+      'Ses efektleri: hayvanlar sevilince, zıplayınca, yemek yiyince ve hatırlatıcıda küçük sesler çıkarıyor. Ayarlardan açılır (varsayılan kapalı).',
+    ],
+    en: [
+      'Accessories now sit properly on the middle of the head and are bigger. Scarf and bow tie moved to the neck.',
+      'Sound effects: small sounds when petted, jumping, eating and for reminders. Turn them on in Settings (off by default).',
+    ],
+  },
+  {
     version: '0.11.3',
     date: '2026-12-13',
     tr: [

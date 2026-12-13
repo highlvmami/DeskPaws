@@ -31,6 +31,8 @@ const fields = {
   nightMode: z.boolean(),
   /** Animals keep quiet while the CPU is very busy. */
   quietWhenBusy: z.boolean(),
+  /** Small sound effects (pet, jump, eat, reminder). Off by default. */
+  sounds: z.boolean(),
   /** Animals dance while music plays (only the speaker level is read). */
   music: z.boolean(),
   /** An animal looks up when a Windows notification arrives (content is never read). */
@@ -87,6 +89,7 @@ const DEFAULTS = {
   batterySaver: true,
   nightMode: true,
   quietWhenBusy: true,
+  sounds: false,
   music: true,
   notifications: true,
   chase: true,

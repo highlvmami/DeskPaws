@@ -106,6 +106,8 @@
     "water": "Su hatırlatıcı",
     "waterOff": "Kapalı",
     "waterEvery": "{{min}} dk",
+    "sounds": "Ses efektleri",
+    "soundsHint": "Hayvanlar tıklayınca, zıplayınca, yemek yiyince ve hatırlatıcıda küçük sesler çıkarır. Sesler kısa ve kısıktır.",
     "batterySaver": "Pilde tasarruf",
     "batterySaverHint": "Pille çalışırken daha az kare çizilir, hayvanlar sakinleşir.",
     "nightMode": "Gece modu (23:00–07:00 uykulu)",

@@ -106,6 +106,8 @@
     "water": "Water reminder",
     "waterOff": "Off",
     "waterEvery": "{{min}} min",
+    "sounds": "Sound effects",
+    "soundsHint": "Animals make small sounds when petted, jumping, eating and for reminders. They are short and quiet.",
     "batterySaver": "Battery saver",
     "batterySaverHint": "On battery, fewer frames are drawn and animals calm down.",
     "nightMode": "Night mode (sleepy 23:00–07:00)",
