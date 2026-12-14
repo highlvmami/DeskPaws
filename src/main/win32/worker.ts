@@ -226,10 +226,10 @@ let icons: { id: string; rect: Rect }[] = [];
 let iconsAt = 0;
 let iconErrors = 0;
 let last = '';
-const WINDOW_MS = 250;
+const WINDOW_MS = 80;
 /** While a window is being dragged, scan about once per frame so animals ride along smoothly. */
-const MOVING_MS = 16;
-const MOVING_GRACE_MS = 600;
+const MOVING_MS = 8;
+const MOVING_GRACE_MS = 500;
 const ICON_MS = 2000;
 let movedAt = 0;
 
