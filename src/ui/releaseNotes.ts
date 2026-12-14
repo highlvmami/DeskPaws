@@ -8,6 +8,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.8',
+    date: '2026-12-14',
+    tr: ['Tırmanma denemeleri günlükte (Günlük sekmesi, hata ayıklama) nedenleriyle görünüyor.'],
+    en: ['Climb attempts now show up in the log (debug) with the reason when none is possible.'],
+  },
+  {
     version: '0.11.7',
     date: '2026-12-14',
     tr: ['Doğum günü seçerken yıl artık kaydediliyor (eskiden hep 2000 görünüyordu).'],

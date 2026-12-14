@@ -30,6 +30,7 @@ function setup(species: string, rng: Rng, extra: Platform[] = []) {
     typing: 0,
     say: () => undefined,
     count: () => undefined,
+    note: () => undefined,
   };
   const step = (n: number): void => {
     for (let i = 0; i < n; i++) {

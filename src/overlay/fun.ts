@@ -83,6 +83,8 @@ export interface FunWorld {
   say(a: FunActor, icon: BubbleIcon, seconds?: number): void;
   /** Counts a fun moment toward quests and achievements. */
   count(kind: 'chase' | 'trick' | 'climb' | 'drop'): void;
+  /** Debug line for the log tab (why an animal did or did not do something). */
+  note(text: string): void;
 }
 
 const CHASERS = new Set(['cat', 'dog', 'fox', 'dragon', 'panda', 'penguin', 'bear', 'raccoon']);
@@ -238,15 +240,31 @@ function startSeek(a: FunActor, w: FunWorld): void {
   const p = a.pet;
   const b = p.body;
   const options: number[] = [];
+  const why = { windows: 0, low: 0, short: 0, hidden: 0, near: 0 };
   for (const q of w.platforms) {
-    if (!climbable(q, p)) continue;
+    if (q.kind === 'window') why.windows++;
+    if (!climbable(q, p)) {
+      if (q.kind === 'window' && q.bottom !== undefined) {
+        if (b.y - q.y < p.tuning.jumpHeight * 0.9) why.low++;
+        else why.short++;
+      }
+      continue;
+    }
     for (const edge of [q.ox!, q.ox! + q.ow!]) {
       const visible = edge === q.ox ? q.x1 <= edge + 2 : q.x2 >= edge - 2;
       const dist = Math.abs(edge - b.x);
-      if (visible && dist > b.width && dist < 600) options.push(edge);
+      if (!visible) why.hidden++;
+      else if (dist <= b.width || dist >= 600) why.near++;
+      else options.push(edge);
     }
   }
-  if (!options.length) return;
+  if (!options.length) {
+    w.note(
+      `climb: no window side to climb (${why.windows} windows: ${why.low} top too low, ${why.short} bottom too high, ${why.hidden} sides hidden, ${why.near} sides too far or too close)`,
+    );
+    return;
+  }
+  w.note(`climb: walking to a window side (${options.length} options)`);
   const edge = options[w.rng.int(0, options.length - 1)]!;
   if (command(p, 'walk', 12, edge)) a.fun.seek = { edge, left: 12 };
 }
