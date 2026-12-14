@@ -47,8 +47,8 @@ const fields = {
   typing: z.boolean(),
   /** "Take a break" after N minutes of uninterrupted work (0 = off). */
   breakEvery: z.union([z.literal(0), z.literal(45), z.literal(60), z.literal(90)]),
-  /** Your birthday "MM-DD" (empty = not set): a party on that day. */
-  birthday: z.union([z.literal(''), z.string().regex(/^\d{2}-\d{2}$/)]),
+  /** Your birthday "YYYY-MM-DD" or "MM-DD" (empty = not set): a party on that day. */
+  birthday: z.union([z.literal(''), z.string().regex(/^(\d{4}-)?\d{2}-\d{2}$/)]),
   /** Stars in the evening, fireflies on summer nights, a rainbow after rain. */
   sky: z.boolean(),
   /** Animals may walk over to your other monitors. */

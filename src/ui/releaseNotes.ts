@@ -8,6 +8,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.7',
+    date: '2026-12-14',
+    tr: ['Doğum günü seçerken yıl artık kaydediliyor (eskiden hep 2000 görünüyordu).'],
+    en: ['The birthday year is now kept when you pick it (it always showed 2000 before).'],
+  },
+  {
     version: '0.11.6',
     date: '2026-12-14',
     tr: ['Hayvanlar artık DeskPaws kontrol penceresinin üstüne de çıkıp durabiliyor.'],

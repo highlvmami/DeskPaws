@@ -24,11 +24,11 @@ const FEASTS: Record<number, { ramadan: [number, number]; sacrifice: [number, nu
 
 const md = (d: Date): number => (d.getMonth() + 1) * 100 + d.getDate();
 
-/** `birthday` is "MM-DD" or empty. */
+/** `birthday` is "YYYY-MM-DD", "MM-DD" or empty (only month and day matter). */
 export function specialDay(d: Date, birthday = ''): SpecialDay | null {
   const k = md(d);
-  if (birthday && /^\d{2}-\d{2}$/.test(birthday)) {
-    const [m, day] = birthday.split('-').map(Number) as [number, number];
+  if (birthday && /^(\d{4}-)?\d{2}-\d{2}$/.test(birthday)) {
+    const [m, day] = birthday.slice(-5).split('-').map(Number) as [number, number];
     if (k === m * 100 + day) return 'birthday';
   }
   if (k === 1231 || k === 101) return 'newYear';

@@ -10,6 +10,7 @@ describe('special days', () => {
     expect(specialDay(new Date(2027, 4, 19))).toBe('sacrifice');
     expect(specialDay(new Date(2027, 4, 20))).toBe(null);
     expect(specialDay(new Date(2027, 6, 7), '07-07')).toBe('birthday');
+    expect(specialDay(new Date(2027, 2, 22), '2004-03-22')).toBe('birthday');
   });
 });
 

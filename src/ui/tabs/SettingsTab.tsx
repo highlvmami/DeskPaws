@@ -219,8 +219,14 @@ export function SettingsTab() {
         <span>{t('settings.birthday')}</span>
         <input
           type="date"
-          value={prefs.birthday ? `2000-${prefs.birthday}` : ''}
-          onChange={(e) => set({ birthday: e.target.value ? e.target.value.slice(5) : '' })}
+          value={
+            prefs.birthday.length > 5
+              ? prefs.birthday
+              : prefs.birthday
+                ? `2000-${prefs.birthday}`
+                : ''
+          }
+          onChange={(e) => set({ birthday: e.target.value })}
         />
       </label>
       <p className="muted small hint">{t('settings.birthdayHint')}</p>
