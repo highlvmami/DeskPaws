@@ -8,6 +8,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.6',
+    date: '2026-12-14',
+    tr: ['Hayvanlar artık DeskPaws kontrol penceresinin üstüne de çıkıp durabiliyor.'],
+    en: ['Animals can now also climb onto and stand on the DeskPaws control window.'],
+  },
+  {
     version: '0.11.5',
     date: '2026-12-14',
     tr: ['Pencerenin üstündeki hayvanlar, pencere hareket edince çok daha hızlı takip ediyor.'],

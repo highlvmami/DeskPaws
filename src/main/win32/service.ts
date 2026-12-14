@@ -1,6 +1,7 @@
 import { app, screen, utilityProcess, type UtilityProcess } from 'electron';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getControlWindow } from '../windows/control';
 import type { Platform } from '@world/platforms';
 import { surfacesToPlatforms, toLocal, type Rect, type Surfaces } from '@world/surfaces';
 import { createLogger } from '../logger';
@@ -52,11 +53,23 @@ function sameDisplay(p: Platform, index: number): boolean {
   return p.x2 > d.bounds.x && p.x1 < d.bounds.x + d.bounds.width;
 }
 
+/** Tells the worker which of our own windows animals may stand on (only the control window). */
+function sendStandable(): void {
+  const w = getControlWindow();
+  const allow: string[] = [];
+  if (w && !w.isDestroyed()) {
+    const h = w.getNativeWindowHandle();
+    if (h.length >= 8) allow.push(h.readBigUInt64LE(0).toString());
+  }
+  child?.postMessage({ type: 'own', allow });
+}
+
 function start(): void {
   if (stopped) return;
   const file = join(fileURLToPath(new URL('.', import.meta.url)), 'win32.js');
   child = utilityProcess.fork(file, [], { serviceName: 'DeskPaws Win32', stdio: 'ignore' });
   child.postMessage({ type: 'hello', ownPid: process.pid });
+  sendStandable();
   child.on('message', (m: { type: string } & Record<string, unknown>) => {
     if (m.type === 'surfaces') onSurfaces(m as unknown as Surfaces);
     else if (m.type === 'media') onMedia({ type: 'media', playing: m.playing === true });
@@ -93,6 +106,7 @@ export function startWin32Service(media: typeof onMedia): void {
     return;
   }
   start();
+  setInterval(sendStandable, 2000).unref();
   app.on('will-quit', () => {
     stopped = true;
     child?.kill();

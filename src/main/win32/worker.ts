@@ -113,6 +113,8 @@ const SKIP_CLASSES = new Set([
 
 /** Our own windows (overlays, dock, control) belong to the main process. */
 let ownPid = process.ppid;
+/** Our own windows animals may stand on (the control window), by handle. */
+let standable = new Set<string>();
 
 const idOf = (h: unknown): string => String(koffi.address(h));
 
@@ -146,7 +148,7 @@ function listWindows(): { id: string; rect: Rect }[] {
       if (!IsWindowVisible(h) || IsIconic(h) || cloaked(h)) return true;
       const pid = [0];
       GetWindowThreadProcessId(h, pid);
-      if (pid[0] === ownPid || pid[0] === process.pid) return true;
+      if (pid[0] === process.pid || (pid[0] === ownPid && !standable.has(idOf(h)))) return true;
       const ex = BigInt(GetWindowLongPtrW(h, GWL_EXSTYLE) as number | bigint);
       const tool = (ex & WS_EX_TOOLWINDOW) !== 0n && (ex & WS_EX_APPWINDOW) === 0n;
       if (tool || (ex & WS_EX_NOACTIVATE) !== 0n) return true;
@@ -323,8 +325,10 @@ function inputTick(): void {
 }
 
 port.on('message', (e) => {
-  const m = e.data as { type?: string; ownPid?: number };
+  const m = e.data as { type?: string; ownPid?: number; allow?: unknown };
   if (m?.type === 'hello' && typeof m.ownPid === 'number') ownPid = m.ownPid;
+  if (m?.type === 'own' && Array.isArray(m.allow))
+    standable = new Set(m.allow.filter((x): x is string => typeof x === 'string'));
 });
 
 if (ONCE) {
