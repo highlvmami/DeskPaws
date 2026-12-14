@@ -8,6 +8,16 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.9',
+    date: '2026-12-14',
+    tr: [
+      'Tırmanma animasyonu düzeltildi: kedi, köpek gibi hayvanlar artık yan yatmıyor, duvara dik tırmanıyor.',
+    ],
+    en: [
+      'Fixed the climbing animation: cats, dogs and others no longer lie sideways, they climb upright.',
+    ],
+  },
+  {
     version: '0.11.8',
     date: '2026-12-14',
     tr: ['Tırmanma denemeleri günlükte (Günlük sekmesi, hata ayıklama) nedenleriyle görünüyor.'],

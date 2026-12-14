@@ -883,7 +883,7 @@ function definePoses() {
 
   // wall-climb 4: vertical, facing up the wall (wall on the right)
   const climbPose = (k) => {
-    const r = [0, 2, 0, -2][k];
+    const r = [0, 3, 0, -3][k];
     return {
       body: [22, 20, 3.6, 7],
       head: [22, 9],

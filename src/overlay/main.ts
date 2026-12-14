@@ -35,7 +35,7 @@ import {
   moodIcon,
   type BubbleIcon,
 } from './care';
-import { frameIdFor } from '@core/packArt';
+import { climbNeedsTurn, frameIdFor } from '@core/packArt';
 import { bakePack } from './art';
 import { bridge, log } from './bridge';
 import { GameLoop } from './loop';
@@ -459,7 +459,9 @@ function render(alpha: number): void {
     const f = actor.fun;
     const rot =
       pet.mode === 'climb'
-        ? (-pet.facing * Math.PI) / 2
+        ? climbNeedsTurn(pack.sprites, pack.manifest.id)
+          ? (-pet.facing * Math.PI) / 2
+          : 0
         : f.slide > 0
           ? (pet.facing * Math.PI) / 2
           : 0;

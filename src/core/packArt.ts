@@ -76,3 +76,46 @@ export function frameIdFor(sprites: PackSprites, state: string, t: number, vy = 
   if (name === 'pounce' && state === 'pounce') return anim.frames[Math.floor(t * 8) % 2]!;
   return anim.frames[frameAt(anim, t)]!;
 }
+
+const rotationCache = new WeakMap<PackSprites, boolean>();
+/** Built-in animals whose climb frames are a plain side view (turned to face up the wall). */
+const TURNED_CLIMBERS = new Set([
+  'ants',
+  'bird',
+  'chicken',
+  'duck',
+  'frog',
+  'octopus',
+  'penguin',
+  'turtle',
+]);
+
+/**
+ * True when the climb frames are drawn as a normal side view (wider than tall) and must be
+ * turned to face up the wall. Packs that already draw a vertical climbing pose are shown as is.
+ */
+export function climbNeedsTurn(sprites: PackSprites, packId = ''): boolean {
+  if (TURNED_CLIMBERS.has(packId)) return true;
+  const cached = rotationCache.get(sprites);
+  if (cached !== undefined) return cached;
+  const rows = sprites.frames[sprites.animations.climb?.frames[0] ?? ''];
+  let result = false;
+  if (rows) {
+    let x0 = Infinity;
+    let x1 = -1;
+    let y0 = Infinity;
+    let y1 = -1;
+    rows.forEach((r, y) => {
+      for (let x = 0; x < r.length; x++)
+        if (r[x] !== '.') {
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x);
+          y0 = Math.min(y0, y);
+          y1 = Math.max(y1, y);
+        }
+    });
+    result = x1 >= 0 && x1 - x0 + 1 >= (y1 - y0 + 1) * 1.05;
+  }
+  rotationCache.set(sprites, result);
+  return result;
+}
