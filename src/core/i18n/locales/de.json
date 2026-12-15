@@ -149,6 +149,8 @@
     "export": "In Datei exportieren",
     "copy": "In die Zwischenablage",
     "openFolder": "Ordner öffnen",
+    "report": "Diagnosebericht kopieren",
+    "reportCopied": "Diagnosebericht kopiert",
     "copied": "{{count}} Zeilen kopiert",
     "exported": "Gespeichert: {{path}}",
     "levels": "Stufe",

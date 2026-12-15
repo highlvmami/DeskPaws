@@ -83,6 +83,25 @@ export function LogsTab() {
     await bridge.invoke('clipboard:write-text', { text });
     setToast(t('logs.copied', { count: filtered.length }));
   };
+  /** One paste-able report for bug hunting: versions, settings (without private ones), logs. */
+  const copyReport = async (): Promise<void> => {
+    const st = await bridge.invoke('app:get-state');
+    // Private settings (calendar link and titles, birthday) never go into a report.
+    const prefs: Record<string, unknown> = { ...st.prefs };
+    for (const k of ['calendarUrl', 'calendarTitles', 'birthday']) delete prefs[k];
+    const recent = s.logs.slice(-300).map(formatLogLine);
+    const text = [
+      `DeskPaws ${st.version} on ${st.platform}`,
+      `screen ${window.screen.width}x${window.screen.height} @${window.devicePixelRatio}x`,
+      `animals: ${st.animals.map((a) => a.species).join(', ') || '-'}`,
+      `focus: ${st.focus.phase}, paused: ${String(st.paused)}`,
+      `settings: ${JSON.stringify(prefs)}`,
+      '--- last log lines ---',
+      ...recent,
+    ].join('\n');
+    await bridge.invoke('clipboard:write-text', { text });
+    setToast(t('logs.reportCopied'));
+  };
   const exportFile = async (): Promise<void> => {
     try {
       const res = await bridge.invoke('log:export');
@@ -165,6 +184,9 @@ export function LogsTab() {
         </span>
         <button className="btn" onClick={() => void copy()}>
           {t('logs.copy')}
+        </button>
+        <button className="btn" onClick={() => void copyReport()}>
+          {t('logs.report')}
         </button>
         <button className="btn" onClick={() => void exportFile()}>
           {t('logs.export')}

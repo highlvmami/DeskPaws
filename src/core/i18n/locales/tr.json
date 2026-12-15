@@ -149,6 +149,8 @@
     "export": "Dosyaya aktar",
     "copy": "Panoya kopyala",
     "openFolder": "Klasörü aç",
+    "report": "Tanı raporu kopyala",
+    "reportCopied": "Tanı raporu panoya kopyalandı",
     "copied": "{{count}} satır kopyalandı",
     "exported": "Kaydedildi: {{path}}",
     "levels": "Seviye",

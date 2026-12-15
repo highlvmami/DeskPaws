@@ -149,6 +149,8 @@
     "export": "Export to file",
     "copy": "Copy to clipboard",
     "openFolder": "Open folder",
+    "report": "Copy diagnostic report",
+    "reportCopied": "Diagnostic report copied",
     "copied": "Copied {{count}} lines",
     "exported": "Saved: {{path}}",
     "levels": "Level",

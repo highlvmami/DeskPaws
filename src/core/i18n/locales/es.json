@@ -149,6 +149,8 @@
     "export": "Exportar a archivo",
     "copy": "Copiar al portapapeles",
     "openFolder": "Abrir carpeta",
+    "report": "Copiar informe de diagnóstico",
+    "reportCopied": "Informe de diagnóstico copiado",
     "copied": "{{count}} líneas copiadas",
     "exported": "Guardado: {{path}}",
     "levels": "Nivel",

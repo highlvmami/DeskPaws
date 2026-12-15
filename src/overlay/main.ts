@@ -110,6 +110,8 @@ let focus: FocusState = FOCUS_OFF;
 /** Activity level after battery / night / busy adjustments. */
 function effectiveActivity(): Prefs['activity'] {
   if (focus.phase === 'break') return 'lively';
+  // While you focus, the animals keep you company quietly.
+  if (focus.phase === 'focus') return 'calm';
   if ((prefs.nightMode && system.night) || (prefs.batterySaver && system.onBattery)) return 'calm';
   return prefs.activity;
 }
@@ -726,9 +728,17 @@ function applyPrefs(s: AppState): void {
         ? seasonalWeather(new Date().getMonth())
         : prefs.weather,
   );
-  // Focus over: everyone wakes up.
+  // Focus over: everyone wakes up, and when a break starts they cheer with a hop.
   if (wasFocus === 'focus' && focus.phase !== 'focus')
-    for (const a of actors) if (a.pet.mode === 'sleep') poke(a.pet);
+    for (const a of actors) {
+      if (a.pet.mode === 'sleep') poke(a.pet);
+      else if (focus.phase === 'break') {
+        jump(a.pet, 0, a.pet.tuning.jumpHeight * 0.7);
+        say(a, 'party', 3);
+        particles.heart(a.pet.body.x, a.pet.body.y - a.pet.body.height - 6);
+        sfx('pet', a);
+      }
+    }
 }
 
 function applySize(size: PetSize): void {

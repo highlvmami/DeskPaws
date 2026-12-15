@@ -8,6 +8,20 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.12',
+    date: '2026-12-16',
+    tr: [
+      'Yeni tırmanış animasyonu: patiler sırayla yukarı uzanıyor, arka bacaklar duvara basıyor, kafa duvara dönük.',
+      'Odak modunda hayvanlar sakin kalıyor, mola başlayınca hep birlikte zıplayıp kutluyor.',
+      'Günlük sekmesinde "Tanı raporu kopyala" düğmesi: sorun yaşarsan tek tıkla panoya kopyalayıp gönderebilirsin (takvim bağlantın ve doğum günün rapora girmez).',
+    ],
+    en: [
+      'New climbing animation: paws reach up in turns, hind legs push against the wall, the head faces the wall.',
+      'In focus mode the animals stay calm and all hop and cheer when a break starts.',
+      'A "Copy diagnostic report" button in the Logs tab: one click copies a report to send when something goes wrong (your calendar link and birthday are never included).',
+    ],
+  },
+  {
     version: '0.11.11',
     date: '2026-12-15',
     tr: [
