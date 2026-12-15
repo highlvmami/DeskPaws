@@ -93,4 +93,26 @@ describe('fun behaviours', () => {
     }
     expect(reached).toBe(true);
   });
+  it('walks to a screen edge, climbs it, hangs there and lets go', () => {
+    const rng = createRng(5);
+    const { a, w, step } = setup('cat', rng, []);
+    a.pet.body.x = 300;
+    a.pet.mode = 'walk';
+    a.pet.timer = 30;
+    a.fun.climbWait = 0;
+    let climbed = false;
+    let top = Infinity;
+    for (let i = 0; i < 60 * 60 && !(climbed && a.pet.mode === 'fall'); i++) {
+      step(1);
+      if (a.pet.mode === 'climb') {
+        climbed = true;
+        top = Math.min(top, a.pet.body.y);
+        const edgeDist = Math.min(a.pet.body.x - w.world.left, w.world.right - a.pet.body.x);
+        expect(edgeDist).toBeLessThan(a.pet.body.height);
+      }
+    }
+    expect(climbed).toBe(true);
+    expect(top).toBeLessThan(w.world.groundY - 100);
+    expect(a.pet.mode).toBe('fall');
+  });
 });

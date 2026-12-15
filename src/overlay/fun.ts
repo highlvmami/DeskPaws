@@ -30,11 +30,12 @@ export interface FunState {
   /** Ghost: drawn opacity, and the vanish phase (0 = visible, 1 = fading out, 2 = in). */
   alpha: number;
   vanish: 0 | 1 | 2;
-  climb: { platformId: string; top: number } | null;
+  /** Climbing: a window side, or the screen edge (platformId 'wall', with seconds to hang on). */
+  climb: { platformId: string; top: number; rest?: number } | null;
   /** Seconds until the animal next goes looking for a window side to climb. */
   climbWait: number;
   /** Walking towards a window side to climb it: the side's x and seconds left to get there. */
-  seek: { edge: number; left: number } | null;
+  seek: { edge: number; left: number; wall?: boolean } | null;
   /** Peeking from behind a window top: how far it sank (0..1) and seconds left. */
   hide: { edge: number; depth: number; left: number } | null;
   pokes: number[];
@@ -235,11 +236,11 @@ function climbable(q: Platform, p: FunActor['pet']): boolean {
   return up >= p.tuning.jumpHeight * 0.9 && q.bottom >= b.y - p.tuning.jumpHeight * 0.8;
 }
 
-/** Picks a visible window side nearby and walks over to it. */
+/** Picks a visible window side or a screen edge nearby and walks over to it. */
 function startSeek(a: FunActor, w: FunWorld): void {
   const p = a.pet;
   const b = p.body;
-  const options: number[] = [];
+  const options: { edge: number; wall: boolean }[] = [];
   const why = { windows: 0, low: 0, short: 0, hidden: 0, near: 0 };
   for (const q of w.platforms) {
     if (q.kind === 'window') why.windows++;
@@ -255,18 +256,25 @@ function startSeek(a: FunActor, w: FunWorld): void {
       const dist = Math.abs(edge - b.x);
       if (!visible) why.hidden++;
       else if (dist <= b.width || dist >= 600) why.near++;
-      else options.push(edge);
+      else options.push({ edge, wall: false });
     }
   }
+  // The screen's own left and right edges can always be climbed (also with maximised windows).
+  if (b.y >= w.world.groundY - 2)
+    for (const edge of [w.world.left, w.world.right])
+      if (Math.abs(edge - b.x) > b.width * 1.2) options.push({ edge, wall: true });
   if (!options.length) {
     w.note(
-      `climb: no window side to climb (${why.windows} windows: ${why.low} top too low, ${why.short} bottom too high, ${why.hidden} sides hidden, ${why.near} sides too far or too close)`,
+      `climb: nothing to climb (${why.windows} windows: ${why.low} top too low, ${why.short} bottom too high, ${why.hidden} sides hidden, ${why.near} sides too far or too close)`,
     );
     return;
   }
-  w.note(`climb: walking to a window side (${options.length} options)`);
-  const edge = options[w.rng.int(0, options.length - 1)]!;
-  if (command(p, 'walk', 12, edge)) a.fun.seek = { edge, left: 12 };
+  const pick = options[w.rng.int(0, options.length - 1)]!;
+  w.note(
+    `climb: walking to ${pick.wall ? 'a screen edge' : 'a window side'} (${options.length} options)`,
+  );
+  if (command(p, 'walk', 25, pick.edge))
+    a.fun.seek = { edge: pick.edge, left: 25, wall: pick.wall };
 }
 
 function seekStep(a: FunActor, dt: number, w: FunWorld): void {
@@ -281,8 +289,27 @@ function seekStep(a: FunActor, dt: number, w: FunWorld): void {
   }
   if (gap < b.width * 0.9) {
     a.fun.seek = null;
-    startClimb(a, w);
+    if (s.wall) startWallClimb(a, w, s.edge);
+    else startClimb(a, w);
   }
+}
+
+/** Climbs the screen's left or right edge, hangs there for a moment, then lets go. */
+function startWallClimb(a: FunActor, w: FunWorld, edge: number): void {
+  const p = a.pet;
+  const b = p.body;
+  p.facing = edge < b.x ? -1 : 1;
+  if (!command(p, 'climb', 99)) return;
+  b.standingOn = null;
+  b.vx = 0;
+  b.vy = 0;
+  b.x = edge - p.facing * b.height * 0.4;
+  const span = w.world.groundY - w.world.top;
+  a.fun.climb = {
+    platformId: 'wall',
+    top: w.world.top + b.height + w.rng.range(0.05, 0.4) * span,
+    rest: w.rng.range(3, 6),
+  };
 }
 
 function startClimb(a: FunActor, w: FunWorld): void {
@@ -313,6 +340,26 @@ function climbStep(a: FunActor, dt: number, w: FunWorld): boolean {
   if (p.mode !== 'climb') {
     a.fun.climb = null;
     return false;
+  }
+  if (c.platformId === 'wall') {
+    if (b.y > c.top) {
+      b.y = Math.max(c.top, b.y - p.tuning.walkSpeed * 0.9 * dt);
+      b.apexY = b.y;
+      if (b.y === c.top) w.count('climb');
+    } else {
+      c.rest = (c.rest ?? 0) - dt;
+      if ((c.rest ?? 0) <= 0) {
+        // Let go: fall back down (a long fall may make it dizzy).
+        a.fun.climb = null;
+        b.vx = -p.facing * 40;
+        b.vy = 0;
+        b.apexY = b.y;
+        p.mode = 'fall';
+        p.modeTime = 0;
+        return false;
+      }
+    }
+    return true;
   }
   const q = w.platforms.find((x) => x.id === c.platformId);
   if (!q) {

@@ -8,6 +8,16 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.10',
+    date: '2026-12-15',
+    tr: [
+      'Hayvanlar artık ekranın sol ve sağ kenarından tırmanıp bir süre asılı kalıyor, sonra bırakıp düşüyor (tam ekran programlarda da çalışır).',
+    ],
+    en: [
+      'Animals now climb the left and right screen edges, hang there for a while and let go (works with full-screen apps too).',
+    ],
+  },
+  {
     version: '0.11.9',
     date: '2026-12-14',
     tr: [
