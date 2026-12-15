@@ -130,8 +130,9 @@ function readRect(buf: Buffer): Rect {
   return { x: left, y: top, width: buf.readInt32LE(8) - left, height: buf.readInt32LE(12) - top };
 }
 
+const rectBuf = Buffer.alloc(16);
 function frameRect(h: unknown): Rect | null {
-  const buf = Buffer.alloc(16);
+  const buf = rectBuf;
   if (DwmGetWindowAttribute(h, DWMWA_EXTENDED_FRAME_BOUNDS, buf, 16) === 0) return readRect(buf);
   return GetWindowRect(h, buf) ? readRect(buf) : null;
 }
@@ -141,8 +142,11 @@ function cloaked(h: unknown): boolean {
   return DwmGetWindowAttribute(h, DWMWA_CLOAKED, buf, 4) === 0 && buf.readUInt32LE(0) !== 0;
 }
 
-function listWindows(): { id: string; rect: Rect }[] {
-  const out: { id: string; rect: Rect }[] = [];
+type Entry = { id: string; rect: Rect; h: unknown };
+
+/** Full scan: every window an animal could stand on, top-most first, with its handle. */
+function listWindowEntries(): Entry[] {
+  const out: Entry[] = [];
   EnumWindows((h: unknown) => {
     try {
       if (!IsWindowVisible(h) || IsIconic(h) || cloaked(h)) return true;
@@ -160,13 +164,40 @@ function listWindows(): { id: string; rect: Rect }[] {
       if (SKIP_CLASSES.has(className(h))) return true;
       const r = frameRect(h);
       if (!r || r.width < 80 || r.height < 40) return true;
-      out.push({ id: idOf(h), rect: r });
+      out.push({ id: idOf(h), rect: { ...r }, h });
     } catch {
       /* one odd window must not stop the scan */
     }
     return true;
   }, 0);
   return out;
+}
+
+let cache: Entry[] = [];
+let fullAt = 0;
+const FULL_MS = 250;
+
+/**
+ * Cheap refresh of the known windows (just their rectangles). Returns null when the set of
+ * windows may have changed (one closed, minimised or hidden) so a full scan is needed.
+ */
+function fastWindows(): { id: string; rect: Rect }[] | null {
+  const out: { id: string; rect: Rect }[] = [];
+  for (const c of cache) {
+    if (!IsWindowVisible(c.h) || IsIconic(c.h)) return null;
+    const r = frameRect(c.h);
+    if (!r || r.width < 80 || r.height < 40) return null;
+    out.push({ id: c.id, rect: { ...r } });
+  }
+  return out;
+}
+
+function listWindows(now: number): { id: string; rect: Rect }[] {
+  const quick = now - fullAt < FULL_MS ? fastWindows() : null;
+  if (quick) return quick;
+  cache = listWindowEntries();
+  fullAt = now;
+  return cache.map((c) => ({ id: c.id, rect: c.rect }));
 }
 
 // ---- Desktop icons ------------------------------------------------------------------------
@@ -228,9 +259,9 @@ let icons: { id: string; rect: Rect }[] = [];
 let iconsAt = 0;
 let iconErrors = 0;
 let last = '';
-const WINDOW_MS = 80;
+const WINDOW_MS = 16;
 /** While a window is being dragged, scan about once per frame so animals ride along smoothly. */
-const MOVING_MS = 8;
+const MOVING_MS = 4;
 const MOVING_GRACE_MS = 500;
 const ICON_MS = 2000;
 let movedAt = 0;
@@ -249,7 +280,7 @@ function tick(): boolean {
       if (iconErrors === 5) log('warn', 'Desktop icons unavailable; using windows only', String(e));
     }
   }
-  const windows = listWindows();
+  const windows = listWindows(now);
   const msg: Out = { type: 'surfaces', windows, icons };
   const key = JSON.stringify(msg);
   if (key === last) return false;

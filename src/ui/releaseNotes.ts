@@ -8,6 +8,16 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.11',
+    date: '2026-12-15',
+    tr: [
+      'Pencere konumları artık çok daha sık yenileniyor: pencereyi sürüklerken üstündeki hayvan neredeyse gecikmesiz geliyor.',
+    ],
+    en: [
+      'Window positions are now refreshed far more often: animals on a dragged window follow with almost no delay.',
+    ],
+  },
+  {
     version: '0.11.10',
     date: '2026-12-15',
     tr: [
