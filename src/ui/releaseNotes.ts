@@ -8,6 +8,16 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.13',
+    date: '2026-12-16',
+    tr: [
+      'Tırmanma animasyonu düzeltildi: vücut duvardan uzak duruyor, sadece patiler (ön ve arka) duvara değiyor.',
+    ],
+    en: [
+      'Climbing animation fixed: the body stays away from the wall and only the paws (front and hind) touch it.',
+    ],
+  },
+  {
     version: '0.11.12',
     date: '2026-12-16',
     tr: [

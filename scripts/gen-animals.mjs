@@ -883,23 +883,23 @@ function definePoses() {
 
   // wall-climb 4: vertical, facing up the wall (wall on the right)
   const climbPose = (k) => {
-    // Hand-over-hand: the near and far front paws take turns reaching up the wall (on the
-    // right), the hind legs push against it, the tail hangs down.
+    // Hand-over-hand: the body hangs away from the wall (on the right); only the paws touch
+    // it. Front paws take turns reaching up, hind paws push against it, the tail hangs down.
     const a = [0, 2, 0, -2][k];
     return {
-      body: [18, 20, 3.5, 7.5],
-      head: [21, 10],
+      body: [14, 19, 3.5, 7.5],
+      head: [17, 10],
       headR: [5, 4.5],
       legs: [
-        [21, 14, 30, 4 + (a > 0 ? 3 : 0) + (a < 0 ? -1 : 0), false],
-        [20, 14, 29, 9 - a, true],
-        [17, 25, 25, 27 + a, false],
-        [16, 25, 22, 28 - a, true],
+        [18, 14, 30, 4 + (a > 0 ? 3 : 0) + (a < 0 ? -1 : 0), false],
+        [17, 14, 29, 9 - a, true],
+        [14, 23, 29, 27 + a, false],
+        [13, 23, 27, 29 - a, true],
       ],
       tail: [
-        [16, 26],
-        [13, 30],
-        [8, 30 - (k % 2)],
+        [12, 25],
+        [9, 29],
+        [4, 30 - (k % 2)],
       ],
       eyes: 'up',
       ears: 'perk',
