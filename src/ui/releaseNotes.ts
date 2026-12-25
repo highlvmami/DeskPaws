@@ -8,6 +8,18 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.14',
+    date: '2026-12-25',
+    tr: [
+      'Tırmanma baştan çizildi: dört ayaklılar dik duruyor, ön patiler duvarda sırayla yukarı uzanıyor, arka patiler basıyor, kuyruk aşağı sarkıyor.',
+      'Kuş, tavuk, ördek, penguen, kaplumbağa ve ahtapot artık yan yatmıyor; duvara dik şekilde tutunuyor.',
+    ],
+    en: [
+      'Climbing redrawn from scratch: four-legged animals stay upright, front paws reach up the wall in turns, hind paws push, the tail hangs down.',
+      'Birds, chickens, ducks, penguins, turtles and octopuses no longer lie sideways; they cling to the wall upright.',
+    ],
+  },
+  {
     version: '0.11.13',
     date: '2026-12-16',
     tr: [

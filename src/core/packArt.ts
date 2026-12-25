@@ -79,16 +79,9 @@ export function frameIdFor(sprites: PackSprites, state: string, t: number, vy = 
 
 const rotationCache = new WeakMap<PackSprites, boolean>();
 /** Built-in animals whose climb frames are a plain side view (turned to face up the wall). */
-const TURNED_CLIMBERS = new Set([
-  'ants',
-  'bird',
-  'chicken',
-  'duck',
-  'frog',
-  'octopus',
-  'penguin',
-  'turtle',
-]);
+const TURNED_CLIMBERS = new Set(['ants', 'frog']);
+// Upright critters cling to the wall as drawn (turned sideways they just look like they lie down).
+const UPRIGHT_CLIMBERS = new Set(['bird', 'chicken', 'duck', 'octopus', 'penguin', 'turtle']);
 
 /**
  * True when the climb frames are drawn as a normal side view (wider than tall) and must be
@@ -96,6 +89,7 @@ const TURNED_CLIMBERS = new Set([
  */
 export function climbNeedsTurn(sprites: PackSprites, packId = ''): boolean {
   if (TURNED_CLIMBERS.has(packId)) return true;
+  if (UPRIGHT_CLIMBERS.has(packId)) return false;
   const cached = rotationCache.get(sprites);
   if (cached !== undefined) return cached;
   const rows = sprites.frames[sprites.animations.climb?.frames[0] ?? ''];

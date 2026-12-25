@@ -887,19 +887,19 @@ function definePoses() {
     // it. Front paws take turns reaching up, hind paws push against it, the tail hangs down.
     const a = [0, 2, 0, -2][k];
     return {
-      body: [14, 19, 3.5, 7.5],
-      head: [17, 10],
+      body: [17, 19, 4, 7.5],
+      head: [20, 10],
       headR: [5, 4.5],
       legs: [
-        [18, 14, 30, 4 + (a > 0 ? 3 : 0) + (a < 0 ? -1 : 0), false],
-        [17, 14, 29, 9 - a, true],
-        [14, 23, 29, 27 + a, false],
-        [13, 23, 27, 29 - a, true],
+        [21, 14, 29, 4 + (a > 0 ? 3 : 0) + (a < 0 ? -1 : 0), false],
+        [20, 14, 28, 9 - a, true],
+        [18, 24, 28, 27 + a, false],
+        [17, 24, 27, 29 - a, true],
       ],
       tail: [
-        [12, 25],
-        [9, 29],
-        [4, 30 - (k % 2)],
+        [14, 25],
+        [11, 29],
+        [7, 30 - (k % 2)],
       ],
       eyes: 'up',
       ears: 'perk',
