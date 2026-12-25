@@ -344,6 +344,12 @@ export function SettingsTab() {
           {t('settings.reset')}
         </button>
       </div>
+      <div>
+        <button className="btn" onClick={() => void bridge.invoke('app:quit')}>
+          ⏻ {t('settings.quit')}
+        </button>
+        <p className="muted small">{t('settings.quitHint')}</p>
+      </div>
     </div>
   );
 }

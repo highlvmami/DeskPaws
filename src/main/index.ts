@@ -123,6 +123,10 @@ async function start(): Promise<void> {
       writeSettings({ ...readSettings(), autoUpdate });
     },
     installUpdate: runUpdate,
+    quit: () => {
+      markQuitting();
+      app.quit();
+    },
     dockAction: (action) => {
       log.debug(`Dock: ${action}`);
       if (action === 'toggle-control') toggleControlWindow();

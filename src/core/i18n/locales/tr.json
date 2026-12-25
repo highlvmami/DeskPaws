@@ -86,6 +86,8 @@
     "checkFailed": "Denetlenemedi, internet bağlantını kontrol et",
     "themeSystem": "Sistemle aynı",
     "startWithWindows": "Windows açılınca başlat",
+    "quit": "DeskPaws'ı tamamen kapat",
+    "quitHint": "Tüm pencereleri ve arka planda çalışan hayvanları kapatır. Tekrar açana kadar çalışmaz.",
     "activity": "Hareketlilik",
     "activityCalm": "Sakin",
     "activityNormal": "Normal",

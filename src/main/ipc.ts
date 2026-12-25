@@ -116,6 +116,7 @@ export interface IpcDeps {
   setPetSize(size: PetSize): void;
   setAutoUpdate(enabled: boolean): void;
   installUpdate(): Promise<void>;
+  quit(): void;
   dockAction(action: DockAction): void;
 }
 
@@ -223,6 +224,7 @@ export function registerIpc(deps: IpcDeps): void {
     return { ok: lastCheckOk(), version };
   });
   handle('update:install', () => deps.installUpdate());
+  handle('app:quit', () => deps.quit());
 
   handle('log:history', () => logHub.history());
   handle('log:clear', () => {

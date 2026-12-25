@@ -8,6 +8,16 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.16',
+    date: '2026-12-25',
+    tr: [
+      'Ayarların en altına "DeskPaws\'ı tamamen kapat" düğmesi eklendi (arka plandakiyle birlikte kapatır).',
+    ],
+    en: [
+      'A "Quit DeskPaws completely" button at the bottom of Settings (also stops the background part).',
+    ],
+  },
+  {
     version: '0.11.15',
     date: '2026-12-25',
     tr: [

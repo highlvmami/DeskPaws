@@ -86,6 +86,8 @@
     "checkFailed": "Prüfung fehlgeschlagen, bitte Verbindung prüfen",
     "themeSystem": "Wie das System",
     "startWithWindows": "Mit Windows starten",
+    "quit": "DeskPaws komplett beenden",
+    "quitHint": "Schließt alle Fenster und die im Hintergrund laufenden Tiere, bis du es wieder startest.",
     "activity": "Aktivität",
     "activityCalm": "Ruhig",
     "activityNormal": "Normal",

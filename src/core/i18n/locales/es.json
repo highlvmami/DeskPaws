@@ -86,6 +86,8 @@
     "checkFailed": "No se pudo comprobar, revisa tu conexión",
     "themeSystem": "Igual que el sistema",
     "startWithWindows": "Iniciar con Windows",
+    "quit": "Cerrar DeskPaws por completo",
+    "quitHint": "Cierra todas las ventanas y los animales en segundo plano hasta que lo abras de nuevo.",
     "activity": "Actividad",
     "activityCalm": "Tranquila",
     "activityNormal": "Normal",

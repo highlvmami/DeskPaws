@@ -124,6 +124,7 @@ export const invokeChannels = {
   'app:set-auto-update': { req: z.object({ enabled: z.boolean() }), res: {} as AppState },
   'update:check': { req: none, res: {} as { ok: boolean; version: string | null } },
   'update:install': { req: none, res: undefined as void },
+  'app:quit': { req: none, res: undefined as void },
   'animals:add': {
     req: z.object({
       species: animalSpecSchema.shape.species,
