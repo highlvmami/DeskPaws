@@ -8,6 +8,20 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.15',
+    date: '2026-12-25',
+    tr: [
+      'Çok daha az bellek: kontrol paneli kapatılınca tamamen boşaltılıyor, açılınca yeniden kuruluyor.',
+      'Hayvan çizimi 30 kareye (hepsi uyurken 10 kareye) indi; bu CPU ve GPU kullanımını da azaltıyor.',
+      'Her işlem için bellek üst sınırı konuldu.',
+    ],
+    en: [
+      'Much less memory: the control panel is fully released when closed and rebuilt when opened.',
+      'Animal drawing runs at 30 fps (10 fps while everyone sleeps), which also lowers CPU and GPU use.',
+      'A memory ceiling for every renderer process.',
+    ],
+  },
+  {
     version: '0.11.14',
     date: '2026-12-25',
     tr: [

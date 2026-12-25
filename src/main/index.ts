@@ -40,6 +40,8 @@ const log = createLogger('app');
 
 // E4: crash dumps stay on the local disk; nothing is uploaded.
 crashReporter.start({ uploadToServer: false, compress: true });
+// Keep renderer heaps small: the pages are tiny, so a low V8 ceiling only forces earlier GC.
+app.commandLine.appendSwitch('js-flags', '--max-old-space-size=256');
 
 process.on('uncaughtException', (err) => log.error('Uncaught exception', errorDetail(err)));
 process.on('unhandledRejection', (err) => log.error('Unhandled rejection', errorDetail(err)));
@@ -105,8 +107,7 @@ async function start(): Promise<void> {
       return;
     }
     trayNotice(t('notify.update', { version }), () => {
-      showControlWindow();
-      getControlWindow()?.webContents.send('ui:navigate', { tab: 'settings' });
+      showControlWindow('settings');
     });
   });
 
@@ -127,8 +128,7 @@ async function start(): Promise<void> {
       if (action === 'toggle-control') toggleControlWindow();
       else if (action === 'toggle-pause') setPaused(!appState.get().paused);
       else if (action === 'open-settings') {
-        showControlWindow();
-        getControlWindow()?.webContents.send('ui:navigate', { tab: 'settings' });
+        showControlWindow('settings');
       }
     },
   });
@@ -155,8 +155,7 @@ async function start(): Promise<void> {
     toggleFocus,
     takePhoto: () => void takePhoto(),
     addAnimal: () => {
-      showControlWindow();
-      getControlWindow()?.webContents.send('ui:navigate', { tab: 'add-animal' });
+      showControlWindow('add-animal');
     },
     quit: () => {
       markQuitting();
@@ -167,8 +166,7 @@ async function start(): Promise<void> {
     (id) => {
       broadcastToOverlays('world:say', { icon: 'heart' });
       trayNotice(t('notify.achievement', { name: t(`achievements.${id}.name`) }), () => {
-        showControlWindow();
-        getControlWindow()?.webContents.send('ui:navigate', { tab: 'achievements' });
+        showControlWindow('achievements');
       });
     },
     (q) => {
@@ -176,8 +174,7 @@ async function start(): Promise<void> {
       trayNotice(
         t('notify.quest', { name: t(`quests.${q.kind}`, { n: q.target }), points: q.reward }),
         () => {
-          showControlWindow();
-          getControlWindow()?.webContents.send('ui:navigate', { tab: 'achievements' });
+          showControlWindow('achievements');
         },
       );
     },
@@ -189,8 +186,7 @@ async function start(): Promise<void> {
     if (!isGiftReady() || giftNoticeDay === day) return;
     giftNoticeDay = day;
     trayNotice(t('notify.gift'), () => {
-      showControlWindow();
-      getControlWindow()?.webContents.send('ui:navigate', { tab: 'achievements' });
+      showControlWindow('achievements');
     });
   };
   setTimeout(giftNudge, 20_000);
@@ -225,7 +221,7 @@ async function start(): Promise<void> {
       broadcastToOverlays(m.type === 'toast' ? 'world:notice' : 'world:trash', {});
   });
   createDock();
-  createControlWindow(!startHidden);
+  if (!startHidden) createControlWindow(true);
   log.success('Ready');
 }
 

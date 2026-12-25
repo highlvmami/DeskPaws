@@ -49,13 +49,10 @@ export function createControlWindow(showOnReady: boolean): BrowserWindow {
   win.on('minimize', syncVisible);
   win.on('restore', syncVisible);
 
-  // X hides to tray instead of quitting.
-  win.on('close', (e) => {
-    if (!quitting) {
-      e.preventDefault();
-      win?.hide();
-      log.debug('Control window hidden to tray');
-    }
+  // X closes the window completely (its renderer frees all its memory); the app lives on in the
+  // tray and the window is rebuilt when it is opened again.
+  win.on('close', () => {
+    if (!quitting) log.debug('Control window closed (renderer released)');
   });
   win.on('closed', () => {
     win = null;
@@ -76,15 +73,24 @@ export function createControlWindow(showOnReady: boolean): BrowserWindow {
   return win;
 }
 
-export function showControlWindow(): void {
-  const w = getControlWindow() ?? createControlWindow(true);
+export function showControlWindow(tab?: string): void {
+  const existing = getControlWindow();
+  const w = existing ?? createControlWindow(true);
   if (w.isMinimized()) w.restore();
   w.show();
   w.focus();
+  if (!tab) return;
+  if (existing && !existing.webContents.isLoading()) w.webContents.send('ui:navigate', { tab });
+  else
+    w.webContents.once('did-finish-load', () => {
+      setTimeout(() => {
+        if (!w.isDestroyed()) w.webContents.send('ui:navigate', { tab });
+      }, 300);
+    });
 }
 
 export function toggleControlWindow(): void {
   const w = getControlWindow();
-  if (w && w.isVisible() && !w.isMinimized()) w.hide();
+  if (w && w.isVisible() && !w.isMinimized()) w.close();
   else showControlWindow();
 }

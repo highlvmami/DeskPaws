@@ -719,7 +719,7 @@ function applyPrefs(s: AppState): void {
     for (const a of actors) a.pet.idle = activityWeights(a.pack.manifest.behaviour.idle, level);
   if (old.climb !== prefs.climb && world) rebuildWorld();
   const saving = prefs.batterySaver && system.onBattery;
-  loop.minFrameMs = saving ? 33 : 0;
+  updateFrameLimit();
   weather.density = saving ? 0.5 : 1;
   weather.set(
     prefs.weather === 'off'
@@ -747,6 +747,13 @@ function applySize(size: PetSize): void {
   scale = next;
   for (const { pet, pack } of actors)
     resizePet(pet, pack.manifest.hitbox.width * scale, pack.manifest.hitbox.height * scale);
+}
+
+/** 30 fps is plenty for pixel art; sleeping animals only need a slow redraw. */
+function updateFrameLimit(): void {
+  const saving = prefs.batterySaver && system.onBattery;
+  const allAsleep = actors.length > 0 && actors.every((a) => a.pet.mode === 'sleep');
+  loop.minFrameMs = saving ? 50 : allAsleep ? 100 : 33;
 }
 
 function applyPaused(p: boolean): void {
@@ -875,6 +882,7 @@ bridge.on('overlay:cursor', ({ x, y }) => {
 
 // ---- Entity snapshot for the control window (2 Hz, tiny payload) ---------------------------
 setInterval(() => {
+  updateFrameLimit();
   bridge.send('world:entities', {
     entities: actors.map(({ spec, pet }) => ({
       id: spec.id,
