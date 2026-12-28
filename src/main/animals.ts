@@ -4,6 +4,7 @@ import type { Accessory } from '@core/accessories';
 import { applyAction, decay, FULL_NEEDS, MAX_OFFLINE_H, moodOf, type CareAction } from '@core/care';
 import { createLogger } from './logger';
 import { loadPacks } from './packs';
+import { setPrefs } from './prefs';
 import { readSettings, writeSettings } from './settings';
 import { appState } from './state';
 import { persistProgress, track } from './progress';
@@ -42,6 +43,7 @@ export async function loadAnimals(): Promise<void> {
         adoptedAt: Date.now(),
       },
     ]);
+    setPrefs({ tourDone: false });
     track({ type: 'adopt', species: cat.manifest.id, animals: 1 });
     log.success(`Welcome! A ${cat.manifest.id} (${v.id}) moved in`);
     return;

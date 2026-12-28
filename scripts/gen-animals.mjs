@@ -1155,7 +1155,7 @@ function defineBird() {
     { wing: 'out', legs: 'dangle' },
   ]);
   add('land', 10, [{ wing: 'out', bob: 1 }, {}], false);
-  add('climb', 10, [{ wing: 'up' }, { wing: 'down' }, { wing: 'up' }, { wing: 'down' }]);
+  addCling('bird');
   add(
     'pounce',
     8,
@@ -1817,11 +1817,7 @@ function definePenguin() {
     [0, 1, 2, 3].map((k) => ({ flip: k % 2 ? 'up' : 'out', eyes: 'wide', beak: 'open' })),
   );
   add('land', 10, [{ low: 2 }, {}], false);
-  add(
-    'climb',
-    8,
-    [0, 1, 2, 3].map((k) => ({ flip: k % 2 ? 'up' : 'out', feet: k })),
-  );
+  addCling('penguin');
   add(
     'dizzy',
     6,
@@ -2005,11 +2001,7 @@ function defineFowl(kind) {
       [0, 1, 2, 3].map((k) => ({ wing: k % 2 ? 'up' : 'out', eyes: 'wide', beak: 'open' })),
     );
     add('land', 10, [{ low: 2 }, {}], false);
-    add(
-      'climb',
-      8,
-      [0, 1, 2, 3].map((k) => ({ wing: k % 2 ? 'up' : 'out', feet: k })),
-    );
+    addCling(kind);
     add(
       'dizzy',
       6,
@@ -2265,7 +2257,7 @@ function defineOctopus() {
     wave(2, { up: 1, eyes: 'wide', mouth: 'open' }),
   ]);
   add('land', 10, [{ squash: 1.5 }, {}], false);
-  add('climb', 8, [wave(0, { up: 0.6 }), wave(2, { up: 0.6 })]);
+  addCling('octopus');
   add(
     'dizzy',
     6,
@@ -2403,6 +2395,156 @@ function defineAnts() {
     [0, 1, 2].map((k) => ({ up: 2, step: k, gap: -1 })),
   );
   add('eat', 6, [{ crumb: -1 }, { crumb: -1, step: 1 }, { crumb: -1 }, { crumb: -1, step: 1 }]);
+}
+
+// ---- Clinging to a wall (the wall is on the right) -------------------------------------------
+/**
+ * Upright birds, penguins and the octopus on a wall: the body keeps some distance, only the
+ * feet (flippers, arms) touch it and take turns reaching up.
+ */
+const CLING = {
+  //          body        belly head  tail   wing  beak  foot  size
+  bird: { b: 'b', l: 'l', h: 'q', t: 't', w: 'k', rx: 4.2, ry: 5.6, hr: 3.4 },
+  chicken: { b: 'b', l: 'l', h: 'b', t: 'd', w: 'd', rx: 5.2, ry: 6.4, hr: 3.4 },
+  duck: { b: 'b', l: 'l', h: 'b', t: 'd', w: 'd', rx: 4.8, ry: 6.8, hr: 3.6 },
+  owl: { b: 'b', l: 'l', h: 'b', t: 'd', w: 'd', rx: 5.4, ry: 6.8, hr: 4.8 },
+  penguin: { b: 'b', l: 'l', h: 'b', t: 'd', w: 'd', rx: 5.2, ry: 7.6, hr: 4.3 },
+};
+function drawCling({ kind, k }) {
+  const g = new Grid();
+  const c = CLING[kind];
+  const a = [0, 2, 0, -2][k];
+  const up = k % 2 === 0;
+  const cx = 18;
+  const cy = 19 - (up ? 0 : 0.6);
+  // tail hangs down, away from the wall
+  if (kind === 'chicken') g.tri([cx - 4, cy + 2], [cx - 9, cy + 7], [cx - 2, cy + 6], c.t, 'tail');
+  else g.tri([cx - 3, cy + 3], [cx - 5, cy + c.ry + 5], [cx + 1, cy + c.ry], c.t, 'tail');
+  // feet: short legs straight to the wall, toes along it
+  for (const [y, d] of [
+    [cy + 1, a],
+    [cy + 5.5, -a],
+  ]) {
+    const fy = y + d * 0.5;
+    g.line(
+      [
+        [cx + 3, y + 0.5],
+        [28, fy],
+      ],
+      0.5,
+      'f',
+      'leg',
+    );
+    g.rect(29, fy - 1, 29, fy, 'f', 'feet');
+  }
+  g.ellipse(cx, cy, c.rx, c.ry, c.b, 'body');
+  g.ellipse(cx + 1.6, cy + 0.8, c.rx - 2, c.ry - 1.8, c.l, 'belly');
+  // head, looking up the wall
+  const hx = cx + 2.5;
+  const hy = cy - c.ry - 1.5;
+  if (kind === 'duck') g.rect(cx, hy + 1, hx + 1, cy - 4, c.b, 'neck');
+  g.ellipse(hx, hy, c.hr, c.hr - 0.2, c.h, 'head');
+  if (kind === 'penguin') g.ellipse(hx + 1.7, hy + 0.5, 2.2, 2.2, 'l', 'face');
+  if (kind === 'chicken') {
+    g.rect(hx - 1, hy - c.hr - 1, hx + 1, hy - c.hr, 'k', 'comb');
+    g.set(hx, hy - c.hr - 2, 'k');
+    g.rect(hx + 2, hy + 2, hx + 2, hy + 3, 'k', 'wattle');
+  }
+  if (kind === 'owl') {
+    g.tri([hx - 4, hy - 3], [hx - 2, hy - 3.5], [hx - 4.5, hy - 6], 'd', 'tuft');
+    g.tri([hx + 2, hy - 3.5], [hx + 4, hy - 3], [hx + 4, hy - 6], 'd', 'tuft');
+    g.ellipse(hx - 0.6, hy + 0.3, 2, 2, 'l', 'face');
+    g.ellipse(hx + 2.8, hy + 0.3, 1.8, 2, 'l', 'face');
+  }
+  // beak
+  if (kind === 'duck') g.rect(hx + 2, hy - 0.4, hx + 5.5, hy + 0.8, 'n', 'beak');
+  else if (kind === 'owl')
+    g.tri([hx + 0.6, hy + 1.4], [hx + 2, hy + 1.4], [hx + 1.3, hy + 3.2], 'n');
+  else g.tri([hx + c.hr - 0.8, hy - 1], [hx + c.hr + 2, hy - 0.8], [hx + c.hr - 0.8, hy + 1], 'n');
+  // wing on the back flaps for balance; a penguin reaches for the wall with its flippers
+  if (kind === 'penguin') {
+    for (const [y, d] of [
+      [cy - 4, -a],
+      [cy - 2, a],
+    ])
+      g.line(
+        [
+          [cx + 2, y + 1],
+          [25, y - 1 + d * 0.5],
+          [29, y - 3 + d],
+        ],
+        0.9,
+        'd',
+        'flip',
+      );
+  } else if (up) g.tri([cx - 1, cy - 4], [cx - 2, cy + 2], [cx - 10, cy - 7], c.w, 'wing');
+  else g.tri([cx - 1, cy - 3], [cx - 2, cy + 3], [cx - 10, cy + 3], c.w, 'wing');
+  if (kind === 'bird')
+    g.paint((x, y, part) => (part === 'wing' && (x + y) % 3 === 0 ? 'd' : null), 'k');
+  // eyes
+  if (kind === 'owl')
+    for (const ex of [Math.round(hx - 0.6), Math.round(hx + 2.8)]) {
+      g.rect(ex - 1, Math.round(hy) - 1, ex, Math.round(hy), 'e');
+      g.set(ex - 1, Math.round(hy) - 1, 'w');
+    }
+  else {
+    const ex = Math.round(hx + 1);
+    const ey = Math.round(hy - 1);
+    g.set(ex, ey, 'e');
+    if (kind === 'penguin' || kind === 'bird') g.set(ex, ey + 1, 'e');
+  }
+  g.outline();
+  return g.rows();
+}
+
+/** The octopus sticks to the wall with its arms, one after the other. */
+function drawClingOctopus({ k }) {
+  const g = new Grid();
+  const cx = 12;
+  const hy = 14 + (k % 2 ? -0.5 : 0);
+  for (let i = 0; i < 5; i++) {
+    const far = i % 2 === 1;
+    const a = [0, 1.5, 0, -1.5][(k + i) % 4];
+    const y1 = 6 + i * 5 + a;
+    g.line(
+      [
+        [cx + 2 - i * 0.6, hy + 2 + i * 0.9],
+        [cx + 9, (hy + 4 + y1) / 2 + i],
+        [28, y1],
+        [29, y1 - 2],
+      ],
+      far ? 0.9 : 1.1,
+      far ? 'd' : 'b',
+      'arm',
+    );
+  }
+  g.paint((x, y, part) => (part === 'arm' && x > 20 && (x + y) % 3 === 0 ? 'l' : null), 'b');
+  g.ellipse(cx, hy, 7, 7.5, 'b', 'head');
+  g.paint((x, y, part) => (part === 'head' && x < cx - 4 ? 'd' : null), 'b');
+  g.paint(
+    (x, y, part) => (part === 'head' && y < hy - 3 && (x * 5 + y * 3) % 13 === 0 ? 's' : null),
+    'b',
+  );
+  const ey = Math.round(hy);
+  for (const ex of [cx - 1, cx + 4]) {
+    g.rect(ex, ey - 1, ex + 1, ey, 'e');
+    g.set(ex, ey - 1, 'w');
+  }
+  g.set(cx + 2, ey + 2, 'o');
+  g.set(cx + 3, ey + 2, 'o');
+  g.outline();
+  return g.rows();
+}
+/** Adds the climb animation with its own drawing, then goes back to the species' normal one. */
+function addCling(kind) {
+  const normal = DRAW;
+  DRAW = kind === 'octopus' ? drawClingOctopus : drawCling;
+  add(
+    'climb',
+    7,
+    [0, 1, 2, 3].map((k) => ({ kind, k })),
+  );
+  DRAW = normal;
 }
 
 const CRITTERS = {

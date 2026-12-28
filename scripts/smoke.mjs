@@ -69,6 +69,15 @@ try {
   const bad = (await invoke(ui, 'log:history')).filter((l) => l.level === 'error');
   check(bad.length === 0, `no errors in the log${bad.map((l) => `\n     ${l.message}`).join('')}`);
 
+  // Online service, so only reported: an outage there must not block a release.
+  const cities = await invoke(ui, 'weather:search', { name: 'Ankara' });
+  console.log(`     city search: ${cities ? cities.map((c) => c.name).join(' | ') : 'no answer'}`);
+  if (cities?.[0]) {
+    await invoke(ui, 'settings:set', { weather: 'real', city: cities[0] });
+    const w = await until(async () => (await invoke(ui, 'app:get-state')).system.weather, 10_000);
+    console.log(`     weather there: ${w ? `${w.sky}, ${w.temp}°C` : 'no answer'}`);
+  }
+
   // Closing the control window frees its process; opening it again rebuilds it.
   await app.evaluate(({ BrowserWindow }) => {
     BrowserWindow.getAllWindows()

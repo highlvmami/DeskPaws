@@ -984,3 +984,56 @@ kbd {
   color: #ff6f91;
   border-color: #ff6f91;
 }
+
+/* Welcome tour */
+.tour-back {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 55%);
+}
+.tour {
+  width: min(460px, calc(100vw - 40px));
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  text-align: center;
+}
+.tour h2 {
+  margin: 8px 0;
+}
+.tour p {
+  line-height: 1.5;
+}
+.tour-icon {
+  font-size: 40px;
+}
+.tour-options {
+  margin-top: 12px;
+  text-align: left;
+}
+.tour-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+.key-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.key-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.city {
+  display: block;
+  margin: 4px 0;
+}

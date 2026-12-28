@@ -23,6 +23,7 @@ class AppStateStore extends EventEmitter {
     progress: EMPTY_PROGRESS,
     notes: EMPTY_NOTES,
     placement: {},
+    takenShortcuts: [],
   };
 
   get(): AppState {

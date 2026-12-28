@@ -1,3 +1,5 @@
+import type { RealWeather } from './realWeather';
+
 /**
  * What the computer is doing, as far as the animals care, plus the focus (Pomodoro) timer.
  * Computed in the main process, mirrored in AppState.
@@ -13,6 +15,8 @@ export interface SystemStatus {
   music: boolean;
   /** The Windows session is locked (or the PC is going to sleep): everything rests. */
   locked: boolean;
+  /** Real weather in the chosen city (null = off or unknown). */
+  weather: RealWeather | null;
 }
 export const IDLE_SYSTEM: SystemStatus = {
   onBattery: false,
@@ -20,6 +24,7 @@ export const IDLE_SYSTEM: SystemStatus = {
   night: false,
   music: false,
   locked: false,
+  weather: null,
 };
 
 export interface FocusState {
@@ -30,11 +35,10 @@ export interface FocusState {
   rounds: number;
 }
 export const FOCUS_OFF: FocusState = { phase: 'off', endsAt: null, rounds: 0 };
-export const FOCUS_MIN = 25;
-export const BREAK_MIN = 5;
 
 export function isNight(d: Date, from = 23, to = 7): boolean {
   const h = d.getHours();
+  if (from === to) return false;
   return from > to ? h >= from || h < to : h >= from && h < to;
 }
 

@@ -79,9 +79,9 @@ export function frameIdFor(sprites: PackSprites, state: string, t: number, vy = 
 
 const rotationCache = new WeakMap<PackSprites, boolean>();
 /** Built-in animals whose climb frames are a plain side view (turned to face up the wall). */
-const TURNED_CLIMBERS = new Set(['ants', 'frog']);
-// Upright critters cling to the wall as drawn (turned sideways they just look like they lie down).
-const UPRIGHT_CLIMBERS = new Set(['bird', 'chicken', 'duck', 'octopus', 'penguin', 'turtle']);
+const TURNED_CLIMBERS = new Set(['ants', 'frog', 'turtle']);
+/** These have their own drawing of clinging to a wall. */
+const UPRIGHT_CLIMBERS = new Set(['bird', 'chicken', 'duck', 'octopus', 'owl', 'penguin']);
 
 /**
  * True when the climb frames are drawn as a normal side view (wider than tall) and must be
@@ -112,4 +112,21 @@ export function climbNeedsTurn(sprites: PackSprites, packId = ''): boolean {
   }
   rotationCache.set(sprites, result);
   return result;
+}
+
+/**
+ * How far (in sprite pixels from the middle) the climb frames reach towards the wall, so the
+ * paws end exactly on it: neither inside the window nor in the air.
+ */
+export function climbReach(sprites: PackSprites, packId = ''): number {
+  const turned = climbNeedsTurn(sprites, packId);
+  let max = 0;
+  for (const id of sprites.animations.climb?.frames ?? [])
+    sprites.frames[id]?.forEach((row, y) => {
+      // Turned to face up, the bottom of the side view is what touches the wall.
+      if (turned) max = /[^.]/.test(row) ? Math.max(max, y + 1) : max;
+      else max = Math.max(max, row.replace(/\.+$/, '').length);
+    });
+  // The outermost column is the dark outline: it may overlap the edge.
+  return max ? Math.max(2, max - 1 - sprites.size / 2) : sprites.size / 4;
 }

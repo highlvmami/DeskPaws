@@ -1,5 +1,11 @@
 import { app, globalShortcut } from 'electron';
-import { DEFAULT_PREFS, SHORTCUTS, type Prefs, type ShortcutAction } from '@core/prefs';
+import {
+  DEFAULT_PREFS,
+  SHORTCUT_ACTIONS,
+  shortcutKeys,
+  type Prefs,
+  type ShortcutAction,
+} from '@core/prefs';
 import { createLogger } from './logger';
 import { setMainLanguage } from './i18n';
 import { readSettings, writeSettings } from './settings';
@@ -25,13 +31,20 @@ function apply(p: Prefs): void {
       log.warn('Could not change start with Windows', String(e));
     }
   }
-  if (prev?.shortcuts !== p.shortcuts) {
+  const keys = (x: Prefs): string => SHORTCUT_ACTIONS.map((a) => shortcutKeys(x, a)).join();
+  if (!prev || prev.shortcuts !== p.shortcuts || keys(prev) !== keys(p)) {
+    const taken: ShortcutAction[] = [];
     globalShortcut.unregisterAll();
     if (p.shortcuts)
-      for (const [action, accel] of Object.entries(SHORTCUTS)) {
-        const ok = globalShortcut.register(accel, () => onShortcut(action as ShortcutAction));
-        if (!ok) log.warn(`Shortcut ${accel} is used by another app`);
+      for (const action of SHORTCUT_ACTIONS) {
+        const accel = shortcutKeys(p, action);
+        if (!accel) continue;
+        if (!globalShortcut.register(accel, () => onShortcut(action))) {
+          taken.push(action);
+          log.warn(`Shortcut ${accel} is used by another app`);
+        }
       }
+    appState.update({ takenShortcuts: taken });
   }
 }
 

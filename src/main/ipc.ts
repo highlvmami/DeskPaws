@@ -1,3 +1,4 @@
+import { searchCity } from './weather';
 import {
   clipboard,
   dialog,
@@ -45,11 +46,20 @@ import { deletePhoto, listPhotos, openPhoto, saveCard, savePhoto, takePhoto } fr
 import { addAnimal, careAction, customizeAnimal, dropSpecies, removeAnimal } from './animals';
 import { exportPack, importPack, removePack } from './packs';
 import { testCalendar } from './calendar';
-import { accountStatus, backupNow, restoreNow, signIn, signOut, signUp } from './cloud';
+import {
+  accountStatus,
+  deleteAccount,
+  backupNow,
+  restoreNow,
+  signIn,
+  signOut,
+  signUp,
+} from './cloud';
 import {
   deleteFromGallery,
   installFromGallery,
   likePack,
+  reportPack,
   listGallery,
   shareToGallery,
 } from './gallery';
@@ -185,6 +195,8 @@ export function registerIpc(deps: IpcDeps): void {
   handle('photos:open', ({ name }) => openPhoto(name));
   handle('gift:open', () => claimGift());
   handle('calendar:test', () => testCalendar());
+  handle('weather:search', ({ name }) => searchCity(name, appState.get().prefs.language));
+  handle('account:delete', () => deleteAccount());
   handle('account:status', () => accountStatus());
   handle('account:sign-up', ({ email, password }) => signUp(email, password));
   handle('account:sign-in', ({ email, password }) => signIn(email, password));
@@ -194,7 +206,8 @@ export function registerIpc(deps: IpcDeps): void {
   });
   handle('account:backup', () => backupNow());
   handle('account:restore', () => restoreNow());
-  handle('gallery:list', ({ sort }) => listGallery(sort));
+  handle('gallery:list', ({ sort, search }) => listGallery(sort, search));
+  handle('gallery:report', ({ id, reason }) => reportPack(id, reason));
   handle('gallery:like', ({ id, like }) => likePack(id, like));
   handle('gallery:install', async ({ id }) => {
     const r = await installFromGallery(id);

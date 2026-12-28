@@ -2,6 +2,9 @@ import type { Mood } from './care';
 
 /** Speech-bubble icons and accessory bitmaps, baked once. */
 export type BubbleIcon =
+  | 'sun'
+  | 'cloud'
+  | 'snow'
   | 'fish'
   | 'bone'
   | 'cheese'
@@ -23,6 +26,18 @@ export type BubbleIcon =
 
 const O = '#2b1d2a';
 export const ICONS: Record<BubbleIcon, { palette: Record<string, string>; pixels: string[] }> = {
+  sun: {
+    palette: { y: '#ffd65c', a: '#ff9f43' },
+    pixels: ['y..y..y', '.yaaay.', '.aaaaa.', 'yaaaaay', '.aaaaa.', '.yaaay.', 'y..y..y'],
+  },
+  cloud: {
+    palette: { o: O, w: '#dfe8f5', b: '#6bb8ff' },
+    pixels: ['..ooo...', '.owwwoo.', 'owwwwwwo', 'oooooooo', '.b..b..b', 'b..b..b.'],
+  },
+  snow: {
+    palette: { b: '#8fc4ff' },
+    pixels: ['b..b..b', '.b.b.b.', '..bbb..', 'bbbbbbb', '..bbb..', '.b.b.b.', 'b..b..b'],
+  },
   fish: {
     palette: { o: O, b: '#6bb8ff', w: '#ffffff' },
     pixels: ['..oooo.o', '.obbwbob', 'obbbbbbo', '.obbbbob', '..oooo.o'],

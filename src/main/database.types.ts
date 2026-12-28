@@ -55,6 +55,12 @@ export type Database = {
         };
         Relationships: [];
       };
+      gallery_reports: {
+        Row: { pack: string; user_id: string; reason: string; created_at: string };
+        Insert: { pack: string; user_id?: string; reason: string; created_at?: string };
+        Update: { reason?: string };
+        Relationships: [];
+      };
       gallery_likes: {
         Row: { pack: string; user_id: string; created_at: string };
         Insert: { pack: string; user_id?: string; created_at?: string };
@@ -63,7 +69,10 @@ export type Database = {
       };
     };
     Views: { [_ in never]: never };
-    Functions: { count_download: { Args: { pack: string }; Returns: undefined } };
+    Functions: {
+      count_download: { Args: { pack: string }; Returns: undefined };
+      delete_my_account: { Args: Record<string, never>; Returns: undefined };
+    };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };

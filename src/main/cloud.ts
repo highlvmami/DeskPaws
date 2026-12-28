@@ -171,6 +171,21 @@ export async function signOut(): Promise<void> {
   log.info('Signed out');
 }
 
+/** Deletes the account with everything stored online; this PC's data stays. */
+export async function deleteAccount(): Promise<Result> {
+  try {
+    const { data: s } = await cloud().auth.getSession();
+    if (!s.session) return { ok: false, error: 'invalid' };
+    const { error } = await cloud().rpc('delete_my_account');
+    if (error) return fail(error, 'Delete account');
+    await signOut();
+    log.success('Account and online data deleted');
+    return { ok: true };
+  } catch (e) {
+    return fail(e, 'Delete account');
+  }
+}
+
 let lastSent = '';
 export async function backupNow(force = true): Promise<Result> {
   try {

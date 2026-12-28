@@ -68,6 +68,8 @@ export interface FunActor {
   spec: AnimalSpec;
   pet: Pet;
   fun: FunState;
+  /** How far the paws reach towards a wall while climbing (screen pixels). */
+  reach?: number;
 }
 
 export interface FunWorld {
@@ -303,7 +305,7 @@ function startWallClimb(a: FunActor, w: FunWorld, edge: number): void {
   b.standingOn = null;
   b.vx = 0;
   b.vy = 0;
-  b.x = edge - p.facing * b.height * 0.45;
+  b.x = edge - p.facing * (a.reach ?? b.height * 0.45);
   const span = w.world.groundY - w.world.top;
   a.fun.climb = {
     platformId: 'wall',
@@ -326,7 +328,7 @@ function startClimb(a: FunActor, w: FunWorld): void {
     b.standingOn = null;
     b.vx = 0;
     b.vy = 0;
-    b.x = edge - p.facing * b.height * 0.45;
+    b.x = edge - p.facing * (a.reach ?? b.height * 0.45);
     a.fun.climb = { platformId: q.id, top: q.y };
     return;
   }

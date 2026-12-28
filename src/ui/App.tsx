@@ -4,6 +4,7 @@ import { bridge, uiLog } from './bridge';
 import { TAB_IDS, useUi, type TabId } from './store';
 import { Header } from './components/Header';
 import { AnimalList } from './components/AnimalList';
+import { Tour } from './components/Tour';
 import { RightPanel } from './components/RightPanel';
 
 export function App() {
@@ -62,6 +63,7 @@ export function App() {
         <AnimalList />
         <RightPanel />
       </main>
+      <Tour />
     </div>
   );
 }

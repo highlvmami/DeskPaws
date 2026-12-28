@@ -59,5 +59,15 @@ export interface GalleryItem {
   data: unknown;
 }
 
+export const REPORT_REASONS = ['offensive', 'stolen', 'broken'] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+/** A safe search pattern: only letters, digits, spaces and dashes reach the filter. */
+export const searchTerm = (s: string): string =>
+  s
+    .replace(/[^\p{L}\p{N} -]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
 export const GALLERY_SORTS = ['popular', 'new'] as const;
 export type GallerySort = (typeof GALLERY_SORTS)[number];

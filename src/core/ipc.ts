@@ -15,8 +15,14 @@ import { PET_SIZES, type AnimalPack } from './pack';
 import type { Platform } from '@world/platforms';
 import { CARE_ACTIONS } from './care';
 import { ACCESSORIES } from './accessories';
-import { GALLERY_SORTS, type AccountStatus, type CloudError, type GalleryItem } from './cloud';
-import { prefsPatchSchema, type Prefs } from './prefs';
+import {
+  GALLERY_SORTS,
+  REPORT_REASONS,
+  type AccountStatus,
+  type CloudError,
+  type GalleryItem,
+} from './cloud';
+import { prefsPatchSchema, type City, type Prefs, type ShortcutAction } from './prefs';
 import type { FocusState, SystemStatus } from './system';
 import { FUN_EVENTS, type Progress } from './progress';
 import { notesSchema, type Notes } from './notes';
@@ -54,7 +60,7 @@ export const animalSpecSchema = z.object({
     .optional(),
 });
 export type AnimalSpec = z.infer<typeof animalSpecSchema>;
-export const MAX_ANIMALS = 6;
+export const MAX_ANIMALS = 12;
 
 export const appStateSchema = z.object({
   paused: z.boolean(),
@@ -78,6 +84,8 @@ export type AppState = z.infer<typeof appStateSchema> & {
   notes: Notes;
   /** Which monitor each animal is on (missing = primary), and where it walked in from. */
   placement: Record<string, Placement>;
+  /** Shortcuts that another program already uses. */
+  takenShortcuts: ShortcutAction[];
 };
 
 export interface Placement {
@@ -163,6 +171,11 @@ export const invokeChannels = {
     req: z.object({ dataUrl: z.string().max(12_000_000) }),
     res: null as string | null,
   },
+  'weather:search': {
+    req: z.object({ name: z.string().trim().min(2).max(60) }),
+    res: null as City[] | null,
+  },
+  'account:delete': { req: none, res: {} as CloudResult },
   'account:status': { req: none, res: {} as AccountStatus },
   'account:sign-up': { req: credentials, res: {} as CloudResult },
   'account:sign-in': { req: credentials, res: {} as CloudResult },
@@ -170,10 +183,14 @@ export const invokeChannels = {
   'account:backup': { req: none, res: {} as CloudResult },
   'account:restore': { req: none, res: {} as CloudResult },
   'gallery:list': {
-    req: z.object({ sort: z.enum(GALLERY_SORTS) }),
+    req: z.object({ sort: z.enum(GALLERY_SORTS), search: z.string().max(40).optional() }),
     res: {} as { items: GalleryItem[]; error?: CloudError },
   },
   'gallery:like': { req: z.object({ id: z.uuid(), like: z.boolean() }), res: {} as CloudResult },
+  'gallery:report': {
+    req: z.object({ id: z.uuid(), reason: z.enum(REPORT_REASONS) }),
+    res: {} as CloudResult,
+  },
   'gallery:install': { req: z.object({ id: z.uuid() }), res: {} as CloudResult },
   'gallery:share': {
     req: z.object({ packId: animalSpecSchema.shape.species, author: z.string().trim().max(30) }),

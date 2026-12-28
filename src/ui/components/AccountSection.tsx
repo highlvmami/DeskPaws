@@ -13,6 +13,7 @@ export function AccountSection() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [sure, setSure] = useState(false);
+  const [word, setWord] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const refresh = (): void => void bridge.invoke('account:status').then(setSt);
   useEffect(refresh, []);
@@ -74,7 +75,42 @@ export function AccountSection() {
             >
               {t('account.signOut')}
             </button>
+            <button
+              className="link-btn small err"
+              disabled={busy}
+              onClick={() => setWord(word === null ? '' : null)}
+            >
+              {t('account.delete')}
+            </button>
           </div>
+          {word !== null && (
+            <form
+              className="account"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (word.trim().toLowerCase() !== st.email?.toLowerCase()) return;
+                setWord(null);
+                run(bridge.invoke('account:delete'), t('account.deleted'));
+              }}
+            >
+              <p className="small">{t('account.deleteHint')}</p>
+              <input
+                type="text"
+                autoComplete="off"
+                placeholder={st.email}
+                aria-label={t('account.email')}
+                value={word}
+                onChange={(e) => setWord(e.target.value)}
+              />
+              <button
+                className="btn"
+                type="submit"
+                disabled={busy || word.trim().toLowerCase() !== st.email.toLowerCase()}
+              >
+                {t('account.deleteConfirm')}
+              </button>
+            </form>
+          )}
         </div>
       ) : (
         <form

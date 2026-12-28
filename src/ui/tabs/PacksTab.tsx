@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AnimalPack } from '@core/pack';
-import { GALLERY_SORTS, type GalleryItem, type GallerySort } from '@core/cloud';
+import {
+  GALLERY_SORTS,
+  REPORT_REASONS,
+  type GalleryItem,
+  type GallerySort,
+  type ReportReason,
+} from '@core/cloud';
 import { frameArt } from '@core/packArt';
 import { rasterize } from '@core/pixelArt';
 import { bridge } from '../bridge';
@@ -32,13 +38,20 @@ function OnlineGallery() {
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [sort, setSort] = useState<GallerySort>('popular');
+  const [typed, setTyped] = useState('');
+  const [search, setSearch] = useState('');
+  const [reporting, setReporting] = useState<string | null>(null);
+  useEffect(() => {
+    const id = window.setTimeout(() => setSearch(typed.trim()), 400);
+    return () => window.clearTimeout(id);
+  }, [typed]);
   const load = useCallback(
     () =>
-      void bridge.invoke('gallery:list', { sort }).then((r) => {
+      void bridge.invoke('gallery:list', { sort, search }).then((r) => {
         setItems(r.items);
         if (r.error) setNote(t(`account.err.${r.error}`));
       }),
-    [t, sort],
+    [t, sort, search],
   );
   useEffect(load, [load]);
   const like = (g: GalleryItem): void => {
@@ -66,8 +79,30 @@ function OnlineGallery() {
         load();
       });
   };
+  const report = (id: string, reason: ReportReason): void => {
+    setReporting(null);
+    void bridge
+      .invoke('gallery:report', { id, reason })
+      .then((r) =>
+        setNote(
+          r.ok
+            ? t('cloudPacks.reported')
+            : r.error === 'invalid'
+              ? t('cloudPacks.reportLogin')
+              : t(`account.err.${r.error}`),
+        ),
+      );
+  };
   return (
     <>
+      <input
+        className="name-input"
+        type="search"
+        maxLength={40}
+        placeholder={t('cloudPacks.search')}
+        value={typed}
+        onChange={(e) => setTyped(e.target.value)}
+      />
       <div className="gallery-head">
         <div className="segmented" role="radiogroup">
           {GALLERY_SORTS.map((v) => (
@@ -86,7 +121,9 @@ function OnlineGallery() {
       </div>
       <div className="pack-list">
         {items === null && <span className="muted">{t('cloudPacks.loading')}</span>}
-        {items?.length === 0 && <span className="muted">{t('cloudPacks.empty')}</span>}
+        {items?.length === 0 && (
+          <span className="muted">{t(search ? 'cloudPacks.noMatch' : 'cloudPacks.empty')}</span>
+        )}
         {items?.map((g) => (
           <div key={g.id} className="pack-row">
             <PackThumb pack={g.data as AnimalPack} />
@@ -117,6 +154,18 @@ function OnlineGallery() {
                   {t('cloudPacks.get')}
                 </button>
               )}
+              {!g.mine &&
+                (reporting === g.id ? (
+                  REPORT_REASONS.map((r) => (
+                    <button key={r} className="link-btn small" onClick={() => report(g.id, r)}>
+                      {t(`cloudPacks.reason.${r}`)}
+                    </button>
+                  ))
+                ) : (
+                  <button className="link-btn small" onClick={() => setReporting(g.id)}>
+                    {t('cloudPacks.report')}
+                  </button>
+                ))}
               {g.mine && (
                 <button
                   className="link-btn small"

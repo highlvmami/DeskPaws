@@ -3,8 +3,8 @@
  * replace what is already in the cloud.
  */
 
-/** Never uploaded: the private calendar link and the birthday. */
-export const LOCAL_ONLY_PREFS = ['calendarUrl', 'birthday'] as const;
+/** Never uploaded: the private calendar link, the birthday and the city. */
+export const LOCAL_ONLY_PREFS = ['calendarUrl', 'birthday', 'city'] as const;
 
 type WithPrefs = { prefs: Record<string, unknown> };
 

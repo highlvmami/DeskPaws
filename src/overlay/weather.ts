@@ -2,7 +2,7 @@
  * Light ambient weather drawn across the whole overlay: snow, rain, autumn leaves or spring
  * petals. A few dozen pixels at most; nothing when off.
  */
-export type WeatherKind = 'snow' | 'rain' | 'leaves' | 'petals';
+import type { WeatherKind } from '@core/realWeather';
 
 interface Drop {
   x: number;

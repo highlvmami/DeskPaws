@@ -114,9 +114,9 @@
     "soundsHint": "Hayvanlar tıklayınca, zıplayınca, yemek yiyince ve hatırlatıcıda küçük sesler çıkarır. Sesler kısa ve kısıktır.",
     "batterySaver": "Pilde tasarruf",
     "batterySaverHint": "Pille çalışırken daha az kare çizilir, hayvanlar sakinleşir.",
-    "nightMode": "Gece modu (23:00–07:00 uykulu)",
+    "nightMode": "Gece modu (hayvanlar uykulu)",
     "quietWhenBusy": "Bilgisayar meşgulken sessiz dursunlar",
-    "focusHint": "Odak modu: 25 dakika çalışma, 5 dakika mola. Odak sırasında hayvanlar uyur. Kısayol: Ctrl+Alt+O.",
+    "focusHint": "Odak sırasında hayvanlar sakinleşir, mola başlayınca kutlar.",
     "shortcutFocus": "Odak modunu başlat / bitir",
     "weather": "Hava efekti",
     "weatherOff": "Kapalı",
@@ -141,7 +141,29 @@
     "breakOff": "Kapalı",
     "breakAfter": "{{min}} dakikada bir",
     "birthday": "Doğum günün",
-    "birthdayHint": "O gün hayvanlar parti yapar. Boş bırakabilirsin."
+    "birthdayHint": "O gün hayvanlar parti yapar. Boş bırakabilirsin.",
+    "focusMin": "Odak süresi",
+    "breakMin": "Mola süresi",
+    "minutes": "{{min}} dk",
+    "nightHours": "Gece saatleri",
+    "nightFrom": "Gece başlangıcı",
+    "nightTo": "Gece bitişi",
+    "tourAgain": "Tanıtım turunu tekrar göster",
+    "keyChange": "Değiştirmek için tıkla",
+    "keyPress": "Tuşlara bas…",
+    "keyOff": "Kapalı",
+    "keyBad": "Ctrl ya da Alt ile birlikte bir harf, rakam ya da F tuşu seç.",
+    "keyUsed": "Bu tuşlar başka bir kısayolda kullanılıyor.",
+    "keyTaken": "başka bir program kullanıyor",
+    "keyHint": "Değiştirmek için kısayola tıkla ve yeni tuşlara bas. Backspace kapatır, Esc vazgeçer.",
+    "keyReset": "Varsayılana dön",
+    "weatherReal": "Şehrindeki gerçek hava",
+    "city": "Şehir",
+    "citySearch": "Şehrini yaz ve Enter'a bas",
+    "cityNone": "Şehir bulunamadı.",
+    "cityFail": "Hava durumu alınamadı, internetini kontrol et.",
+    "cityNow": "{{city}}: {{temp}}°C",
+    "cityHint": "Hava bilgisi Open-Meteo.com'dan gelir. Yalnızca seçtiğin şehrin yaklaşık konumu gönderilir; bulut yedeğine girmez."
   },
   "logs": {
     "search": "Loglarda ara…",
@@ -555,7 +577,14 @@
     "todosHint": "Seçtiğin hayvan masaüstünde küçük bir tabelayla bitmemiş işlerini gösterir.",
     "todoPlaceholder": "Örneğin: Faturayı öde",
     "holder": "Tabelayı tutan",
-    "nobody": "Kimse"
+    "nobody": "Kimse",
+    "repeat": "Tekrar",
+    "repeats": {
+      "once": "Bir kez",
+      "daily": "Her gün",
+      "weekdays": "Hafta içi",
+      "weekly": "Her hafta"
+    }
   },
   "quests": {
     "feed": "{{n}} kez besle",
@@ -628,7 +657,11 @@
       "network": "Bağlantı kurulamadı. İnternetini kontrol et.",
       "none": "Bulutta yedek bulunamadı.",
       "other": "Bir şeyler ters gitti. Biraz sonra tekrar dene."
-    }
+    },
+    "delete": "Hesabımı sil",
+    "deleteHint": "Hesabın, bulut yedeğin, paylaştığın paketler ve beğenilerin kalıcı olarak silinir. Bu bilgisayardaki hayvanların kalır. Onaylamak için e-posta adresini yaz.",
+    "deleteConfirm": "Kalıcı olarak sil",
+    "deleted": "Hesabın ve çevrimiçi verilerin silindi."
   },
   "cloudPacks": {
     "installed": "Yüklü paketler",
@@ -651,6 +684,16 @@
     "sort": {
       "popular": "Popüler",
       "new": "En yeni"
+    },
+    "search": "Paket ya da paylaşan ara",
+    "noMatch": "Aramana uyan paket yok.",
+    "report": "Şikayet et",
+    "reported": "Teşekkürler, şikayetin alındı.",
+    "reportLogin": "Şikayet etmek için giriş yapmalısın.",
+    "reason": {
+      "offensive": "Uygunsuz",
+      "stolen": "Çalıntı çizim",
+      "broken": "Bozuk"
     }
   },
   "calendar": {
@@ -666,5 +709,31 @@
     "badLink": "Bağlantı https:// ya da webcal:// ile başlamalı.",
     "soon": "{{n}} dakika sonra toplantın var!",
     "soonTitle": "{{n}} dakika sonra: {{title}}"
+  },
+  "tour": {
+    "skip": "Atla",
+    "next": "İleri",
+    "back": "Geri",
+    "done": "Hadi başlayalım",
+    "welcome": {
+      "title": "DeskPaws'a hoş geldin!",
+      "text": "İlk kedin masaüstüne taşındı bile. 5 kısa kartla neler yapabildiğini göstereyim."
+    },
+    "touch": {
+      "title": "Dokun, tut, fırlat",
+      "text": "Hayvana tıklarsan sevinir. Basılı tutup taşıyabilir, hatta hafifçe fırlatabilirsin."
+    },
+    "care": {
+      "title": "Ona iyi bak",
+      "text": "Soldaki kartından besle, oyna, adını ve aksesuarını değiştir. \"Hayvan Ekle\" ile yeni arkadaşlar getir."
+    },
+    "world": {
+      "title": "Masaüstü onun oyun alanı",
+      "text": "Pencerelerin üstünde yürür, kenarlarına tırmanır. Bu pencereyi kapatsan da saatin yanındaki simgede yaşamaya devam eder."
+    },
+    "you": {
+      "title": "Nasıl istersen",
+      "text": "Bunları istediğin zaman Ayarlar'dan değiştirebilirsin."
+    }
   }
 }

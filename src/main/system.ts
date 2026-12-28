@@ -1,14 +1,6 @@
 import { cpus } from 'node:os';
 import { powerMonitor } from 'electron';
-import {
-  BREAK_MIN,
-  FOCUS_MIN,
-  FOCUS_OFF,
-  isNight,
-  nextBusy,
-  type FocusState,
-  type SystemStatus,
-} from '@core/system';
+import { FOCUS_OFF, isNight, nextBusy, type FocusState, type SystemStatus } from '@core/system';
 import { createLogger } from './logger';
 import { appState } from './state';
 import { t } from './i18n';
@@ -78,12 +70,13 @@ function setFocus(f: FocusState): void {
 
 function phaseEnded(): void {
   const f = appState.get().focus;
+  const { breakMin } = appState.get().prefs;
   if (f.phase === 'focus') {
     log.success(`Focus round ${f.rounds + 1} done, time for a break`);
     say('coffee');
     track({ type: 'focus' });
-    notice(t('notify.focusDone', { min: BREAK_MIN }));
-    setFocus({ phase: 'break', endsAt: Date.now() + BREAK_MIN * 60_000, rounds: f.rounds + 1 });
+    notice(t('notify.focusDone', { min: breakMin }));
+    setFocus({ phase: 'break', endsAt: Date.now() + breakMin * 60_000, rounds: f.rounds + 1 });
   } else if (f.phase === 'break') {
     log.info('Break over');
     say('heart');
@@ -94,9 +87,10 @@ function phaseEnded(): void {
 
 export function toggleFocus(): void {
   const f = appState.get().focus;
+  const { focusMin } = appState.get().prefs;
   if (f.phase === 'off') {
-    log.info(`Focus started (${FOCUS_MIN} min)`);
-    setFocus({ phase: 'focus', endsAt: Date.now() + FOCUS_MIN * 60_000, rounds: f.rounds });
+    log.info(`Focus started (${focusMin} min)`);
+    setFocus({ phase: 'focus', endsAt: Date.now() + focusMin * 60_000, rounds: f.rounds });
   } else {
     log.info('Focus stopped');
     setFocus({ ...FOCUS_OFF, rounds: f.rounds });
@@ -159,8 +153,12 @@ export function startSystemWatch(opts: { say: Say; notice: Notice }): void {
     lastWater = Date.now();
     worked = 0;
   });
-  const night = (): void => setSystem({ night: isNight(new Date()) });
+  const night = (): void =>
+    setSystem({
+      night: isNight(new Date(), appState.get().prefs.nightFrom, appState.get().prefs.nightTo),
+    });
   night();
+  appState.onChange(night);
   setInterval(sampleCpu, 5_000).unref();
   setInterval(() => {
     night();

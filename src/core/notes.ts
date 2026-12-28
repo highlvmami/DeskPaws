@@ -4,11 +4,16 @@ import { z } from 'zod';
  * Reminders ("15:00 meeting") and a short to-do list an animal holds up on a little sign.
  * Stored only in settings.json on this computer.
  */
+export const REPEATS = ['once', 'daily', 'weekdays', 'weekly'] as const;
+export type Repeat = (typeof REPEATS)[number];
+
 export const reminderSchema = z.object({
   id: z.string().regex(/^[a-z0-9]{4,24}$/),
   /** When to remind (ms timestamp). */
   at: z.number().int().positive(),
   text: z.string().trim().min(1).max(80),
+  /** Missing = once. */
+  repeat: z.enum(REPEATS).optional(),
 });
 export type Reminder = z.infer<typeof reminderSchema>;
 
@@ -46,12 +51,30 @@ export function signLines(todos: readonly Todo[], max = 3): string[] {
   return open;
 }
 
-/** Reminders that are due now, and the rest. */
+/** The next time a repeating reminder rings after `now`, at the same local clock time. */
+export function nextRepeat(at: number, repeat: Repeat, now: number): number | null {
+  if (repeat === 'once') return null;
+  const d = new Date(at);
+  // The app may have been closed for months: jump close to now first.
+  const step = repeat === 'weekly' ? 7 : 1;
+  const behind = Math.floor((now - at) / (step * 86_400_000)) - 1;
+  if (behind > 0) d.setDate(d.getDate() + behind * step);
+  while (d.getTime() <= now || (repeat === 'weekdays' && (d.getDay() === 0 || d.getDay() === 6)))
+    d.setDate(d.getDate() + step);
+  return d.getTime();
+}
+
+/** Reminders that are due now, and the rest (repeating ones move on to their next time). */
 export function dueReminders(
   list: readonly Reminder[],
   now: number,
 ): { due: Reminder[]; rest: Reminder[] } {
-  return { due: list.filter((r) => r.at <= now), rest: list.filter((r) => r.at > now) };
+  const rest = list.flatMap((r) => {
+    if (r.at > now) return [r];
+    const at = nextRepeat(r.at, r.repeat ?? 'once', now);
+    return at === null ? [] : [{ ...r, at }];
+  });
+  return { due: list.filter((r) => r.at <= now), rest: rest.sort((a, b) => a.at - b.at) };
 }
 
 /** Wraps a reminder into at most 3 short lines for the sign. */

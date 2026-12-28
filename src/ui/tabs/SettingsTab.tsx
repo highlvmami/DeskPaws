@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from 'react';
+import { CityField } from '../components/CityField';
+import { ShortcutKeys } from '../components/ShortcutKeys';
 import { AccountSection } from '../components/AccountSection';
 import { CalendarSection } from '../components/CalendarSection';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +9,8 @@ import { PET_SIZES, type PetSize } from '@core/pack';
 import {
   ACTIVITY,
   DEFAULT_PREFS,
-  SHORTCUTS,
+  FOCUS_OPTIONS,
+  PAUSE_OPTIONS,
   THEMES,
   WATER_OPTIONS,
   BREAK_OPTIONS,
@@ -70,8 +73,6 @@ function Toggle({
     </>
   );
 }
-
-const keyLabel = (accel: string): string => accel.replace('CommandOrControl', 'Ctrl');
 
 const LANGUAGE_NAMES: Record<Language, string> = {
   tr: 'Türkçe',
@@ -164,6 +165,7 @@ export function SettingsTab() {
           ))}
         </select>
       </label>
+      {prefs.weather === 'real' && <CityField prefs={prefs} />}
       <Toggle
         label={t('settings.climb')}
         checked={prefs.climb}
@@ -273,6 +275,29 @@ export function SettingsTab() {
         checked={prefs.nightMode}
         onChange={(v) => set({ nightMode: v })}
       />
+      {prefs.nightMode && (
+        <div className="field">
+          <span>{t('settings.nightHours')}</span>
+          <span>
+            {(['nightFrom', 'nightTo'] as const).map((k, i) => (
+              <span key={k}>
+                {i > 0 && ' – '}
+                <select
+                  value={prefs[k]}
+                  aria-label={t(`settings.${k}`)}
+                  onChange={(e) => set({ [k]: Number(e.target.value) })}
+                >
+                  {Array.from({ length: 24 }, (_, h) => (
+                    <option key={h} value={h}>
+                      {String(h).padStart(2, '0')}:00
+                    </option>
+                  ))}
+                </select>
+              </span>
+            ))}
+          </span>
+        </div>
+      )}
       <Toggle
         label={t('settings.hideFullscreen')}
         checked={prefs.hideFullscreen}
@@ -296,6 +321,32 @@ export function SettingsTab() {
         onChange={(v) => set({ batterySaver: v })}
         hint={t('settings.batterySaverHint')}
       />
+      <label className="field">
+        <span>{t('settings.focusMin')}</span>
+        <select
+          value={prefs.focusMin}
+          onChange={(e) => set({ focusMin: Number(e.target.value) as Prefs['focusMin'] })}
+        >
+          {FOCUS_OPTIONS.map((m) => (
+            <option key={m} value={m}>
+              {t('settings.minutes', { min: m })}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        <span>{t('settings.breakMin')}</span>
+        <select
+          value={prefs.breakMin}
+          onChange={(e) => set({ breakMin: Number(e.target.value) as Prefs['breakMin'] })}
+        >
+          {PAUSE_OPTIONS.map((m) => (
+            <option key={m} value={m}>
+              {t('settings.minutes', { min: m })}
+            </option>
+          ))}
+        </select>
+      </label>
       <p className="muted small">{t('settings.focusHint')}</p>
 
       <h3>{t('settings.shortcuts')}</h3>
@@ -304,23 +355,7 @@ export function SettingsTab() {
         checked={prefs.shortcuts}
         onChange={(v) => set({ shortcuts: v })}
       />
-      <ul className="shortcuts muted small">
-        <li>
-          <kbd>{keyLabel(SHORTCUTS['toggle-pause'])}</kbd> {t('settings.shortcutPause')}
-        </li>
-        <li>
-          <kbd>{keyLabel(SHORTCUTS['toggle-control'])}</kbd> {t('settings.shortcutControl')}
-        </li>
-        <li>
-          <kbd>{keyLabel(SHORTCUTS['feed-all'])}</kbd> {t('settings.shortcutFeed')}
-        </li>
-        <li>
-          <kbd>{keyLabel(SHORTCUTS['toggle-focus'])}</kbd> {t('settings.shortcutFocus')}
-        </li>
-        <li>
-          <kbd>{keyLabel(SHORTCUTS.photo)}</kbd> {t('settings.shortcutPhoto')}
-        </li>
-      </ul>
+      <ShortcutKeys prefs={prefs} />
 
       <h3>{t('settings.updates')}</h3>
       <Toggle
@@ -348,6 +383,9 @@ export function SettingsTab() {
           onClick={() => void bridge.invoke('settings:reset').then(setApp)}
         >
           {t('settings.reset')}
+        </button>{' '}
+        <button className="link-btn small" onClick={() => set({ tourDone: false })}>
+          {t('settings.tourAgain')}
         </button>
       </div>
       <div>

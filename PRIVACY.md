@@ -14,5 +14,9 @@
   sign-in session is kept on your PC, encrypted with the Windows key store when available.
 - **Online gallery is optional.** Browsing is anonymous. Sharing a pack uploads only that pack
   and the name you type; likes are stored with your account id.
+- **Deleting your account** (Settings > Account) removes the account, backup, shared packs, likes and
+  reports from the server for good.
+- **Real weather is optional.** If you pick a city, its position rounded to about 10 km is sent to
+  [Open-Meteo](https://open-meteo.com) every 30 minutes. The city is not part of the cloud backup.
 - **Calendar is optional.** Your private iCal link is stored only on your PC and read directly
   from your calendar provider; events are kept in memory only.

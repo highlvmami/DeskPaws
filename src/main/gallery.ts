@@ -1,4 +1,11 @@
-import { cloudError, type CloudError, type GalleryItem, type GallerySort } from '@core/cloud';
+import {
+  cloudError,
+  searchTerm,
+  type ReportReason,
+  type CloudError,
+  type GalleryItem,
+  type GallerySort,
+} from '@core/cloud';
 import { parsePack } from '@core/pack';
 import { cloud } from './cloud';
 import type { Database, Json } from './database.types';
@@ -19,18 +26,21 @@ const fail = (e: unknown, what: string): Result => {
 
 export async function listGallery(
   sort: GallerySort = 'popular',
+  search = '',
 ): Promise<{ items: GalleryItem[]; error?: CloudError }> {
   try {
     const [{ data: s }, packs] = await Promise.all([cloud().auth.getSession(), loadPacks()]);
     const me = s.session?.user.id;
+    const term = searchTerm(search);
     const query = (withLikes: boolean) => {
-      const q = cloud()
+      let q = cloud()
         .from('gallery_packs')
         .select(
           withLikes
             ? 'id, pack_id, name_tr, name_en, author, downloads, likes, owner, data'
             : 'id, pack_id, name_tr, name_en, author, downloads, owner, data',
         );
+      if (term) q = q.or(`name_tr.ilike.%${term}%,name_en.ilike.%${term}%,author.ilike.%${term}%`);
       if (sort === 'new') return q.order('created_at', { ascending: false }).limit(40);
       return (withLikes ? q.order('likes', { ascending: false }) : q)
         .order('downloads', { ascending: false })
@@ -125,6 +135,19 @@ export async function deleteFromGallery(id: string): Promise<Result> {
     return { ok: true };
   } catch (e) {
     return fail(e, 'Gallery delete');
+  }
+}
+
+/** Reports a pack; after five reports from different accounts the server hides it. */
+export async function reportPack(id: string, reason: ReportReason): Promise<Result> {
+  try {
+    const { data: s } = await cloud().auth.getSession();
+    if (!s.session) return { ok: false, error: 'invalid' };
+    const { error } = await cloud().from('gallery_reports').insert({ pack: id, reason });
+    if (error && error.code !== '23505') return fail(error, 'Gallery report');
+    return { ok: true };
+  } catch (e) {
+    return fail(e, 'Gallery report');
   }
 }
 

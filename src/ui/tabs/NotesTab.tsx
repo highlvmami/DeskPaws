@@ -1,6 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EMPTY_NOTES, MAX_REMINDERS, MAX_TODOS, type Notes } from '@core/notes';
+import {
+  EMPTY_NOTES,
+  MAX_REMINDERS,
+  MAX_TODOS,
+  REPEATS,
+  type Notes,
+  type Repeat,
+} from '@core/notes';
 import { bridge } from '../bridge';
 import { useUi } from '../store';
 
@@ -25,6 +32,7 @@ export function NotesTab() {
   const packs = useUi((s) => s.packs);
   const lang = i18n.language === 'tr' ? 'tr' : 'en';
   const [time, setTime] = useState('');
+  const [repeat, setRepeat] = useState<Repeat>('once');
   const [text, setText] = useState('');
   const [todo, setTodo] = useState('');
   const save = (patch: Partial<Notes>): void => {
@@ -32,9 +40,17 @@ export function NotesTab() {
   };
   const addReminder = (e: FormEvent): void => {
     e.preventDefault();
-    const at = nextAt(time);
+    let at = nextAt(time);
+    // A weekday reminder made for a Saturday starts on Monday.
+    while (at && repeat === 'weekdays' && [0, 6].includes(new Date(at).getDay())) {
+      const d = new Date(at);
+      d.setDate(d.getDate() + 1);
+      at = d.getTime();
+    }
     if (!at || !text.trim()) return;
-    save({ reminders: [...notes.reminders, { id: newId(), at, text: text.trim().slice(0, 80) }] });
+    save({
+      reminders: [...notes.reminders, { id: newId(), at, text: text.trim().slice(0, 80), repeat }],
+    });
     setText('');
   };
   const addTodo = (e: FormEvent): void => {
@@ -76,6 +92,17 @@ export function NotesTab() {
           onChange={(e) => setText(e.target.value)}
           required
         />
+        <select
+          value={repeat}
+          aria-label={t('notes.repeat')}
+          onChange={(e) => setRepeat(e.target.value as Repeat)}
+        >
+          {REPEATS.map((r) => (
+            <option key={r} value={r}>
+              {t(`notes.repeats.${r}`)}
+            </option>
+          ))}
+        </select>
         <button className="btn btn-primary" disabled={notes.reminders.length >= MAX_REMINDERS}>
           ＋ {t('notes.add')}
         </button>
@@ -85,6 +112,9 @@ export function NotesTab() {
           <li key={r.id}>
             <span className="muted small">{when(r.at)}</span>
             <span className="grow">{r.text}</span>
+            {r.repeat && r.repeat !== 'once' && (
+              <span className="muted small">↻ {t(`notes.repeats.${r.repeat}`)}</span>
+            )}
             <button
               className="link-btn small"
               onClick={() => save({ reminders: notes.reminders.filter((x) => x.id !== r.id) })}

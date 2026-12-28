@@ -114,9 +114,9 @@
     "soundsHint": "Die Tiere machen kleine Geräusche beim Streicheln, Springen, Fressen und bei Erinnerungen. Sie sind kurz und leise.",
     "batterySaver": "Akkusparmodus",
     "batterySaverHint": "Im Akkubetrieb werden weniger Bilder gezeichnet und die Tiere werden ruhiger.",
-    "nightMode": "Nachtmodus (müde 23:00–07:00)",
+    "nightMode": "Nachtmodus (schläfrige Tiere)",
     "quietWhenBusy": "Ruhig bleiben, wenn der Computer beschäftigt ist",
-    "focusHint": "Fokusmodus: 25 Minuten Arbeit, 5 Minuten Pause. Die Tiere schlafen, während du dich konzentrierst. Kürzel: Strg+Alt+O.",
+    "focusHint": "Während du dich konzentrierst, sind die Tiere ruhig; zur Pause jubeln sie.",
     "shortcutFocus": "Fokusmodus starten / beenden",
     "weather": "Wetter",
     "weatherOff": "Aus",
@@ -141,7 +141,29 @@
     "breakOff": "Aus",
     "breakAfter": "Alle {{min}} Minuten",
     "birthday": "Dein Geburtstag",
-    "birthdayHint": "An diesem Tag feiern die Tiere eine Party. Optional."
+    "birthdayHint": "An diesem Tag feiern die Tiere eine Party. Optional.",
+    "focusMin": "Fokuszeit",
+    "breakMin": "Pausenzeit",
+    "minutes": "{{min}} Min.",
+    "nightHours": "Nachtstunden",
+    "nightFrom": "Nachtbeginn",
+    "nightTo": "Nachtende",
+    "tourAgain": "Tour noch einmal zeigen",
+    "keyChange": "Zum Ändern klicken",
+    "keyPress": "Tasten drücken…",
+    "keyOff": "Aus",
+    "keyBad": "Nutze Strg oder Alt zusammen mit einem Buchstaben, einer Ziffer oder einer F-Taste.",
+    "keyUsed": "Diese Tasten nutzt schon ein anderes Kürzel.",
+    "keyTaken": "von einem anderen Programm belegt",
+    "keyHint": "Klicke auf ein Kürzel und drücke die neuen Tasten. Rücktaste schaltet es aus, Esc bricht ab.",
+    "keyReset": "Standard wiederherstellen",
+    "weatherReal": "Echtes Wetter in deiner Stadt",
+    "city": "Stadt",
+    "citySearch": "Stadt eingeben und Enter drücken",
+    "cityNone": "Stadt nicht gefunden.",
+    "cityFail": "Wetter nicht verfügbar, prüfe deine Internetverbindung.",
+    "cityNow": "{{city}}: {{temp}}°C",
+    "cityHint": "Wetterdaten von Open-Meteo.com. Nur der ungefähre Ort der gewählten Stadt wird gesendet; er ist nicht in der Cloud-Sicherung."
   },
   "logs": {
     "search": "Logs durchsuchen…",
@@ -555,7 +577,14 @@
     "todosHint": "Das gewählte Tier hält ein kleines Schild mit deinen offenen Aufgaben auf dem Desktop.",
     "todoPlaceholder": "z. B. Rechnung bezahlen",
     "holder": "Schild hält",
-    "nobody": "Niemand"
+    "nobody": "Niemand",
+    "repeat": "Wiederholen",
+    "repeats": {
+      "once": "Einmal",
+      "daily": "Täglich",
+      "weekdays": "Werktags",
+      "weekly": "Wöchentlich"
+    }
   },
   "quests": {
     "feed": "{{n}}-mal füttern",
@@ -628,7 +657,11 @@
       "network": "Keine Verbindung. Prüfe dein Internet.",
       "none": "Kein Backup in der Cloud gefunden.",
       "other": "Etwas ist schiefgelaufen. Versuch es gleich nochmal."
-    }
+    },
+    "delete": "Mein Konto löschen",
+    "deleteHint": "Dein Konto, die Cloud-Sicherung, geteilte Pakete und Likes werden endgültig gelöscht. Die Tiere auf diesem PC bleiben. Gib zur Bestätigung deine E-Mail-Adresse ein.",
+    "deleteConfirm": "Endgültig löschen",
+    "deleted": "Dein Konto und deine Online-Daten wurden gelöscht."
   },
   "cloudPacks": {
     "installed": "Installierte Pakete",
@@ -651,6 +684,16 @@
     "sort": {
       "popular": "Beliebt",
       "new": "Neueste"
+    },
+    "search": "Pakete oder Autoren suchen",
+    "noMatch": "Kein Paket passt zu deiner Suche.",
+    "report": "Melden",
+    "reported": "Danke, deine Meldung ist angekommen.",
+    "reportLogin": "Melde dich an, um ein Paket zu melden.",
+    "reason": {
+      "offensive": "Anstößig",
+      "stolen": "Gestohlene Bilder",
+      "broken": "Defekt"
     }
   },
   "calendar": {
@@ -666,5 +709,31 @@
     "badLink": "Der Link muss mit https:// oder webcal:// beginnen.",
     "soon": "In {{n}} Minuten beginnt ein Termin!",
     "soonTitle": "In {{n}} Minuten: {{title}}"
+  },
+  "tour": {
+    "skip": "Überspringen",
+    "next": "Weiter",
+    "back": "Zurück",
+    "done": "Los geht's",
+    "welcome": {
+      "title": "Willkommen bei DeskPaws!",
+      "text": "Deine erste Katze ist schon auf dem Desktop eingezogen. Fünf kurze Karten zeigen, was sie kann."
+    },
+    "touch": {
+      "title": "Streicheln, halten, werfen",
+      "text": "Klicke ein Tier an, und es freut sich. Halte es fest, um es zu tragen, oder wirf es sanft."
+    },
+    "care": {
+      "title": "Kümmere dich gut",
+      "text": "Auf der Karte links kannst du es füttern, mit ihm spielen und Name und Zubehör ändern. Neue Freunde kommen über \"Tier hinzufügen\"."
+    },
+    "world": {
+      "title": "Der Desktop ist sein Spielplatz",
+      "text": "Es läuft auf Fenstern und klettert an ihren Seiten hoch. Schließt du dieses Fenster, lebt es im Symbol neben der Uhr weiter."
+    },
+    "you": {
+      "title": "Wie du magst",
+      "text": "Das kannst du jederzeit in den Einstellungen ändern."
+    }
   }
 }

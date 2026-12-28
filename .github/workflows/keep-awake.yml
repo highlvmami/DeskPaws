@@ -1,0 +1,22 @@
+# The free Supabase plan pauses a project after a week without requests, which would break
+# sign-in, backups and the gallery. One tiny public read twice a week keeps it awake.
+# The key is the publishable one that ships in the app (see src/core/cloud.ts).
+name: Keep database awake
+on:
+  schedule:
+    - cron: '17 6 * * 1,4'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read one row
+        run: |
+          URL=$(grep -oE "https://[a-z]+\.supabase\.co" src/core/cloud.ts | head -1)
+          KEY=$(grep -oE "sb_publishable_[A-Za-z0-9_-]+" src/core/cloud.ts | head -1)
+          curl --fail --silent --show-error --retry 5 --retry-delay 20 --retry-all-errors \
+            -H "apikey: $KEY" "$URL/rest/v1/gallery_packs?select=id&limit=1" -o /dev/null
+          echo "Database answered"

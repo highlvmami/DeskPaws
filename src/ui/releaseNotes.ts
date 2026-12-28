@@ -8,6 +8,28 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.12.0',
+    date: '2026-12-28',
+    tr: [
+      'Tırmanırken patiler artık tam pencerenin kenarına basıyor; önceden pencerenin içine giriyordu.',
+      'Kuş, tavuk, ördek, baykuş, penguen, ahtapot ve kaplumbağa için yeni tırmanma çizimleri.',
+      'Gerçek hava durumu: şehrini seç, yağmur ve kar masaüstüne gelsin, hayvanlar sıcağa, soğuğa ve fırtınaya tepki versin.',
+      'Odak ve mola süresini, gece saatlerini ve klavye kısayollarını kendin seçebilirsin.',
+      'Tekrarlayan hatırlatıcılar: her gün, hafta içi ya da her hafta.',
+      'Aynı anda 12 hayvan (önceden 6) ve ilk açılışta kısa bir tanıtım turu.',
+      'Hesabını ve çevrimiçi verilerini uygulamadan silebilirsin; galeride arama ve şikayet var.',
+    ],
+    en: [
+      'Climbing paws now land exactly on the window edge; before, they went inside the window.',
+      'New climbing drawings for the bird, chicken, duck, owl, penguin, octopus and turtle.',
+      'Real weather: pick your city and its rain and snow reach your desktop, and animals react to heat, cold and storms.',
+      'Choose your own focus and break times, night hours and keyboard shortcuts.',
+      'Repeating reminders: every day, on weekdays or every week.',
+      'Up to 12 animals at once (was 6) and a short tour on the first start.',
+      'Delete your account and online data from the app; the gallery has search and reporting.',
+    ],
+  },
+  {
     version: '0.11.17',
     date: '2026-12-28',
     tr: [

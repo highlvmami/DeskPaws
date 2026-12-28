@@ -35,7 +35,8 @@ import {
   moodIcon,
   type BubbleIcon,
 } from './care';
-import { climbNeedsTurn, frameIdFor } from '@core/packArt';
+import { weatherKind, weatherMood, type SkyState } from '@core/realWeather';
+import { climbNeedsTurn, climbReach, frameIdFor } from '@core/packArt';
 import { bakePack } from './art';
 import { bridge, log } from './bridge';
 import { GameLoop } from './loop';
@@ -73,6 +74,9 @@ interface Actor {
   /** Seconds until the next dance hop while music plays. */
   danceWait: number;
   fun: FunState;
+  /** climbReach() of its pack, in sprite pixels. */
+  reachPx: number;
+  reach?: number;
 }
 let actors: Actor[] = [];
 let packs: AnimalPack[] = [];
@@ -169,6 +173,7 @@ function update(dt: number): void {
   }
   syncFunWorld();
   for (const a of actors) {
+    a.reach = a.reachPx * scale;
     careStep(a, dt);
     danceStep(a, dt);
     funStep(a, dt, fw);
@@ -345,6 +350,46 @@ function noticeReact(): void {
 }
 
 /** Needs show up as behaviour: a tired animal naps, a needy one says so now and then. */
+let lastSky: SkyState | null = null;
+const SKY_ICON: Record<SkyState, BubbleIcon | null> = {
+  clear: 'sun',
+  clouds: null,
+  rain: 'cloud',
+  snow: 'snow',
+  storm: 'cloud',
+};
+/** The weather outside changed: whoever is awake looks up and mentions it. */
+function skyChanged(now: SkyState): void {
+  const icon = SKY_ICON[now];
+  if (!icon || paused || quiet() || !prefs.bubbles) return;
+  for (const a of actors)
+    if (a.pet.mode !== 'sleep' && a.pet.mode !== 'held') {
+      say(a, icon, 5);
+      if (now === 'snow') jump(a.pet, 0, a.pet.tuning.jumpHeight * 0.4);
+    }
+}
+
+/** Heat makes animals sweat and lie down, cold makes them hop, thunder scares them. */
+const weatherWait = new WeakMap<Actor, number>();
+function weatherStep(a: Actor, dt: number): void {
+  const mood = prefs.weather === 'real' ? weatherMood(system.weather) : null;
+  if (!mood) return;
+  const left = (weatherWait.get(a) ?? rng.range(10, 60)) - dt;
+  weatherWait.set(a, left > 0 ? left : rng.range(60, 150));
+  const p = a.pet;
+  if (left > 0 || quiet() || !['idle', 'sit', 'walk'].includes(p.mode)) return;
+  if (mood === 'hot') {
+    emote(a, 'sweat', animTime, 3);
+    command(p, 'sleep', rng.range(15, 30));
+  } else if (mood === 'cold') {
+    if (prefs.bubbles) say(a, 'snow', 3);
+    jump(p, 0, p.tuning.jumpHeight * 0.2);
+  } else {
+    emote(a, 'exclaim', animTime, 2);
+    command(p, 'run', rng.range(1, 2.5));
+  }
+}
+
 function careStep(a: Actor, dt: number): void {
   if (a.bubble && animTime > a.bubble.until) a.bubble = null;
   a.quietWait -= dt;
@@ -354,6 +399,7 @@ function careStep(a: Actor, dt: number): void {
     if (p.mode === 'walk' || p.mode === 'run' || p.mode === 'idle' || p.mode === 'sit')
       command(p, 'sleep', rng.range(40, 90));
   }
+  weatherStep(a, dt);
   a.moodWait -= dt;
   if (a.moodWait > 0) return;
   a.moodWait = rng.range(25, 50);
@@ -701,6 +747,7 @@ function syncActors(specs: AnimalSpec[]): Promise<void> {
         quietWait: 0,
         danceWait: rng.range(0, 1.5),
         fun: newFun(rng),
+        reachPx: climbReach(pack.sprites, m.id),
       });
       log('success', 'world', `A ${m.id} (${spec.variant}) arrived`);
     }
@@ -728,8 +775,14 @@ function applyPrefs(s: AppState): void {
       ? null
       : prefs.weather === 'season'
         ? seasonalWeather(new Date().getMonth())
-        : prefs.weather,
+        : prefs.weather === 'real'
+          ? weatherKind(system.weather)
+          : prefs.weather,
   );
+  if (prefs.weather === 'real' && system.weather && system.weather.sky !== lastSky) {
+    lastSky = system.weather.sky;
+    skyChanged(lastSky);
+  }
   // Focus over: everyone wakes up, and when a break starts they cheer with a hop.
   if (wasFocus === 'focus' && focus.phase !== 'focus')
     for (const a of actors) {

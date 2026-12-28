@@ -114,9 +114,9 @@
     "soundsHint": "Animals make small sounds when petted, jumping, eating and for reminders. They are short and quiet.",
     "batterySaver": "Battery saver",
     "batterySaverHint": "On battery, fewer frames are drawn and animals calm down.",
-    "nightMode": "Night mode (sleepy 23:00–07:00)",
+    "nightMode": "Night mode (sleepy animals)",
     "quietWhenBusy": "Keep quiet while the computer is busy",
-    "focusHint": "Focus mode: 25 minutes of work, 5 minutes break. Animals sleep while you focus. Shortcut: Ctrl+Alt+O.",
+    "focusHint": "Animals calm down while you focus and cheer when the break starts.",
     "shortcutFocus": "Start / stop focus mode",
     "weather": "Weather",
     "weatherOff": "Off",
@@ -141,7 +141,29 @@
     "breakOff": "Off",
     "breakAfter": "Every {{min}} minutes",
     "birthday": "Your birthday",
-    "birthdayHint": "The animals throw a party that day. Optional."
+    "birthdayHint": "The animals throw a party that day. Optional.",
+    "focusMin": "Focus time",
+    "breakMin": "Break time",
+    "minutes": "{{min}} min",
+    "nightHours": "Night hours",
+    "nightFrom": "Night starts",
+    "nightTo": "Night ends",
+    "tourAgain": "Show the tour again",
+    "keyChange": "Click to change",
+    "keyPress": "Press the keys…",
+    "keyOff": "Off",
+    "keyBad": "Use Ctrl or Alt together with a letter, a digit or an F key.",
+    "keyUsed": "Another shortcut already uses these keys.",
+    "keyTaken": "used by another program",
+    "keyHint": "Click a shortcut and press the new keys. Backspace turns it off, Esc cancels.",
+    "keyReset": "Back to defaults",
+    "weatherReal": "Real weather in your city",
+    "city": "City",
+    "citySearch": "Type your city and press Enter",
+    "cityNone": "City not found.",
+    "cityFail": "Could not get the weather, check your internet.",
+    "cityNow": "{{city}}: {{temp}}°C",
+    "cityHint": "Weather data by Open-Meteo.com. Only the approximate location of the city you pick is sent; it is not in the cloud backup."
   },
   "logs": {
     "search": "Search logs…",
@@ -555,7 +577,14 @@
     "todosHint": "The animal you pick holds a little sign on the desktop with your open to-dos.",
     "todoPlaceholder": "e.g. Pay the bill",
     "holder": "Sign held by",
-    "nobody": "Nobody"
+    "nobody": "Nobody",
+    "repeat": "Repeat",
+    "repeats": {
+      "once": "Once",
+      "daily": "Every day",
+      "weekdays": "Weekdays",
+      "weekly": "Every week"
+    }
   },
   "quests": {
     "feed": "Feed {{n}} times",
@@ -628,7 +657,11 @@
       "network": "Could not connect. Check your internet.",
       "none": "No backup found in the cloud.",
       "other": "Something went wrong. Try again in a bit."
-    }
+    },
+    "delete": "Delete my account",
+    "deleteHint": "Your account, cloud backup, shared packs and likes are deleted for good. The animals on this PC stay. Type your email address to confirm.",
+    "deleteConfirm": "Delete for good",
+    "deleted": "Your account and online data were deleted."
   },
   "cloudPacks": {
     "installed": "Installed packs",
@@ -651,6 +684,16 @@
     "sort": {
       "popular": "Popular",
       "new": "Newest"
+    },
+    "search": "Search packs or authors",
+    "noMatch": "No pack matches your search.",
+    "report": "Report",
+    "reported": "Thanks, your report was received.",
+    "reportLogin": "Sign in to report a pack.",
+    "reason": {
+      "offensive": "Offensive",
+      "stolen": "Stolen art",
+      "broken": "Broken"
     }
   },
   "calendar": {
@@ -666,5 +709,31 @@
     "badLink": "The link must start with https:// or webcal://.",
     "soon": "A meeting starts in {{n}} minutes!",
     "soonTitle": "In {{n}} minutes: {{title}}"
+  },
+  "tour": {
+    "skip": "Skip",
+    "next": "Next",
+    "back": "Back",
+    "done": "Let's go",
+    "welcome": {
+      "title": "Welcome to DeskPaws!",
+      "text": "Your first cat has already moved onto your desktop. Five short cards show what it can do."
+    },
+    "touch": {
+      "title": "Pet, hold, throw",
+      "text": "Click an animal to make it happy. Hold it to carry it around, or give it a gentle throw."
+    },
+    "care": {
+      "title": "Take good care",
+      "text": "Use its card on the left to feed it, play, and change its name and accessory. \"Add animal\" brings new friends."
+    },
+    "world": {
+      "title": "The desktop is its playground",
+      "text": "It walks on top of windows and climbs their sides. Close this window and it lives on in the icon next to the clock."
+    },
+    "you": {
+      "title": "Your way",
+      "text": "You can change these in Settings at any time."
+    }
   }
 }

@@ -5,6 +5,7 @@ import { errorDetail } from '@core/log';
 import { appState } from './state';
 import { startLife } from './life';
 import { startAutoBackup } from './cloud';
+import { startWeather } from './weather';
 import { startCalendar } from './calendar';
 import { readSettings, writeSettings } from './settings';
 import {
@@ -221,6 +222,7 @@ async function start(): Promise<void> {
   startLife({ notice: (text) => trayNotice(text, () => showControlWindow()) });
   startCalendar({ notice: (text) => trayNotice(text, () => showControlWindow()) });
   startAutoBackup();
+  startWeather();
   startWin32Service((m) => {
     if (m.type === 'media') return setMusic(m.playing);
     const s = appState.get();
