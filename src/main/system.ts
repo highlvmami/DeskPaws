@@ -125,7 +125,7 @@ let lastWater = Date.now();
 function waterCheck(): void {
   const every = appState.get().prefs.water;
   const s = appState.get();
-  if (!every || s.paused || s.focus.phase === 'focus') return;
+  if (!every || s.paused || s.system.locked || s.focus.phase === 'focus') return;
   if (Date.now() - lastWater < every * 60_000) return;
   lastWater = Date.now();
   log.info('Water reminder');
@@ -140,6 +140,18 @@ export function startSystemWatch(opts: { say: Say; notice: Notice }): void {
   battery();
   powerMonitor.on('on-battery', battery);
   powerMonitor.on('on-ac', battery);
+  const lock = (locked: boolean): void => {
+    if (locked === appState.get().system.locked) return;
+    log.info(locked ? 'Screen locked, animals rest' : 'Screen unlocked, animals are back');
+    setSystem({ locked });
+  };
+  powerMonitor.on('lock-screen', () => lock(true));
+  powerMonitor.on('unlock-screen', () => lock(false));
+  // The unlock event can get lost around sleep: never leave the animals hidden because of it.
+  setInterval(() => {
+    if (appState.get().system.locked && powerMonitor.getSystemIdleState(60) !== 'locked')
+      lock(false);
+  }, 5_000).unref();
   // After sleep the CPU deltas and timers are stale.
   powerMonitor.on('resume', () => {
     lastCpu = cpus().map((c) => c.times);

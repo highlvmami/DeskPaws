@@ -100,11 +100,12 @@ describe('fun behaviours', () => {
     a.pet.mode = 'walk';
     a.pet.timer = 30;
     a.fun.climbWait = 0;
+    const mode = (): string => a.pet.mode;
     let climbed = false;
     let top = Infinity;
-    for (let i = 0; i < 60 * 60 && !(climbed && a.pet.mode === 'fall'); i++) {
+    for (let i = 0; i < 60 * 60 && !(climbed && mode() === 'fall'); i++) {
       step(1);
-      if (a.pet.mode === 'climb') {
+      if (mode() === 'climb') {
         climbed = true;
         top = Math.min(top, a.pet.body.y);
         const edgeDist = Math.min(a.pet.body.x - w.world.left, w.world.right - a.pet.body.x);

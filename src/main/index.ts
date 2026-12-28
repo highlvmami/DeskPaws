@@ -1,4 +1,4 @@
-import { app, crashReporter, Menu, session } from 'electron';
+import { app, crashReporter, Menu, session, shell } from 'electron';
 import { configurePaths } from './paths';
 import { createLogger, logHub } from './logger';
 import { errorDetail } from '@core/log';
@@ -7,7 +7,13 @@ import { startLife } from './life';
 import { startAutoBackup } from './cloud';
 import { startCalendar } from './calendar';
 import { readSettings, writeSettings } from './settings';
-import { canSelfUpdate, checkForUpdate, installUpdate, scheduleUpdateChecks } from './updater';
+import {
+  canSelfUpdate,
+  checkForUpdate,
+  installUpdate,
+  releasePage,
+  scheduleUpdateChecks,
+} from './updater';
 import { t } from './i18n';
 import { startWin32Service } from './win32/service';
 import { careAction, careTick, loadAnimals } from './animals';
@@ -31,6 +37,7 @@ import {
   createAllOverlays,
   destroyAllOverlays,
   startCursorWatch,
+  whenPrimaryHidden,
 } from './windows/overlays';
 
 // ---- Must happen before ready -------------------------------------------------------------
@@ -40,8 +47,6 @@ const log = createLogger('app');
 
 // E4: crash dumps stay on the local disk; nothing is uploaded.
 crashReporter.start({ uploadToServer: false, compress: true });
-// Keep renderer heaps small: the pages are tiny, so a low V8 ceiling only forces earlier GC.
-app.commandLine.appendSwitch('js-flags', '--max-old-space-size=256');
 
 process.on('uncaughtException', (err) => log.error('Uncaught exception', errorDetail(err)));
 process.on('unhandledRejection', (err) => log.error('Unhandled rejection', errorDetail(err)));
@@ -97,6 +102,7 @@ async function start(): Promise<void> {
       }
     } catch (e) {
       log.error('Update failed', e instanceof Error ? e.message : String(e));
+      trayNotice(t('notify.updateFailed'), () => void shell.openExternal(releasePage()));
     }
   };
   // At start (and daily): update silently when allowed, otherwise tell the user.
@@ -218,13 +224,18 @@ async function start(): Promise<void> {
   startWin32Service((m) => {
     if (m.type === 'media') return setMusic(m.playing);
     const s = appState.get();
-    if (s.paused || s.focus.phase === 'focus') return;
+    if (s.paused || s.system.locked || s.focus.phase === 'focus') return;
     if (m.type === 'typing') {
       if (s.prefs.typing) broadcastToOverlays('world:typing', { level: m.level });
     } else if (s.prefs.notifications)
       broadcastToOverlays(m.type === 'toast' ? 'world:notice' : 'world:trash', {});
   });
   createDock();
+  whenPrimaryHidden((hidden) => {
+    const dock = getDockWindow();
+    if (hidden) dock?.hide();
+    else dock?.showInactive();
+  });
   if (!startHidden) createControlWindow(true);
   log.success('Ready');
 }

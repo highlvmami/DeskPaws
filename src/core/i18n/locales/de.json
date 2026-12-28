@@ -70,6 +70,8 @@
     "notes": "Notizen"
   },
   "settings": {
+    "hideFullscreen": "Im Vollbild verstecken",
+    "hideFullscreenHint": "Die Tiere verstecken sich, solange ein Spiel, Film oder eine Präsentation den Bildschirm füllt.",
     "general": "Allgemein",
     "language": "Sprache",
     "theme": "Design",
@@ -176,6 +178,7 @@
     "settings": "Einstellungen"
   },
   "notify": {
+    "updateFailed": "Das Update konnte nicht installiert werden. Klicke, um die Download-Seite zu öffnen.",
     "update": "Eine neue Version ist bereit: v{{version}}. Zum Aktualisieren klicken.",
     "focusDone": "Fokus geschafft! Mach {{min}} Minuten Pause und trink etwas Wasser.",
     "breakDone": "Pause vorbei, starte den nächsten Fokus, wenn du bereit bist.",
@@ -599,8 +602,9 @@
     }
   },
   "account": {
+    "conflict": "In der Cloud liegt eine Sicherung, die nicht von diesem PC stammt. Die automatische Sicherung wartet, damit sie nicht überschrieben wird: Stelle sie wieder her oder sichere jetzt die Daten dieses PCs.",
     "title": "Konto und Cloud-Backup",
-    "hint": "Melde dich an, um deine Tiere, Punkte, Erfolge, Notizen und Einstellungen zu sichern. Melde dich auf einem anderen Computer an, um sie wiederherzustellen. Über deinen Bildschirm, deine Dateien oder Apps wird nie etwas gesendet.",
+    "hint": "Melde dich an, um deine Tiere, Punkte, Erfolge, Notizen und Einstellungen zu sichern. Melde dich auf einem anderen Computer an, um sie wiederherzustellen. Über deinen Bildschirm, deine Dateien oder Apps wird nie etwas gesendet. Dein Kalenderlink und dein Geburtstag sind nicht enthalten.",
     "email": "E-Mail",
     "password": "Passwort (mindestens 6 Zeichen)",
     "signIn": "Anmelden",

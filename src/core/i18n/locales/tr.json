@@ -70,6 +70,8 @@
     "notes": "Notlar"
   },
   "settings": {
+    "hideFullscreen": "Tam ekranda gizlensinler",
+    "hideFullscreenHint": "Oyun, film ya da sunum ekranı kaplayınca hayvanlar gizlenir, bitince geri gelir.",
     "general": "Genel",
     "language": "Dil",
     "theme": "Tema",
@@ -176,6 +178,7 @@
     "settings": "Ayarlar"
   },
   "notify": {
+    "updateFailed": "Güncelleme kurulamadı. İndirme sayfasını açmak için tıkla.",
     "update": "Yeni sürüm hazır: v{{version}}. Güncellemek için tıkla.",
     "focusDone": "Odak bitti! {{min}} dakika mola ver, su içmeyi unutma.",
     "breakDone": "Mola bitti, hazır olunca yeni bir odak başlat.",
@@ -599,8 +602,9 @@
     }
   },
   "account": {
+    "conflict": "Bulutta bu bilgisayardan olmayan bir yedek var. Üzerine yazmamak için otomatik yedek bekliyor: ya buluttan geri yükle ya da \"Şimdi yedekle\" ile bu bilgisayardakini gönder.",
     "title": "Hesap ve bulut yedek",
-    "hint": "Giriş yaparsan hayvanların, puanların, başarımların, notların ve ayarların buluta yedeklenir. Başka bir bilgisayarda giriş yapıp geri yükleyebilirsin. Ekranın, dosyaların ya da uygulamaların hakkında hiçbir şey gönderilmez.",
+    "hint": "Giriş yaparsan hayvanların, puanların, başarımların, notların ve ayarların buluta yedeklenir. Başka bir bilgisayarda giriş yapıp geri yükleyebilirsin. Ekranın, dosyaların ya da uygulamaların hakkında hiçbir şey gönderilmez. Takvim bağlantın ve doğum günün yedeğe girmez.",
     "email": "E-posta",
     "password": "Şifre (en az 6 karakter)",
     "signIn": "Giriş yap",

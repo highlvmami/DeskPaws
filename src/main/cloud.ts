@@ -9,8 +9,10 @@ import {
   type AccountStatus,
   type CloudError,
 } from '@core/cloud';
+import { forCloud, keepLocal, mayAutoBackup, type BackupMeta } from '@core/backup';
 import type { Database, Json } from './database.types';
 import { createLogger } from './logger';
+import { writeJsonSafe } from './safeFile';
 import { readSettings, settingsSchema, writeSettings } from './settings';
 
 /**
@@ -66,15 +68,21 @@ export function cloud(): ReturnType<typeof createClient<Database>> {
   return client;
 }
 
-function readMeta(): { backupAt: number | null } {
+function readMeta(): BackupMeta {
   try {
-    const o = JSON.parse(readFileSync(metaFile(), 'utf8')) as { backupAt?: unknown };
-    return { backupAt: typeof o.backupAt === 'number' ? o.backupAt : null };
+    const o = JSON.parse(readFileSync(metaFile(), 'utf8')) as {
+      backupAt?: unknown;
+      cloudAt?: unknown;
+    };
+    return {
+      backupAt: typeof o.backupAt === 'number' ? o.backupAt : null,
+      cloudAt: typeof o.cloudAt === 'string' ? o.cloudAt : null,
+    };
   } catch {
-    return { backupAt: null };
+    return { backupAt: null, cloudAt: null };
   }
 }
-const writeMeta = (m: { backupAt: number | null }): void => {
+const writeMeta = (m: BackupMeta): void => {
   try {
     writeFileSync(metaFile(), JSON.stringify(m));
   } catch {
@@ -82,9 +90,26 @@ const writeMeta = (m: { backupAt: number | null }): void => {
   }
 };
 
+/** The cloud holds a backup this PC did not write: automatic backups wait for a choice. */
+let conflict = false;
+
+async function cloudBackupAt(userId: string): Promise<string | null> {
+  const { data, error } = await cloud()
+    .from('backups')
+    .select('updated_at')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.updated_at ?? null;
+}
+
 export async function accountStatus(): Promise<AccountStatus> {
   const { data } = await cloud().auth.getSession();
-  return { email: data.session?.user.email ?? null, backupAt: readMeta().backupAt };
+  return {
+    email: data.session?.user.email ?? null,
+    backupAt: readMeta().backupAt,
+    conflict: !!data.session && conflict,
+  };
 }
 
 type Result = { ok: true } | { ok: false; error: CloudError };
@@ -113,9 +138,15 @@ export async function signUp(email: string, password: string): Promise<Result> {
 
 export async function signIn(email: string, password: string): Promise<Result> {
   try {
-    const { error } = await cloud().auth.signInWithPassword({ email, password });
+    const { data, error } = await cloud().auth.signInWithPassword({ email, password });
     if (error) return fail(error, 'Sign in');
     log.success('Signed in');
+    // An older backup must not be replaced by this PC's data without asking.
+    try {
+      conflict = !mayAutoBackup(await cloudBackupAt(data.user.id), readMeta());
+    } catch {
+      /* checked again before every automatic backup */
+    }
     return { ok: true };
   } catch (e) {
     return fail(e, 'Sign in');
@@ -134,7 +165,9 @@ export async function signOut(): Promise<void> {
   } catch {
     /* already gone */
   }
-  writeMeta({ backupAt: null });
+  writeMeta({ backupAt: null, cloudAt: null });
+  conflict = false;
+  lastSent = '';
   log.info('Signed out');
 }
 
@@ -144,20 +177,30 @@ export async function backupNow(force = true): Promise<Result> {
     const { data: s } = await cloud().auth.getSession();
     const user = s.session?.user;
     if (!user) return { ok: false, error: 'invalid' };
-    const data = readSettings();
+    const data = forCloud(readSettings());
     const json = JSON.stringify(data);
     if (!force && json === lastSent) return { ok: true };
-    const { error } = await cloud()
+    if (!force) {
+      conflict = !mayAutoBackup(await cloudBackupAt(user.id), readMeta());
+      if (conflict) {
+        log.info('The cloud has a backup from another PC: automatic backup is waiting');
+        return { ok: true };
+      }
+    }
+    const { data: row, error } = await cloud()
       .from('backups')
       .upsert({
         user_id: user.id,
         data: data as unknown as NonNullable<Json>,
         app_version: app.getVersion(),
         updated_at: new Date().toISOString(),
-      });
+      })
+      .select('updated_at')
+      .single();
     if (error) return fail(error, 'Backup');
     lastSent = json;
-    writeMeta({ backupAt: Date.now() });
+    conflict = false;
+    writeMeta({ backupAt: Date.now(), cloudAt: row.updated_at });
     log.success('Cloud backup saved');
     return { ok: true };
   } catch (e) {
@@ -173,14 +216,19 @@ export async function restoreNow(): Promise<Result> {
     if (!user) return { ok: false, error: 'invalid' };
     const { data, error } = await cloud()
       .from('backups')
-      .select('data')
+      .select('data, updated_at')
       .eq('user_id', user.id)
       .maybeSingle();
     if (error) return fail(error, 'Restore');
     if (!data) return { ok: false, error: 'none' };
-    const parsed = settingsSchema.safeParse((data as { data: unknown }).data);
+    const parsed = settingsSchema.safeParse(data.data);
     if (!parsed.success) return { ok: false, error: 'other' };
-    writeSettings({ ...parsed.data, careAt: Date.now() });
+    // Keep what was on this PC, in case the restore was a mistake.
+    const local = readSettings();
+    writeJsonSafe(join(app.getPath('userData'), 'settings.before-restore.json'), local);
+    writeSettings({ ...keepLocal(parsed.data, local), careAt: Date.now() });
+    conflict = false;
+    writeMeta({ backupAt: Date.now(), cloudAt: data.updated_at });
     log.success('Restored from the cloud; restarting');
     setTimeout(() => {
       app.relaunch();

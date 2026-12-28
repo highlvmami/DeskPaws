@@ -47,6 +47,7 @@ export function AccountSection() {
                 })
               : t('account.noBackup')}
           </span>
+          {st.conflict && <p className="small err">{t('account.conflict')}</p>}
           <div className="account-actions">
             <button
               className="btn btn-primary"

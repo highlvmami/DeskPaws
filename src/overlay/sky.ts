@@ -36,6 +36,11 @@ export class Sky {
   private t = 0;
   density = 1;
 
+  /** Something in the sky is moving. */
+  get busy(): boolean {
+    return this.starList.length > 0 || this.flies.length > 0 || this.rainbowNow > 0.01;
+  }
+
   update(dt: number, width: number, groundY: number, rand: () => number): void {
     this.t += dt;
     this.rainbowNow += (this.rainbow - this.rainbowNow) * Math.min(1, dt * 0.4);

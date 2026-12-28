@@ -20,6 +20,8 @@ export interface AccountStatus {
   email: string | null;
   /** Last successful backup (ms), if any. */
   backupAt: number | null;
+  /** The cloud backup is not from this PC: automatic backups wait for a choice. */
+  conflict: boolean;
 }
 
 /** Maps a Supabase auth/database error to a small, translatable reason. */

@@ -85,6 +85,9 @@ export function scheduleUpdateChecks(onFound: (version: string) => void): void {
   timer.unref();
 }
 
+export const releasePage = (): string =>
+  latest?.html_url ?? `https://github.com/${REPO}/releases/latest`;
+
 /** Downloads + verifies the new setup wizard and starts it; resolves true if the app should quit. */
 export async function installUpdate(): Promise<boolean> {
   if (!latest) await checkForUpdate(true);
@@ -100,7 +103,9 @@ export async function installUpdate(): Promise<boolean> {
   const data = Buffer.from(await res.arrayBuffer());
   const want = asset.digest?.startsWith('sha256:') ? asset.digest.slice(7).toLowerCase() : '';
   const got = createHash('sha256').update(data).digest('hex');
-  if (want && want !== got) throw new Error('downloaded setup failed the SHA-256 check');
+  // No published digest means nothing to check against: never run an unverified file.
+  if (!want) throw new Error('the release has no SHA-256 digest; not installing');
+  if (want !== got) throw new Error('downloaded setup failed the SHA-256 check');
   const file = join(app.getPath('temp'), `DeskPaws-Setup-${latest.tag_name}.exe`);
   await writeFile(file, data);
   const target = dirname(app.getPath('exe'));

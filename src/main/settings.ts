@@ -1,5 +1,4 @@
 import { app } from 'electron';
-import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { PET_SIZES } from '@core/pack';
@@ -8,6 +7,7 @@ import { DEFAULT_PREFS, parsePrefs } from '@core/prefs';
 import { EMPTY_PROGRESS, parseProgress } from '@core/progress';
 import { EMPTY_NOTES, parseNotes } from '@core/notes';
 import { createLogger } from './logger';
+import { readJsonSafe, writeJsonSafe } from './safeFile';
 
 const log = createLogger('settings');
 
@@ -27,9 +27,15 @@ export type Settings = z.infer<typeof settingsSchema>;
 
 const file = (): string => join(app.getPath('userData'), 'settings.json');
 
+let warned = false;
 export function readSettings(): Settings {
+  const { data, from } = readJsonSafe(file());
+  if (from === 'backup' && !warned) {
+    warned = true;
+    log.warn('The settings file was damaged; the last good copy is used');
+  }
   try {
-    return settingsSchema.parse(JSON.parse(readFileSync(file(), 'utf8')));
+    return settingsSchema.parse(data ?? {});
   } catch {
     return settingsSchema.parse({});
   }
@@ -37,7 +43,7 @@ export function readSettings(): Settings {
 
 export function writeSettings(s: Settings): void {
   try {
-    writeFileSync(file(), JSON.stringify(s, null, 2), 'utf8');
+    writeJsonSafe(file(), s);
   } catch (e) {
     log.warn('Could not save settings', String(e));
   }

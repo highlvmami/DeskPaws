@@ -15,5 +15,7 @@ export const overlayDisplaySchema = z.object({
   workArea: rectSchema,
   scaleFactor: z.number().positive(),
   primary: z.boolean(),
+  /** A full-screen app fills this monitor: the animals hide. */
+  hidden: z.boolean().optional(),
 });
 export type OverlayDisplay = z.infer<typeof overlayDisplaySchema>;

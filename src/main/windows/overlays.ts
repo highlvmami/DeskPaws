@@ -4,6 +4,7 @@ import type { DisplayEntities, EntitySnapshot } from '@core/ipc';
 import { pageUrl, preloadPath } from '../rendererUrl';
 import { hardenWebContents } from './hardening';
 import { createLogger } from '../logger';
+import { appState } from '../state';
 
 const log = createLogger('overlay');
 
@@ -17,6 +18,10 @@ interface OverlayRec {
 const overlays = new Map<number, OverlayRec>();
 const byWebContents = new Map<number, number>();
 
+/** Displays filled by a full-screen app: their overlay is hidden (see setFullscreenDisplays). */
+let hiddenDisplays = new Set<number>();
+let fullscreenNow: number[] = [];
+
 function toOverlayDisplay(d: Display): OverlayDisplay {
   return {
     displayId: d.id,
@@ -24,8 +29,12 @@ function toOverlayDisplay(d: Display): OverlayDisplay {
     workArea: { ...d.workArea },
     scaleFactor: d.scaleFactor,
     primary: d.id === screen.getPrimaryDisplay().id,
+    hidden: hiddenDisplays.has(d.id),
   };
 }
+
+let crashes: number[] = [];
+let quittingOverlays = false;
 
 function createOverlay(d: Display): void {
   const display = toOverlayDisplay(d);
@@ -71,7 +80,21 @@ function createOverlay(d: Display): void {
     overlays.delete(d.id);
     byWebContents.delete(wcId);
   });
-  win.once('ready-to-show', () => win.showInactive());
+  win.once('ready-to-show', () => {
+    if (!hiddenDisplays.has(d.id)) win.showInactive();
+  });
+  // A crashed page would leave the desktop without animals until a restart: rebuild it.
+  win.webContents.on('render-process-gone', (_e, details) => {
+    if (details.reason === 'clean-exit' || quittingOverlays) return;
+    const now = Date.now();
+    crashes = [...crashes.filter((t) => now - t < 60_000), now];
+    if (crashes.length > 5) return log.error('The overlay keeps crashing; giving up');
+    setTimeout(() => {
+      if (!win.isDestroyed()) win.destroy();
+      const again = screen.getAllDisplays().find((x) => x.id === d.id);
+      if (again && !overlays.has(d.id) && !quittingOverlays) createOverlay(again);
+    }, 1000 * crashes.length);
+  });
   void win.loadURL(pageUrl('overlay'));
   log.info(
     `Overlay created on display ${d.id}`,
@@ -91,8 +114,33 @@ function updateOverlay(d: Display): void {
   );
 }
 
+/** Hides the animals on monitors where a game, video or slide show fills the screen. */
+export function setFullscreenDisplays(ids: number[]): void {
+  fullscreenNow = ids;
+  const next = new Set(appState.get().prefs.hideFullscreen ? ids : []);
+  for (const [id, rec] of overlays) {
+    const hidden = next.has(id);
+    if (hidden === hiddenDisplays.has(id) || rec.win.isDestroyed()) continue;
+    log.info(hidden ? 'Full-screen app: animals hide' : 'Full-screen app gone: animals are back');
+    rec.display = { ...rec.display, hidden };
+    rec.win.webContents.send('overlay:display', rec.display);
+    if (hidden) rec.win.hide();
+    else {
+      rec.win.showInactive();
+      rec.win.setAlwaysOnTop(true, 'screen-saver');
+    }
+    if (rec.display.primary) onPrimaryHidden(hidden);
+  }
+  hiddenDisplays = next;
+}
+let onPrimaryHidden: (hidden: boolean) => void = () => undefined;
+export function whenPrimaryHidden(fn: (hidden: boolean) => void): void {
+  onPrimaryHidden = fn;
+}
+
 export function createAllOverlays(): void {
   for (const d of screen.getAllDisplays()) createOverlay(d);
+  appState.onChange(() => setFullscreenDisplays(fullscreenNow));
   screen.on('display-added', (_e, d) => createOverlay(d));
   screen.on('display-removed', (_e, d) => {
     overlays.get(d.id)?.win.destroy();
@@ -139,6 +187,7 @@ export function broadcastToOverlays<T>(channel: string, payload: T): void {
 }
 
 export function destroyAllOverlays(): void {
+  quittingOverlays = true;
   for (const { win } of overlays.values()) win.destroy();
 }
 
@@ -157,6 +206,8 @@ export function sendPerOverlay<T>(channel: string, build: (d: OverlayDisplay) =>
 let lastCursor = '';
 export function startCursorWatch(): void {
   setInterval(() => {
+    const s = appState.get();
+    if (s.paused || s.system.locked || !s.animals.length) return;
     const pt = screen.getCursorScreenPoint();
     const key = `${pt.x},${pt.y}`;
     if (key === lastCursor) return;

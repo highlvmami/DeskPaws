@@ -274,6 +274,12 @@ export function SettingsTab() {
         onChange={(v) => set({ nightMode: v })}
       />
       <Toggle
+        label={t('settings.hideFullscreen')}
+        checked={prefs.hideFullscreen}
+        onChange={(v) => set({ hideFullscreen: v })}
+        hint={t('settings.hideFullscreenHint')}
+      />
+      <Toggle
         label={t('settings.quietWhenBusy')}
         checked={prefs.quietWhenBusy}
         onChange={(v) => set({ quietWhenBusy: v })}

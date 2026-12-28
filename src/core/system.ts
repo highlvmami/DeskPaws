@@ -11,12 +11,15 @@ export interface SystemStatus {
   night: boolean;
   /** Sound is playing on the speakers (only the level is read, nothing is recorded). */
   music: boolean;
+  /** The Windows session is locked (or the PC is going to sleep): everything rests. */
+  locked: boolean;
 }
 export const IDLE_SYSTEM: SystemStatus = {
   onBattery: false,
   busy: false,
   night: false,
   music: false,
+  locked: false,
 };
 
 export interface FocusState {

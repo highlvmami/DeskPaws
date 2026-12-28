@@ -34,6 +34,13 @@ jobs:
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+      # Open the packaged app for real; nothing is published when it does not work.
+      - name: Try the app (smoke test)
+        shell: bash
+        run: |
+          npm install --no-save --no-audit --no-fund playwright-core@1
+          V="$(node -p "require('./package.json').version")"
+          node scripts/smoke.mjs "release/$V/win-unpacked/DeskPaws.exe"
       # Setup wizard (Python + tkinter, one small exe) that downloads DeskPaws-windows.tar.xz.
       - uses: actions/setup-python@v5
         with:

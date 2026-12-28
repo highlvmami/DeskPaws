@@ -8,6 +8,30 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.11.17',
+    date: '2026-12-28',
+    tr: [
+      'Yeni bilgisayarda giriş yapınca buluttaki eski yedeğin artık kendiliğinden ezilmiyor.',
+      'Takvim bağlantın ve doğum günün artık bulut yedeğine girmiyor; eski yedektekiler ilk yeni yedekle silinir.',
+      'Ayar dosyası bozulursa son sağlam kopya kullanılıyor: hayvanların ve puanların kaybolmaz.',
+      'Pencere sürüklerken hayvanlar yine her karede takip ediyor (30 kare sınırı onları yavaşlatıyordu).',
+      'Hayvan ekranı çökerse kendiliğinden geri geliyor.',
+      'Oyun, film ya da sunum tam ekran olunca hayvanlar gizleniyor (Ayarlar > Sağlık ve odak).',
+      'Boştayken daha az iş: kapalı özellikler artık arka planda çalışmıyor, ekran kilitliyken her şey duruyor.',
+      'Güncelleme yalnızca doğrulanabilirse kuruluyor; tanı raporunda bellek kullanımı da var.',
+    ],
+    en: [
+      'Signing in on a new PC no longer overwrites your older cloud backup by itself.',
+      'Your calendar link and birthday are no longer part of the cloud backup; the next backup removes them from the old one.',
+      'If the settings file gets damaged, the last good copy is used: your animals and points are safe.',
+      'Animals follow dragged windows on every frame again (the 30 fps limit slowed them down).',
+      'If the animal overlay crashes, it comes back by itself.',
+      'Animals hide while a game, film or presentation is full screen (Settings > Health and focus).',
+      'Less work when idle: features you switched off no longer run, and everything stops while the screen is locked.',
+      'Updates are installed only when they can be verified; the diagnostic report now lists memory use.',
+    ],
+  },
+  {
     version: '0.11.16',
     date: '2026-12-25',
     tr: [

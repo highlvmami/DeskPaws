@@ -70,6 +70,8 @@
     "notes": "Notas"
   },
   "settings": {
+    "hideFullscreen": "Ocultarse en pantalla completa",
+    "hideFullscreenHint": "Los animales se ocultan mientras un juego, película o presentación ocupa la pantalla.",
     "general": "General",
     "language": "Idioma",
     "theme": "Tema",
@@ -176,6 +178,7 @@
     "settings": "Ajustes"
   },
   "notify": {
+    "updateFailed": "No se pudo instalar la actualización. Haz clic para abrir la página de descarga.",
     "update": "Hay una nueva versión: v{{version}}. Haz clic para actualizar.",
     "focusDone": "¡Concentración terminada! Descansa {{min}} minutos y bebe agua.",
     "breakDone": "Se acabó el descanso, empieza otra ronda cuando quieras.",
@@ -599,8 +602,9 @@
     }
   },
   "account": {
+    "conflict": "En la nube hay una copia que no es de este PC. La copia automática espera para no sobrescribirla: restáurala o guarda ahora los datos de este PC.",
     "title": "Cuenta y copia en la nube",
-    "hint": "Inicia sesión para guardar en la nube tus animales, puntos, logros, notas y ajustes. Inicia sesión en otro ordenador para recuperarlos. Nunca se envía nada sobre tu pantalla, tus archivos o tus apps.",
+    "hint": "Inicia sesión para guardar en la nube tus animales, puntos, logros, notas y ajustes. Inicia sesión en otro ordenador para recuperarlos. Nunca se envía nada sobre tu pantalla, tus archivos o tus apps. El enlace de tu calendario y tu cumpleaños no se incluyen.",
     "email": "Correo electrónico",
     "password": "Contraseña (mínimo 6 caracteres)",
     "signIn": "Iniciar sesión",

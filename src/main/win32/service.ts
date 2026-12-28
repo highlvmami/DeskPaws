@@ -5,7 +5,9 @@ import { getControlWindow } from '../windows/control';
 import type { Platform } from '@world/platforms';
 import { surfacesToPlatforms, toLocal, type Rect, type Surfaces } from '@world/surfaces';
 import { createLogger } from '../logger';
-import { sendPerOverlay } from '../windows/overlays';
+import { sendPerOverlay, setFullscreenDisplays } from '../windows/overlays';
+import { appState } from '../state';
+import type { AppState } from '@core/ipc';
 
 /**
  * Starts the Win32 worker (utilityProcess), restarts it if it dies, converts what it sees to
@@ -35,7 +37,8 @@ export function currentPlatforms(): Platform[] {
   return platforms;
 }
 
-function onSurfaces(s: Surfaces): void {
+function onSurfaces(s: Surfaces & { full?: Rect[] }): void {
+  setFullscreenDisplays((s.full ?? []).map((r) => screen.getDisplayMatching(toDip(r)).id));
   const conv: Surfaces = {
     windows: s.windows.map((w) => ({ id: w.id, rect: toDip(w.rect) })),
     icons: s.icons.map((i) => ({ id: i.id, rect: toDip(i.rect) })),
@@ -64,14 +67,35 @@ function sendStandable(): void {
   child?.postMessage({ type: 'own', allow });
 }
 
+/** What the worker has to watch for the current settings (it idles for everything else). */
+export function workerNeeds(s: AppState): Record<string, boolean> {
+  const awake = !s.paused && !s.system.locked && s.animals.length > 0;
+  return {
+    scan: awake,
+    music: awake && s.prefs.music,
+    notifications: awake && s.prefs.notifications,
+    typing: awake && s.prefs.typing,
+  };
+}
+let sentNeeds = '';
+function sendNeeds(s: AppState): void {
+  const need = workerNeeds(s);
+  const key = JSON.stringify(need);
+  if (key === sentNeeds || !child) return;
+  sentNeeds = key;
+  child.postMessage({ type: 'need', need });
+}
+
 function start(): void {
   if (stopped) return;
   const file = join(fileURLToPath(new URL('.', import.meta.url)), 'win32.js');
   child = utilityProcess.fork(file, [], { serviceName: 'DeskPaws Win32', stdio: 'ignore' });
   child.postMessage({ type: 'hello', ownPid: process.pid });
   sendStandable();
+  sentNeeds = '';
+  sendNeeds(appState.get());
   child.on('message', (m: { type: string } & Record<string, unknown>) => {
-    if (m.type === 'surfaces') onSurfaces(m as unknown as Surfaces);
+    if (m.type === 'surfaces') onSurfaces(m as unknown as Surfaces & { full?: Rect[] });
     else if (m.type === 'media') onMedia({ type: 'media', playing: m.playing === true });
     else if (m.type === 'toast' || m.type === 'trash') onMedia({ type: m.type });
     else if (m.type === 'typing') {
@@ -88,6 +112,7 @@ function start(): void {
     const now = Date.now();
     crashes = [...crashes.filter((t) => now - t < 60_000), now];
     platforms = [];
+    setFullscreenDisplays([]);
     publish();
     onMedia({ type: 'media', playing: false });
     if (crashes.length > 5) {
@@ -106,6 +131,7 @@ export function startWin32Service(media: typeof onMedia): void {
     return;
   }
   start();
+  appState.onChange(sendNeeds);
   setInterval(sendStandable, 2000).unref();
   app.on('will-quit', () => {
     stopped = true;

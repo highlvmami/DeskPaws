@@ -103,6 +103,8 @@ let samples: PointerSample[] = [];
 
 /** Icon tops and window edges on this monitor (from the Win32 worker via main). */
 let surfaces: Platform[] = [];
+/** When windows last moved (ms): their animals must follow without delay. */
+let surfacesAt = -9999;
 let prefs: Prefs = DEFAULT_PREFS;
 let system: SystemStatus = IDLE_SYSTEM;
 let focus: FocusState = FOCUS_OFF;
@@ -146,6 +148,7 @@ function resize(): void {
 let socialTimer = 0;
 
 function update(dt: number): void {
+  updateFrameLimit();
   particles.update(dt);
   flash = Math.max(0, flash - dt * 4);
   weather.update(dt, window.innerWidth, window.innerHeight, rng.next);
@@ -719,7 +722,6 @@ function applyPrefs(s: AppState): void {
     for (const a of actors) a.pet.idle = activityWeights(a.pack.manifest.behaviour.idle, level);
   if (old.climb !== prefs.climb && world) rebuildWorld();
   const saving = prefs.batterySaver && system.onBattery;
-  updateFrameLimit();
   weather.density = saving ? 0.5 : 1;
   weather.set(
     prefs.weather === 'off'
@@ -749,11 +751,29 @@ function applySize(size: PetSize): void {
     resizePet(pet, pack.manifest.hitbox.width * scale, pack.manifest.hitbox.height * scale);
 }
 
-/** 30 fps is plenty for pixel art; sleeping animals only need a slow redraw. */
+/** 30 fps is plenty for pixel art; a sleeping, still scene only needs a slow redraw. */
 function updateFrameLimit(): void {
   const saving = prefs.batterySaver && system.onBattery;
-  const allAsleep = actors.length > 0 && actors.every((a) => a.pet.mode === 'sleep');
-  loop.minFrameMs = saving ? 50 : allAsleep ? 100 : 33;
+  const now = performance.now();
+  // Anything the user moves (an animal, or a window with animals on it) follows every frame.
+  const fast =
+    dragging ||
+    now - surfacesAt < 600 ||
+    actors.some(({ pet: { mode } }) => mode === 'held' || mode === 'fall' || mode === 'jump');
+  const still =
+    actors.every((a) => a.pet.mode === 'sleep') &&
+    !weather.kind &&
+    !sky.busy &&
+    particles.activeCount === 0;
+  loop.minFrameMs = fast ? 0 : still ? 100 : saving ? 50 : 33;
+}
+
+/** Animals rest when the user paused them, the PC is locked or a full-screen app is on top. */
+let userPaused: boolean | null = null;
+function syncPaused(s?: AppState): void {
+  if (s) userPaused = s.paused || s.system.locked;
+  const p = !!userPaused || display.hidden === true;
+  if (p !== paused) applyPaused(p);
 }
 
 function applyPaused(p: boolean): void {
@@ -882,7 +902,6 @@ bridge.on('overlay:cursor', ({ x, y }) => {
 
 // ---- Entity snapshot for the control window (2 Hz, tiny payload) ---------------------------
 setInterval(() => {
-  updateFrameLimit();
   bridge.send('world:entities', {
     entities: actors.map(({ spec, pet }) => ({
       id: spec.id,
@@ -917,6 +936,7 @@ async function boot(): Promise<void> {
   setTimeout(celebrate, 4000);
   bridge.on('overlay:display', (d) => {
     display = d;
+    if (userPaused !== null) syncPaused();
     rebuildWorld();
     resize();
     log('info', 'world', `World bounds updated (display ${d.displayId})`, JSON.stringify(world));
@@ -949,6 +969,7 @@ async function boot(): Promise<void> {
   });
   bridge.on('world:platforms', (list) => {
     surfaces = list;
+    surfacesAt = performance.now();
     rebuildWorld();
   });
   surfaces = await bridge.invoke('world:get-platforms');
@@ -956,7 +977,7 @@ async function boot(): Promise<void> {
   applyPrefs(s0);
   bridge.on('app:state', (s: AppState) => {
     applyPrefs(s);
-    if (s.paused !== paused) applyPaused(s.paused);
+    syncPaused(s);
     applySize(s.petSize);
     void syncActors(s.animals);
   });
@@ -969,7 +990,9 @@ async function boot(): Promise<void> {
     `Overlay ready on display ${display.displayId}${display.primary ? ' (primary)' : ''}`,
     JSON.stringify(world),
   );
-  applyPaused(s.paused);
+  display = await bridge.invoke('overlay:get-display');
+  syncPaused(s);
+  if (!paused) loop.start();
 }
 
 // ---- A file dragged onto an animal --------------------------------------------------------

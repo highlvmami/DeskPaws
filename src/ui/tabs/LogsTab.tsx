@@ -89,12 +89,14 @@ export function LogsTab() {
     // Private settings (calendar link and titles, birthday) never go into a report.
     const prefs: Record<string, unknown> = { ...st.prefs };
     for (const k of ['calendarUrl', 'calendarTitles', 'birthday']) delete prefs[k];
+    const memory = await bridge.invoke('app:memory');
     const recent = s.logs.slice(-300).map(formatLogLine);
     const text = [
       `DeskPaws ${st.version} on ${st.platform}`,
       `screen ${window.screen.width}x${window.screen.height} @${window.devicePixelRatio}x`,
       `animals: ${st.animals.map((a) => a.species).join(', ') || '-'}`,
       `focus: ${st.focus.phase}, paused: ${String(st.paused)}`,
+      `memory: ${memory.reduce((n, m) => n + m.mb, 0)} MB (${memory.map((m) => `${m.name} ${m.mb}`).join(', ')})`,
       `settings: ${JSON.stringify(prefs)}`,
       '--- last log lines ---',
       ...recent,

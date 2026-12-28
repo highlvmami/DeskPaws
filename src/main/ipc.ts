@@ -40,6 +40,7 @@ import { resetPrefs, setPrefs } from './prefs';
 import { toggleFocus } from './system';
 import { crossMonitor, setNotes } from './life';
 import { buyItem, claimGift, track } from './progress';
+import { memoryUse } from './memory';
 import { deletePhoto, listPhotos, openPhoto, saveCard, savePhoto, takePhoto } from './photos';
 import { addAnimal, careAction, customizeAnimal, dropSpecies, removeAnimal } from './animals';
 import { exportPack, importPack, removePack } from './packs';
@@ -224,6 +225,7 @@ export function registerIpc(deps: IpcDeps): void {
     return { ok: lastCheckOk(), version };
   });
   handle('update:install', () => deps.installUpdate());
+  handle('app:memory', () => memoryUse());
   handle('app:quit', () => deps.quit());
 
   handle('log:history', () => logHub.history());

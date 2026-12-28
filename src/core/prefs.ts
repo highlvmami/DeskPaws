@@ -51,6 +51,8 @@ const fields = {
   birthday: z.union([z.literal(''), z.string().regex(/^(\d{4}-)?\d{2}-\d{2}$/)]),
   /** Stars in the evening, fireflies on summer nights, a rainbow after rain. */
   sky: z.boolean(),
+  /** Animals hide while a game, video or presentation fills the screen. */
+  hideFullscreen: z.boolean(),
   /** Animals may walk over to your other monitors. */
   roam: z.boolean(),
   /** Water reminder every N minutes (0 = off). */
@@ -99,6 +101,7 @@ const DEFAULTS = {
   breakEvery: 60,
   birthday: '',
   sky: true,
+  hideFullscreen: true,
   roam: true,
   water: 60,
   calendarUrl: '',

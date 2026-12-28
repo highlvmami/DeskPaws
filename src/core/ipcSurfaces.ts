@@ -14,6 +14,7 @@ export const SURFACES = {
       'update:check',
       'update:install',
       'app:quit',
+      'app:memory',
       'animals:add',
       'animals:remove',
       'animals:customize',

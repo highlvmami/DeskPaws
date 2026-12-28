@@ -14,7 +14,13 @@ import { audioPeak, keyboardTick, recycleCount, toastVisible } from './media';
 
 type Rect = { x: number; y: number; width: number; height: number };
 type Out =
-  | { type: 'surfaces'; windows: { id: string; rect: Rect }[]; icons: { id: string; rect: Rect }[] }
+  | {
+      type: 'surfaces';
+      windows: { id: string; rect: Rect }[];
+      icons: { id: string; rect: Rect }[];
+      /** Monitors (physical pixels) completely filled by a full-screen window. */
+      full: Rect[];
+    }
   | { type: 'media'; playing: boolean }
   | { type: 'toast' }
   | { type: 'trash' }
@@ -63,6 +69,13 @@ const SendMessageW = user32.func(
   'intptr_t __stdcall SendMessageW(HWND hwnd, uint32_t msg, uintptr_t wParam, intptr_t lParam)',
 );
 const ClientToScreen = user32.func('bool __stdcall ClientToScreen(HWND hwnd, _Inout_ uint8_t *pt)');
+const GetAsyncKeyState = user32.func('int16_t __stdcall GetAsyncKeyState(int key)');
+const MonitorFromWindow = user32.func(
+  'HANDLE __stdcall MonitorFromWindow(HWND hwnd, uint32_t flags)',
+);
+const GetMonitorInfoW = user32.func(
+  'bool __stdcall GetMonitorInfoW(HANDLE monitor, _Inout_ uint8_t *info)',
+);
 const GetWindow = user32.func('HWND __stdcall GetWindow(HWND hwnd, uint32_t cmd)');
 
 const OpenProcess = kernel32.func(
@@ -85,6 +98,10 @@ const DwmGetWindowAttribute = dwmapi.func(
   'long __stdcall DwmGetWindowAttribute(HWND hwnd, uint32_t attr, _Out_ uint8_t *pv, uint32_t cb)',
 );
 
+const GWL_STYLE = -16;
+const WS_CAPTION = 0xc00000n;
+const MONITOR_DEFAULTTONEAREST = 2;
+const VK_LBUTTON = 1;
 const GWL_EXSTYLE = -20;
 const WS_EX_TOOLWINDOW = 0x80n;
 const WS_EX_APPWINDOW = 0x40000n;
@@ -173,6 +190,38 @@ function listWindowEntries(): Entry[] {
   return out;
 }
 
+/**
+ * Monitors whose top-most window is a full-screen one (game, video, slide show). A maximized
+ * window with a title bar does not count, even when the taskbar hides itself.
+ */
+function fullscreenMonitors(entries: Entry[]): Rect[] {
+  const seen = new Set<string>();
+  const out: Rect[] = [];
+  for (const e of entries) {
+    const mon = MonitorFromWindow(e.h, MONITOR_DEFAULTTONEAREST);
+    if (!mon) continue;
+    const info = Buffer.alloc(40);
+    info.writeUInt32LE(40, 0);
+    if (!GetMonitorInfoW(mon, info)) continue;
+    const m = readRect(info.subarray(4, 20));
+    const r = e.rect;
+    // Small windows on top (a chat, a floating player) do not decide.
+    if (r.width * r.height < (m.width * m.height) / 2) continue;
+    const key = idOf(mon);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const covers =
+      r.x <= m.x &&
+      r.y <= m.y &&
+      r.x + r.width >= m.x + m.width &&
+      r.y + r.height >= m.y + m.height;
+    const style = BigInt(GetWindowLongPtrW(e.h, GWL_STYLE) as number | bigint);
+    if (covers && (style & WS_CAPTION) !== WS_CAPTION) out.push(m);
+  }
+  return out;
+}
+
+let full: Rect[] = [];
 let cache: Entry[] = [];
 let fullAt = 0;
 const FULL_MS = 250;
@@ -196,6 +245,7 @@ function listWindows(now: number): { id: string; rect: Rect }[] {
   const quick = now - fullAt < FULL_MS ? fastWindows() : null;
   if (quick) return quick;
   cache = listWindowEntries();
+  full = fullscreenMonitors(cache);
   fullAt = now;
   return cache.map((c) => ({ id: c.id, rect: c.rect }));
 }
@@ -259,7 +309,11 @@ let icons: { id: string; rect: Rect }[] = [];
 let iconsAt = 0;
 let iconErrors = 0;
 let last = '';
-const WINDOW_MS = 16;
+/** What the main process needs right now; everything else stays switched off. */
+const need = { scan: true, music: true, notifications: true, typing: true };
+/** Nothing moves: a slow look is enough. A held mouse button may be the start of a drag. */
+const IDLE_MS = 50;
+const BUTTON_MS = 8;
 /** While a window is being dragged, scan about once per frame so animals ride along smoothly. */
 const MOVING_MS = 4;
 const MOVING_GRACE_MS = 500;
@@ -281,7 +335,7 @@ function tick(): boolean {
     }
   }
   const windows = listWindows(now);
-  const msg: Out = { type: 'surfaces', windows, icons };
+  const msg: Out = { type: 'surfaces', windows, icons, full };
   const key = JSON.stringify(msg);
   if (key === last) return false;
   last = key;
@@ -298,7 +352,7 @@ let toast = false;
 let toastErrors = 0;
 
 function mediaTick(): void {
-  if (audioErrors < 5) {
+  if (need.music && audioErrors < 5) {
     try {
       peaks.push(audioPeak());
       if (peaks.length > 12) peaks.shift();
@@ -309,7 +363,7 @@ function mediaTick(): void {
       if (++audioErrors === 5) log('warn', 'Speaker level unavailable; no dancing', String(e));
     }
   }
-  if (toastErrors < 5) {
+  if (need.notifications && toastErrors < 5) {
     try {
       const now = toastVisible();
       if (now && !toast) send({ type: 'toast' });
@@ -331,7 +385,7 @@ let binAt = 0;
 
 function inputTick(): void {
   const now = Date.now();
-  if (keyErrors < 5) {
+  if (need.typing && keyErrors < 5) {
     try {
       if (keyboardTick()) keys.push(now);
       while (keys.length && now - keys[0]! > 3000) keys.shift();
@@ -342,7 +396,7 @@ function inputTick(): void {
       if (++keyErrors === 5) log('warn', 'Typing watch unavailable', String(e));
     }
   }
-  if (binErrors < 5 && now - binAt > 3000) {
+  if (need.notifications && binErrors < 5 && now - binAt > 3000) {
     binAt = now;
     try {
       const n = recycleCount();
@@ -355,11 +409,36 @@ function inputTick(): void {
   }
 }
 
+function setNeed(next: typeof need): void {
+  const resume = next.scan && !need.scan;
+  if (!next.music && need.music) {
+    peaks.length = 0;
+    if (playing) send({ type: 'media', playing: (playing = false) });
+  }
+  if (!next.typing && need.typing) {
+    keys.length = 0;
+    if (typing) send({ type: 'typing', level: (typing = 0) });
+  }
+  // Files deleted or notices shown while nobody watched are old news.
+  if (next.notifications && !need.notifications) {
+    bin = -1;
+    toast = true;
+  }
+  Object.assign(need, next);
+  schedule();
+  if (resume) {
+    last = '';
+    fullAt = 0;
+    scanLoop();
+  }
+}
+
 port.on('message', (e) => {
-  const m = e.data as { type?: string; ownPid?: number; allow?: unknown };
+  const m = e.data as { type?: string; ownPid?: number; allow?: unknown; need?: unknown };
   if (m?.type === 'hello' && typeof m.ownPid === 'number') ownPid = m.ownPid;
   if (m?.type === 'own' && Array.isArray(m.allow))
     standable = new Set(m.allow.filter((x): x is string => typeof x === 'string'));
+  if (m?.type === 'need' && m.need && typeof m.need === 'object') setNeed(m.need as typeof need);
 });
 
 if (ONCE) {
@@ -378,15 +457,38 @@ if (ONCE) {
 }
 
 log('info', 'Win32 worker started');
+let scanTimer: NodeJS.Timeout | null = null;
 function scanLoop(): void {
+  if (scanTimer) clearTimeout(scanTimer);
+  scanTimer = null;
+  if (!need.scan) return;
+  let button = false;
   try {
     if (tick()) movedAt = Date.now();
+    button = ((GetAsyncKeyState(VK_LBUTTON) as number) & 0x8000) !== 0;
   } catch (e) {
     log('error', 'Win32 scan failed', e instanceof Error ? e.stack : String(e));
   }
   const moving = Date.now() - movedAt < MOVING_GRACE_MS;
-  setTimeout(scanLoop, moving ? MOVING_MS : WINDOW_MS);
+  scanTimer = setTimeout(scanLoop, moving ? MOVING_MS : button ? BUTTON_MS : IDLE_MS);
+}
+
+/** Runs the media and input timers only while something they watch is wanted. */
+let mediaTimer: NodeJS.Timeout | null = null;
+let inputTimer: NodeJS.Timeout | null = null;
+function schedule(): void {
+  const media = need.music || need.notifications;
+  if (media && !mediaTimer) mediaTimer = setInterval(mediaTick, 250);
+  if (!media && mediaTimer) {
+    clearInterval(mediaTimer);
+    mediaTimer = null;
+  }
+  const input = need.typing || need.notifications;
+  if (input && !inputTimer) inputTimer = setInterval(inputTick, 100);
+  if (!input && inputTimer) {
+    clearInterval(inputTimer);
+    inputTimer = null;
+  }
 }
 scanLoop();
-setInterval(mediaTick, 250);
-setInterval(inputTick, 100);
+schedule();

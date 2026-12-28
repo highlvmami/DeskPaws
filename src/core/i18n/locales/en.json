@@ -70,6 +70,8 @@
     "notes": "Notes"
   },
   "settings": {
+    "hideFullscreen": "Hide in full screen",
+    "hideFullscreenHint": "Animals hide while a game, film or presentation fills the screen, then come back.",
     "general": "General",
     "language": "Language",
     "theme": "Theme",
@@ -176,6 +178,7 @@
     "settings": "Settings"
   },
   "notify": {
+    "updateFailed": "The update could not be installed. Click to open the download page.",
     "update": "A new version is ready: v{{version}}. Click to update.",
     "focusDone": "Focus done! Take a {{min}} minute break and drink some water.",
     "breakDone": "Break over, start another focus when you are ready.",
@@ -599,8 +602,9 @@
     }
   },
   "account": {
+    "conflict": "The cloud has a backup that is not from this PC. Automatic backup is waiting so it is not overwritten: restore it, or use \"Back up now\" to send this PC's data.",
     "title": "Account and cloud backup",
-    "hint": "Sign in to back up your animals, points, achievements, notes and settings. Sign in on another computer to restore them. Nothing about your screen, files or apps is ever sent.",
+    "hint": "Sign in to back up your animals, points, achievements, notes and settings. Sign in on another computer to restore them. Nothing about your screen, files or apps is ever sent. Your calendar link and birthday are not included.",
     "email": "Email",
     "password": "Password (at least 6 characters)",
     "signIn": "Sign in",

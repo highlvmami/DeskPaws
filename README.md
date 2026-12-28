@@ -159,6 +159,11 @@ Telemetri yok. Loglar yalnızca kendi diskinde durur. Hesap, bulut yedek, galeri
 varsayılan olarak kapalıdır. Giriş yaparsan yalnızca hayvanların, puanların, notların ve ayarların yedeklenir;
 ekranın, dosyaların ya da uygulamaların hakkında hiçbir şey gönderilmez. Ayrıntılar: [PRIVACY.md](PRIVACY.md)
 
+## 📄 Lisans
+
+Kaynak kod [MIT](LICENSE) lisanslıdır. Hayvan çizimleri, ikonlar ve DeskPaws adı bu lisansa dahil değildir,
+tüm hakları saklıdır: [LICENSE-ART.md](LICENSE-ART.md)
+
 ---
 
 <p align="center"><sub>Tüm pixel-art bu repoda veri olarak çizilmiştir. Kullanılan kütüphaneler: <a href="THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a></sub></p>
