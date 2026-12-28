@@ -42,7 +42,7 @@ Uyurken tıklarsan uyanır, değilse sevinçle zıplar.
   <img src="docs/images/friends.png" alt="Köpek, fare, kuş, yılan, tavşan, tilki, panda, hayalet, kaplumbağa, penguen, kertenkele, ejderha, ayı, rakun, tavuk, ördek, baykuş, kurbağa, at, unicorn, kirpi, ahtapot ve karınca ailesi" width="100%" />
 </p>
 
-Kontrol panelindeki (ya da tepsideki) **Hayvan Ekle** ile 6 hayvana kadar kalabalık bir masaüstü kurabilirsin:
+Kontrol panelindeki (ya da tepsideki) **Hayvan Ekle** ile 12 hayvana kadar kalabalık bir masaüstü kurabilirsin:
 köpek, fare, kuş, yılan, tavşan, tilki, panda, hayalet, kaplumbağa, penguen, kertenkele, ejderha, ayı, rakun,
 tavuk, ördek, baykuş, kurbağa, at, unicorn, kirpi, ahtapot ve karınca ailesi; her
 birinin birkaç renk çeşidi var ve hepsine isim verebilirsin. **Hayvan Paketleri** sekmesinden tek dosyalık
